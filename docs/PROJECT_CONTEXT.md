@@ -119,9 +119,9 @@ https://github.com/zopair/NEXVITA/pull/1
 
 Implemented in this branch:
 - Synthetic evidence-gated defensive memory and SHA-256 record integrity.
-- Cohort experiment for known patterns, benign lookalikes, mutated variants, and unseen families.
+- Seeded synthetic cohorts and bounded repeated experiments with SHA-256 scenario-manifest digests, known-pattern, benign-lookalike, mutation, and unseen-family groups.
 - Local JSONL append-only GDM event ledger with acquisition, revocation, event hash chain, and parent-specific generation snapshots.
-- 15 unit tests passed in GitHub Actions: https://github.com/zopair/NEXVITA/actions/runs/46446517176
+- 18 unit tests passed in GitHub Actions: https://github.com/zopair/NEXVITA/actions/runs/46447053455
 
 Important limitations: rule-based detector only; known false positives on benign lookalikes; no generalization to the supplied mutation or unseen-family cohorts; ledger is single-writer and unsigned; no external evidence provenance, real-world monitoring, automated containment, or production remediation. Do not describe the current code as an autonomous living system or a production cybersecurity product.
 
