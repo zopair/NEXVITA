@@ -72,3 +72,26 @@ def test_ledger_rejects_unknown_parent_generation(tmp_path):
 
     with pytest.raises(ValueError, match="Parent generation"):
         ledger.create_generation("B", parent_generation="missing")
+
+
+def test_ledger_rejects_reusing_a_revoked_defense_id(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    record = _validated_record()
+    ledger.acquire(record)
+    ledger.revoke(record.defense_id, "Retired")
+
+    with pytest.raises(ValueError, match="already been used"):
+        ledger.acquire(record)
+
+
+def test_ledger_refuses_to_append_after_integrity_failure(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    ledger = AppendOnlyDefenseLedger(path)
+    ledger.create_generation("A", parent_generation=None)
+    event = json.loads(path.read_text().splitlines()[0])
+    event["payload"]["generation"] = "altered"
+    path.write_text(json.dumps(event) + "\\n")
+
+    with pytest.raises(LedgerIntegrityError):
+        ledger.create_generation("B", parent_generation=None)
