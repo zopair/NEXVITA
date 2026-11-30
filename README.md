@@ -9,6 +9,10 @@
 
 ---
 
+## Repository organization
+
+The complete directory and ownership map is maintained in [REPOSITORY_MAP.md](REPOSITORY_MAP.md). Every major system has a section charter under `systems/`; these charters define boundaries and link to canonical specifications without duplicating them. Read [AGENTS.md](AGENTS.md) before contributing.
+
 ## 1. The vision
 
 NEXVITA is a long-term research and engineering project exploring a new architecture for digital intelligence. It brings together ideas from biology, medicine, immunology, systems engineering, computer science, scientific research, imagination, and innovation.
