@@ -368,12 +368,14 @@ def verify_github_review_attestation(
     pull_request_number: int,
     allowed_reviewer_account_ids: list[int],
     collector_account_id: int,
+    expected_reviewer_id: str,
     expected_review_status: str,
     review_payload: dict[str, Any],
 ) -> dict[str, Any]:
     """Verify a GitHub PR review against an externally governed reviewer allowlist.
 
-    The GitHub API response binds the review to a GitHub account and PR. It does
+    The GitHub API response binds the review to a GitHub account and PR and
+    must match the reviewer_id already stored in the evidence record. It does
     not establish legal identity, organizational independence, or a separate
     cryptographic reviewer signature.
     """
@@ -404,7 +406,10 @@ def verify_github_review_attestation(
         or collector_account_id <= 0
     ):
         raise ProvenanceError("collector_account_id must be a positive GitHub account ID")
-    if expected_review_status not in {"accepted", "rejected"}:
+    expected_reviewer = _require_text(expected_reviewer_id, "expected_reviewer_id")
+    if not isinstance(expected_review_status, str) or expected_review_status not in {
+        "accepted", "rejected"
+    }:
         raise ProvenanceError("expected_review_status must be accepted or rejected")
     if not isinstance(review_payload, dict):
         raise ProvenanceError("GitHub review response must be an object")
@@ -422,6 +427,8 @@ def verify_github_review_attestation(
     ):
         raise ProvenanceError("GitHub review must identify a numeric account ID")
     reviewer_login = _require_text(reviewer_login, "reviewer login")
+    if reviewer_login != expected_reviewer:
+        raise ProvenanceError("GitHub reviewer account does not match the evidence reviewer_id")
     if reviewer_id == collector_account_id:
         raise ProvenanceError("Evidence collector cannot review their own evidence")
     if reviewer_id not in allowed_reviewer_account_ids:
