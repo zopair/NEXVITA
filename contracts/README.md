@@ -17,5 +17,6 @@ Identity, purpose, version, compatibility, schema-defined inputs/outputs, permis
 - `diagnosis-report.schema.json` defines deterministic differential-hypothesis reports.
 - `recovery-plan.schema.json` defines proposed, snapshot-bound minimum recovery actions.
 - `organ-transplant-receipt.schema.json` defines synthetic replacement, trust-revocation, and rollback outcomes.
+- `medical-history-snapshot.schema.json` defines an immutable synthetic healthcare timeline with per-event hash chaining and previous-snapshot linkage.
 
 Future JSON Schemas and validators belong here. Do not create alternate contract definitions inside individual systems; subsystem-specific extensions must reference the shared contract.
