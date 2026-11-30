@@ -1,5 +1,5 @@
 # NEXVITA Module Contract (NMC)
-**Status:** Initial NMC proposal; evidence provenance and GDM checkpoint schemas/helpers are partially implemented. Full module-manifest schema and compatibility validator remain pending.
+**Status:** Initial NMC proposal; evidence provenance, GDM checkpoint, and trust-authorization policy contracts/helpers are partially implemented. Full module-manifest schema and compatibility validator remain pending.
 
 ## 1. Purpose
 NMC is the common interface and evidence contract for every digital organ. It enables independent development, testing, replacement, and compatibility checking.
@@ -86,14 +86,23 @@ A content hash proves that the recorded bytes match a digest. It does **not** au
 
 GDM checkpoints use `contracts/gdm-checkpoint.schema.json`. A checkpoint captures the exact ledger file digest, event count, event-chain head, creation time, and optional previous checkpoint digest. It is a snapshot, not a mutation of the ledger. Any later ledger write invalidates verification against the earlier checkpoint, as intended.
 
-A GitHub anchor is accepted by the helper only when all of the following are supplied from the GitHub API:
-- the exact repository and commit URL match;
-- the commit SHA is structurally valid;
+A GitHub checkpoint anchor is accepted only when the caller supplies the exact repository commit metadata and checkpoint content from the GitHub API, and:
+- the repository and commit URL match the requested repository and commit SHA;
 - GitHub reports `commit.verification.verified = true`;
-- the commit file list contains the expected checkpoint path;
-- the retrieved file content parses to exactly the checkpoint manifest.
+- the commit lists the expected checkpoint file and the retrieved JSON equals the manifest;
+- the GitHub-associated author and committer account IDs are numeric, equal, and present in the externally governed `authorized_commit_actor_account_ids` allowlist.
 
-This establishes a GitHub-reported signed-commit anchor. It does not prove that the signer was an authorized independent reviewer; signer authorization remains a separate governance decision. Unsigned commits, unverified signatures, missing files, or mismatched content fail closed. The helper performs no network access itself.
+The policy shape is defined by `contracts/trust-authorization-policy.schema.json`. The protected system cannot create or modify its own allowlist. A matching GitHub account attribution plus a GitHub-verified signature is a stronger checkpoint policy gate, but it is not proof of legal identity, organizational authority, or the cryptographic key's beneficial owner. Key-level signer attribution and independent trusted timestamping remain open governance/research work. The helper performs no network access itself.
+
+Evidence review can be bound to an actual GitHub pull-request review response using `verify_github_review_attestation`. It requires:
+- an exact repository and pull-request number;
+- a reviewer account ID in the externally governed `authorized_reviewer_account_ids` allowlist;
+- the reviewer's GitHub login to match the evidence record's existing `reviewer_id`;
+- the reviewer account to differ from the collector account;
+- `APPROVED` for an accepted evidence record, or `CHANGES_REQUESTED` for a rejected record;
+- a valid reviewed commit SHA, submission timestamp, and matching API/HTML PR URLs.
+
+The receipt records GitHub-attributed account identity and the reviewed commit. It does not establish legal identity, employment, organizational independence, or a separate cryptographic reviewer signature. Callers must obtain review and commit payloads directly from the GitHub API over HTTPS; the helpers do not fetch network data and must not treat arbitrary caller-supplied JSON as an authenticated API response.
 
 ## 8. Compatibility validation
 Check contract version, input/output schema compatibility, dependency constraints, permission changes, data migration, and known revoked artifacts. Test both forward compatibility where supported and safe rejection of unsupported versions.
