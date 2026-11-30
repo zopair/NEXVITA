@@ -129,7 +129,7 @@ def create_evidence_provenance(
     }
     if not isinstance(content_sha256, str) or not _HEX_64.fullmatch(content_sha256):
         raise ProvenanceError("content_sha256 must be a lowercase SHA-256 digest")
-    if review_status not in {"pending", "accepted", "rejected"}:
+    if not isinstance(review_status, str) or review_status not in {"pending", "accepted", "rejected"}:
         raise ProvenanceError("review_status must be pending, accepted, or rejected")
     if review_status == "pending":
         if reviewer_id is not None or reviewed_at_utc is not None:
@@ -244,7 +244,7 @@ def verify_checkpoint_manifest(
             and head == manifest["head_event_sha256"]
             and sha256(path.read_bytes()).hexdigest() == manifest["ledger_sha256"]
         )
-    except (OSError, KeyError, TypeError, ProvenanceError):
+    except (OSError, KeyError, TypeError, ValueError):
         return False
 
 
@@ -264,6 +264,25 @@ def verify_github_signed_checkpoint_anchor(
     """
     if not isinstance(manifest, dict) or set(manifest) != _CHECKPOINT_FIELDS:
         raise ProvenanceError("Invalid checkpoint manifest shape")
+    if manifest.get("schema_version") != "1.0":
+        raise ProvenanceError("Unsupported checkpoint schema version")
+    _require_text(manifest.get("checkpoint_id"), "checkpoint_id")
+    _require_utc_timestamp(manifest.get("created_at_utc"), "created_at_utc")
+    _require_text(manifest.get("ledger_file"), "ledger_file")
+    if not isinstance(manifest.get("event_count"), int) or isinstance(
+        manifest.get("event_count"), bool
+    ) or manifest["event_count"] < 0:
+        raise ProvenanceError("Checkpoint event_count must be a non-negative integer")
+    for digest_field in ("ledger_sha256", "head_event_sha256", "checkpoint_sha256"):
+        if not isinstance(manifest.get(digest_field), str) or not _HEX_64.fullmatch(
+            manifest[digest_field]
+        ):
+            raise ProvenanceError(f"{digest_field} must be a lowercase SHA-256 digest")
+    previous = manifest.get("previous_checkpoint_sha256")
+    if previous is not None and (
+        not isinstance(previous, str) or not _HEX_64.fullmatch(previous)
+    ):
+        raise ProvenanceError("previous_checkpoint_sha256 must be a SHA-256 digest")
     if sha256(canonical_json_bytes(_checkpoint_payload(manifest))).hexdigest() != manifest.get(
         "checkpoint_sha256"
     ):
