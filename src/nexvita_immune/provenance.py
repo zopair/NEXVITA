@@ -313,7 +313,7 @@ def verify_github_signed_checkpoint_anchor(
         )
         or len(set(authorized_signer_account_ids)) != len(authorized_signer_account_ids)
     ):
-        raise ProvenanceError("Authorized signer policy must contain unique positive GitHub account IDs")
+        raise ProvenanceError("Authorized signer allowlist must contain unique positive GitHub account IDs")
     author = commit_payload.get("author")
     committer = commit_payload.get("committer")
     author_id = author.get("id") if isinstance(author, dict) else None
