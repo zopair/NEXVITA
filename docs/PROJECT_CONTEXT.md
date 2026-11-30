@@ -126,3 +126,14 @@ Implemented in this branch:
 Important limitations: rule-based detector only; known false positives on benign lookalikes; no generalization to the supplied mutation or unseen-family cohorts; ledger is single-writer and unsigned; no external evidence provenance, real-world monitoring, automated containment, or production remediation. Do not describe the current code as an autonomous living system or a production cybersecurity product.
 
 Continue implementation on the existing feature branch. Preserve main and the full architecture blueprint. The next technical milestone is reproducible experiment manifests and controlled scenario cohorts, followed by independently verifiable evidence provenance and only then bounded healthcare/recovery simulations.
+
+
+## Repository organization and no-duplication rules (2026-11-30)
+
+- `REPOSITORY_MAP.md` is the authoritative map for directory ownership, canonical documents, and implementation status.
+- `AGENTS.md` now requires a repository-wide review before every change: inspect existing files, symbols, tests, workflows, decisions, and references; classify work as implemented/partial/specified/planned/missing; extend canonical owners rather than creating parallel duplicates.
+- Each major system and shared section has a `README.md` charter describing purpose, scope, boundaries, canonical references, and status.
+- The four-system vision remains intact. The section charters do not claim implementation.
+- Existing immune PoC code remains canonically in `src/nexvita_immune/`; no duplicate copy was created under `systems/digital-immune/`.
+- No mass file moves were made. Future relocation requires import, dependency, link, history, and test review.
+- New section ownership decision: D-018 in `docs/DECISIONS_AND_GLOSSARY.md`.
