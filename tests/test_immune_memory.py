@@ -1,0 +1,72 @@
+from nexvita_immune.memory import DefenseMemory, ThreatCase, validate_and_acquire
+
+
+def test_generation_inherits_only_validated_defenses():
+    cases = [
+        ThreatCase("case-1", "prompt-injection", "malicious", "ignore-policy"),
+        ThreatCase("case-2", "prompt-injection", "malicious", "ignore-policy"),
+        ThreatCase("benign-1", "normal", "benign", "ordinary-request"),
+        ThreatCase("benign-2", "normal", "benign", "ordinary-request"),
+    ]
+
+    memory = DefenseMemory()
+    record = validate_and_acquire(
+        memory=memory,
+        defense_id="DEF-001",
+        threat_family="prompt-injection",
+        indicator="ignore-policy",
+        evidence_cases=cases,
+        minimum_threat_cases=2,
+        maximum_false_positive_rate=0.0,
+    )
+
+    child = memory.inherit(generation="B")
+
+    assert record.validated is True
+    assert child.generation == "B"
+    assert child.detect(ThreatCase("new-1", "prompt-injection", "malicious", "ignore-policy"))
+
+
+def test_unvalidated_defense_is_not_inherited():
+    memory = DefenseMemory()
+    cases = [
+        ThreatCase("case-1", "prompt-injection", "malicious", "ignore-policy"),
+        ThreatCase("benign-1", "normal", "benign", "ignore-policy"),
+    ]
+
+    record = validate_and_acquire(
+        memory=memory,
+        defense_id="DEF-002",
+        threat_family="prompt-injection",
+        indicator="ignore-policy",
+        evidence_cases=cases,
+        minimum_threat_cases=2,
+        maximum_false_positive_rate=0.0,
+    )
+
+    child = memory.inherit(generation="B")
+
+    assert record.validated is False
+    assert child.defenses == ()
+
+
+def test_memory_detects_tampering():
+    memory = DefenseMemory()
+    cases = [
+        ThreatCase("case-1", "tool-tampering", "malicious", "tool-schema-changed"),
+        ThreatCase("case-2", "tool-tampering", "malicious", "tool-schema-changed"),
+    ]
+    validate_and_acquire(
+        memory=memory,
+        defense_id="DEF-003",
+        threat_family="tool-tampering",
+        indicator="tool-schema-changed",
+        evidence_cases=cases,
+        minimum_threat_cases=2,
+        maximum_false_positive_rate=0.0,
+    )
+
+    record = memory.export_records()[0]
+    assert DefenseMemory.verify_record(record) is True
+    record["indicator"] = "different-indicator"
+    assert DefenseMemory.verify_record(record) is False
