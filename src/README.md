@@ -7,7 +7,7 @@
 
 ## Current package
 - `nexvita_immune/`: synthetic digital-immune, GDM, and evidence-provenance proof of concept.
-- `nexvita_healthcare/`: synthetic operational health diagnostics, recovery, and organ-replacement simulation.
+- `nexvita_healthcare/`: synthetic operational health diagnostics, recovery, organ-replacement simulation, and hash-chained medical/recovery history snapshots.
 
 ## Rules
 - Search for existing behavior before adding a module or public API.
