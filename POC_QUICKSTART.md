@@ -24,7 +24,7 @@ The runner writes:
 - artifacts/generation-experiment.json
 - artifacts/SHA256SUMS.txt
 
-The output is explicitly marked SIMULATION_ONLY. It reports known-pattern detection separately from benign lookalikes, mutated variants, and unseen families so that aggregate metrics cannot conceal known weaknesses.
+The output is explicitly marked SIMULATION_ONLY. It contains one seeded run and ten independently seeded synthetic repetitions. Each run includes a SHA-256 scenario-manifest digest and reports known-pattern detection separately from benign lookalikes, mutated variants, and unseen families so aggregate metrics cannot conceal known weaknesses.
 
 ## What the experiment does
 
@@ -34,7 +34,8 @@ The output is explicitly marked SIMULATION_ONLY. It reports known-pattern detect
 4. Generation B inherits validated, hash-verified records.
 5. Generation B and a no-memory control are evaluated against the same known-pattern cases.
 6. Separate cohorts measure benign lookalikes, simple mutations, and unseen families.
-7. The result records limitations rather than claiming generalization.
+7. The repeated runner summarizes cohort-level mean, minimum, and maximum metrics across bounded seeded runs.
+8. The result records limitations rather than claiming generalization.
 
 ## Append-only GDM ledger
 
@@ -58,7 +59,7 @@ The ledger is a single-writer local PoC. Its hash chain is tamper-evident only w
 ## Important limitations
 
 - The detector is a deterministic string-rule demonstrator, not machine learning.
-- The evaluation sets are small and synthetic.
+- The evaluation sets are small and synthetic; repeated seeds diversify generated strings but do not create independent real-world evidence.
 - The current rule intentionally exposes false positives on same-family benign lookalikes and does not generalize to simple mutations or unseen families.
 - The ledger does not authenticate evidence provenance or signer identity.
 - It does not monitor, isolate, repair, or protect a real computer.
