@@ -77,6 +77,8 @@ def _validate_observation(observation: Any) -> dict[str, Any]:
         raise HealthcareSimulationError("Observation signal is unsupported")
     value = _require_number(observation["value"], "value")
     baseline = _require_number(observation["baseline"], "baseline")
+    if value < 0 or baseline < 0:
+        raise HealthcareSimulationError("Health measurements must be non-negative")
     if observation["signal"] != "latency_ms" and (
         value > 1 or baseline > 1
     ):
@@ -281,18 +283,22 @@ def simulate_recovery(
         raise HealthcareSimulationError("postcondition_passes must be boolean")
 
     original_state = dict(component_snapshot["state"])
+    simulated_state = dict(original_state)
     if postcondition_passes:
         status = "recovered"
         rollback_performed = False
+        simulated_state["simulation_status"] = "recovered"
     else:
         status = "rolled_back"
         rollback_performed = True
+        simulated_state["simulation_status"] = "rolled_back"
     return {
         "schema_version": "1.0",
         "component_id": plan["component_id"],
         "action": plan["action"],
         "status": status,
         "component_state": original_state,
+        "simulated_component_state": simulated_state,
         "original_snapshot_sha256": plan["snapshot_sha256"],
         "rollback_available": True,
         "rollback_performed": rollback_performed,
