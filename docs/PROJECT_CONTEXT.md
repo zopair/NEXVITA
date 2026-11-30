@@ -137,3 +137,14 @@ Continue implementation on the existing feature branch. Preserve main and the fu
 - Existing immune PoC code remains canonically in `src/nexvita_immune/`; no duplicate copy was created under `systems/digital-immune/`.
 - No mass file moves were made. Future relocation requires import, dependency, link, history, and test review.
 - New section ownership decision: D-018 in `docs/DECISIONS_AND_GLOSSARY.md`.
+
+
+## Evidence provenance / checkpoint work in progress (2026-11-30)
+
+A new isolated branch, `poc/evidence-provenance-checkpoints`, was created from the evidence-quality-gate branch. It adds:
+- strict evidence provenance records and review-state validation;
+- JSON Schemas for evidence records and GDM checkpoint manifests;
+- checkpoint generation and exact-ledger verification;
+- a verifier for GitHub signed-commit anchors that checks GitHub's signature status, repository/commit URL, expected file path, and exact manifest content.
+
+The work is not yet validated until its GitHub Actions run completes. The helper performs no network access, does not sign commits, does not authenticate reviewers, and does not turn an unsigned ledger into a signed audit log. SHA-256 remains an integrity digest only. Main and the existing PRs remain untouched.
