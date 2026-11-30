@@ -125,7 +125,7 @@ Implemented in this branch:
 
 Important limitations: rule-based detector only; known false positives on benign lookalikes; no generalization to the supplied mutation or unseen-family cohorts; ledger is single-writer and unsigned; no external evidence provenance, real-world monitoring, automated containment, or production remediation. Do not describe the current code as an autonomous living system or a production cybersecurity product.
 
-Continue implementation on the existing feature branch. Preserve main and the full architecture blueprint. The next technical milestone is reproducible experiment manifests and controlled scenario cohorts, followed by independently verifiable evidence provenance and only then bounded healthcare/recovery simulations.
+Continue implementation on the existing feature branch. Preserve main and the full architecture blueprint. The reproducible seeded experiment manifests and controlled synthetic cohorts are implemented in the current PoC. The next technical milestone is independently verifiable evidence provenance and external checkpoint anchoring, followed by bounded healthcare/recovery simulations.
 
 
 ## Repository organization and no-duplication rules (2026-11-30)
