@@ -83,6 +83,7 @@ class AppendOnlyDefenseLedger:
         return True
 
     def _append(self, event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
+        self.verify()
         events = self._read_events()
         previous_hash = events[-1]["event_sha256"] if events else "0" * 64
         event = {
@@ -104,7 +105,10 @@ class AppendOnlyDefenseLedger:
         for event in self._read_events():
             payload = event["payload"]
             if event["event_type"] == "defense_acquired":
-                active[payload["record"]["defense_id"]] = payload["record"]
+                record = payload["record"]
+                if not record.get("validated") or not DefenseMemory.verify_record(record):
+                    raise LedgerIntegrityError("Acquired defense record is invalid")
+                active[record["defense_id"]] = record
             elif event["event_type"] == "defense_revoked":
                 active.pop(payload["defense_id"], None)
         return tuple(active[key] for key in sorted(active))
@@ -115,11 +119,21 @@ class AppendOnlyDefenseLedger:
             raise ValueError("Only validated defenses may enter the ledger")
         if not DefenseMemory.verify_record(record_data):
             raise ValueError("Defense record integrity check failed")
-        if any(
-            item["defense_id"] == record.defense_id
-            for item in self.active_defenses()
-        ):
-            raise ValueError("Defense is already active in the ledger")
+        events = self._read_events()
+        previously_acquired = {
+            event["payload"]["record"]["defense_id"]
+            for event in events
+            if event["event_type"] == "defense_acquired"
+        }
+        if record.defense_id in previously_acquired:
+            raise ValueError("Defense ID has already been used in the ledger")
+        known_generations = {
+            event["payload"]["generation"]
+            for event in events
+            if event["event_type"] == "generation_created"
+        }
+        if record.source_generation not in known_generations:
+            raise ValueError("Defense source generation does not exist in the ledger")
         return self._append("defense_acquired", {"record": record_data})
 
     def revoke(self, defense_id: str, reason: str) -> dict[str, Any]:
@@ -139,21 +153,29 @@ class AppendOnlyDefenseLedger:
     ) -> dict[str, Any]:
         if not generation.strip():
             raise ValueError("generation is required")
-        existing = [
-            event["payload"]["generation"]
-            for event in self._read_events()
+        events = self._read_events()
+        generation_events = [
+            event for event in events
             if event["event_type"] == "generation_created"
         ]
+        existing = {
+            event["payload"]["generation"]: event for event in generation_events
+        }
         if generation in existing:
             raise ValueError("Generation already exists")
         if parent_generation is not None and parent_generation not in existing:
             raise ValueError("Parent generation does not exist")
         active = list(self.active_defenses())
+        parent_event_hash = (
+            existing[parent_generation]["event_sha256"]
+            if parent_generation is not None else None
+        )
         return self._append(
             "generation_created",
             {
                 "generation": generation,
                 "parent_generation": parent_generation,
+                "parent_generation_event_sha256": parent_event_hash,
                 "inherited_defense_ids": [
                     item["defense_id"] for item in active
                 ],
