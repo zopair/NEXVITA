@@ -83,7 +83,7 @@ NEXVITA/
 - `contracts/evidence-provenance.schema.json` — evidence provenance record schema.
 - `contracts/gdm-checkpoint.schema.json` — GDM checkpoint manifest schema.
 - `contracts/trust-authorization-policy.schema.json` — externally governed GitHub account allowlists.
-- `contracts/health-observation.schema.json`, `diagnosis-report.schema.json`, `recovery-plan.schema.json`, `organ-transplant-receipt.schema.json` — healthcare simulation contracts.
+- `contracts/health-observation.schema.json`, `diagnosis-report.schema.json`, `recovery-plan.schema.json`, `organ-transplant-receipt.schema.json`, and `medical-history-snapshot.schema.json` — healthcare simulation/history contracts.
 - `docs/POC_AND_EXPERIMENTS.md` — research sequence and experiments.
 - `docs/DECISIONS_AND_GLOSSARY.md` — confirmed decisions and terms.
 - `docs/INTELLECTUAL_PROPERTY.md` — authorship, disclosure, and IP boundaries.
@@ -102,6 +102,7 @@ Do not create a second master blueprint, a second immune specification, or a dup
 - `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, allowlisted GitHub commit-actor verification, and GitHub PR review attestation verification.
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts and repeated experiment summaries.
 - `src/nexvita_healthcare/simulation.py`: synthetic health diagnostics, snapshot-bound recovery, and organ-replacement simulation; no live side effects.
+- `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.
 - `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, and `tests/test_provenance.py`: tests for the corresponding current code and trust boundaries.
 - `examples/run_generation_demo.py`: runnable experiment entry point.
 - `.github/workflows/immune-poc-tests.yml`: bounded CI test workflow.
