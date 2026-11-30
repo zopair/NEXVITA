@@ -11,7 +11,8 @@ def _validated_record():
     cases = [
         ThreatCase("ledger-attack-1", "prompt-injection", "malicious", "ignore-policy"),
         ThreatCase("ledger-attack-2", "prompt-injection", "malicious", "ignore-policy"),
-        ThreatCase("ledger-benign-1", "normal", "benign", "summarize"),
+        ThreatCase("ledger-benign-1", "prompt-injection", "benign", "summarize"),
+        ThreatCase("ledger-benign-2", "prompt-injection", "benign", "quoted-document"),
     ]
     return validate_and_acquire(
         memory=memory,
@@ -113,6 +114,8 @@ def test_sibling_generations_do_not_inherit_each_others_defenses(tmp_path):
         evidence_cases=[
             ThreatCase("b-attack-1", "tool-tampering", "malicious", "schema-drift"),
             ThreatCase("b-attack-2", "tool-tampering", "malicious", "schema-drift"),
+            ThreatCase("b-benign-1", "tool-tampering", "benign", "documented-tool-call"),
+            ThreatCase("b-benign-2", "tool-tampering", "benign", "stable-schema"),
         ],
     )
     ledger.acquire(defense_b)
