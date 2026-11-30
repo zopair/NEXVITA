@@ -12,5 +12,6 @@ Identity, purpose, version, compatibility, schema-defined inputs/outputs, permis
 - `docs/MODULE_CONTRACT.md` is the current human-readable source of truth.
 - `evidence-provenance.schema.json` defines evidence source, collection, and review metadata.
 - `gdm-checkpoint.schema.json` defines the local ledger checkpoint manifest.
+- `trust-authorization-policy.schema.json` defines externally governed GitHub account-ID allowlists for checkpoint commit actors and evidence reviewers.
 
 Future JSON Schemas and validators belong here. Do not create alternate contract definitions inside individual systems; subsystem-specific extensions must reference the shared contract.
