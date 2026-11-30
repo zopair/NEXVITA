@@ -486,15 +486,29 @@ def _github_review(
     }
 
 
+
+def _review_evidence(
+    *,
+    reviewer_id="independent-reviewer",
+    review_status="accepted",
+    collector_account_id=303,
+):
+    return _evidence(
+        collector_id=f"github:{collector_account_id}",
+        review_status=review_status,
+        reviewer_id=reviewer_id,
+        reviewed_at_utc=TIMESTAMP,
+    )
+
+
 def test_github_review_attestation_accepts_an_authorized_independent_approver():
     receipt = verify_github_review_attestation(
         repository_full_name="zopair/NEXVITA",
         pull_request_number=7,
         allowed_reviewer_account_ids=[101, 202],
         collector_account_id=303,
-        expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
         expected_commit_sha="b" * 40,
-        expected_review_status="accepted",
         review_payload=_github_review(),
     )
 
@@ -510,9 +524,8 @@ def test_github_review_attestation_accepts_authorized_rejection():
         pull_request_number=7,
         allowed_reviewer_account_ids=[101],
         collector_account_id=303,
-        expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="rejected", collector_account_id=303),
         expected_commit_sha="b" * 40,
-        expected_review_status="rejected",
         review_payload=_github_review(state="CHANGES_REQUESTED"),
     )
 
@@ -526,9 +539,8 @@ def test_github_review_attestation_rejects_an_unauthorized_account():
             pull_request_number=7,
             allowed_reviewer_account_ids=[202],
             collector_account_id=303,
-            expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
             expected_commit_sha="b" * 40,
-            expected_review_status="accepted",
             review_payload=_github_review(),
         )
 
@@ -540,9 +552,8 @@ def test_github_review_attestation_rejects_self_review():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=101,
-            expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=101),
             expected_commit_sha="b" * 40,
-            expected_review_status="accepted",
             review_payload=_github_review(),
         )
 
@@ -554,9 +565,8 @@ def test_github_review_attestation_rejects_wrong_review_state():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
-            expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
             expected_commit_sha="b" * 40,
-            expected_review_status="accepted",
             review_payload=_github_review(state="COMMENTED"),
         )
 
@@ -568,9 +578,8 @@ def test_github_review_attestation_rejects_wrong_pull_request():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
-            expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
             expected_commit_sha="b" * 40,
-            expected_review_status="accepted",
             review_payload=_github_review(pull_number=8),
         )
 
@@ -585,9 +594,8 @@ def test_github_review_attestation_rejects_malformed_commit_sha():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
-            expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
             expected_commit_sha="b" * 40,
-            expected_review_status="accepted",
             review_payload=payload,
         )
 
@@ -602,9 +610,8 @@ def test_github_review_attestation_rejects_missing_account_identity():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
-            expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
             expected_commit_sha="b" * 40,
-            expected_review_status="accepted",
             review_payload=payload,
         )
 
@@ -681,9 +688,8 @@ def test_github_review_attestation_must_match_evidence_reviewer_id():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
-            expected_reviewer_id="different-reviewer",
+            evidence_record=_review_evidence(reviewer_id="different-reviewer", review_status="accepted", collector_account_id=303),
             expected_commit_sha="b" * 40,
-            expected_review_status="accepted",
             review_payload=_github_review(),
         )
 
@@ -696,8 +702,37 @@ def test_github_review_attestation_rejects_a_different_commit():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
-            expected_reviewer_id="independent-reviewer",
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
             expected_commit_sha="c" * 40,
-            expected_review_status="accepted",
+            review_payload=_github_review(),
+        )
+
+
+
+def test_github_review_attestation_rejects_invalid_evidence_record():
+    record = _review_evidence()
+    record["reviewer_id"] = "tampered-reviewer"
+
+    with pytest.raises(ProvenanceError, match="Evidence provenance record is invalid"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            evidence_record=record,
+            expected_commit_sha="b" * 40,
+            review_payload=_github_review(),
+        )
+
+
+def test_github_review_attestation_rejects_collector_record_mismatch():
+    with pytest.raises(ProvenanceError, match="recorded collector_id"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=999,
+            evidence_record=_review_evidence(),
+            expected_commit_sha="b" * 40,
             review_payload=_github_review(),
         )
