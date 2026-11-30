@@ -132,7 +132,7 @@ Continue implementation on the existing feature branch. Preserve main and the fu
 
 - `REPOSITORY_MAP.md` is the authoritative map for directory ownership, canonical documents, and implementation status.
 - `AGENTS.md` now requires a repository-wide review before every change: inspect existing files, symbols, tests, workflows, decisions, and references; classify work as implemented/partial/specified/planned/missing; extend canonical owners rather than creating parallel duplicates.
-- Each major system and shared section has a `README.md` charter describing purpose, scope, boundaries, canonical references, and status.
+- Each major system and shared section has a `README.md` charter describing purpose, scope, boundaries, canonical references, and status. The docs, source, immune package, tests, examples, and GitHub workflow directories also have ownership charters.
 - The four-system vision remains intact. The section charters do not claim implementation.
 - Existing immune PoC code remains canonically in `src/nexvita_immune/`; no duplicate copy was created under `systems/digital-immune/`.
 - No mass file moves were made. Future relocation requires import, dependency, link, history, and test review.
