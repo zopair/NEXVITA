@@ -449,9 +449,14 @@ def test_json_schemas_are_valid_and_closed_objects():
     checkpoint = json.loads(
         (root / "contracts" / "gdm-checkpoint.schema.json").read_text()
     )
+    trust_policy = json.loads(
+        (root / "contracts" / "trust-authorization-policy.schema.json").read_text()
+    )
 
     assert evidence["additionalProperties"] is False
     assert checkpoint["additionalProperties"] is False
+    assert trust_policy["additionalProperties"] is False
+    assert trust_policy["properties"]["authorized_reviewer_account_ids"]["minItems"] == 1
     assert "record_sha256" in evidence["required"]
     assert "checkpoint_sha256" in checkpoint["required"]
 
