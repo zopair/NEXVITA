@@ -5,6 +5,13 @@
 **Pull request:** https://github.com/zopair/NEXVITA/pull/1  
 **Current milestone:** Digital Immune Memory PoC v0.4 — repeated seeded experiments
 
+## Repository structure and process controls
+
+- Added `REPOSITORY_MAP.md` as the authoritative directory and ownership map.
+- Added section charters for the four systems, orchestrator, contracts, research, experiments, interfaces, and generated artifacts.
+- Updated `AGENTS.md` with a mandatory pre-change review and no-duplicate implementation protocol.
+- No existing source files were moved or copied; the current immune implementation remains in `src/nexvita_immune/`.
+
 ## Implemented
 
 - Sponsor and impact strategy documenting public funded-program precedents and evaluation lessons.
