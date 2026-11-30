@@ -18,6 +18,7 @@
 | D-013 | Evidence before trust | No capability or defense is trusted without tests and provenance | Foundational |
 | D-014 | Zero-budget PoC | Free/open-source tools and bounded GitHub-native workflows | Constraint |
 | D-015 | Authorship notice | ALY HUSSEIN ZOPAIR — علي حسين زبير | Required |\n| D-016 | First PoC GDM persistence | Single-writer local JSONL append-only event ledger with SHA-256 chaining, acquisition, revocation, and parent-specific generation snapshots; unsigned and not a distributed audit system | PoC implementation |\n| D-017 | Reproducible synthetic evaluation | Seeded scenario manifests and bounded repeated cohorts; these diversify synthetic inputs but are not independent real-world evidence or confidence intervals | PoC implementation |
+| D-018 | Repository section ownership | Organize the full four-system architecture into named sections with a charter per section; preserve existing canonical code and documents, and prohibit parallel duplicate implementations | Confirmed |
 
 ## 2. Open decisions
 - Exact threat and capability risk tiers.
