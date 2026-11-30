@@ -33,7 +33,7 @@ These deterministic synthetic results expose limitations rather than proving rea
 ## Verification status
 
 - **18 unit tests passed** in GitHub Actions.
-- Workflow run: https://github.com/zopair/NEXVITA/actions/runs/46447053455 — job unit-tests, conclusion success.
+- Workflow run: https://github.com/zopair/NEXVITA/actions/runs/46447250824 — job unit-tests, conclusion success.
 - The run checked out the branch, installed pytest, and completed the test step successfully. The tested revision includes the ledger, generation-branch isolation, seeded scenario manifests, repeated cohort summaries, and their tests.
 - No direct clone or full local checkout was available in the execution environment; hosted CI is the validation source for this revision.
 - No production security test, external system test, or independent review has been performed.
