@@ -487,6 +487,7 @@ def test_github_review_attestation_accepts_an_authorized_independent_approver():
         pull_request_number=7,
         allowed_reviewer_account_ids=[101, 202],
         collector_account_id=303,
+        expected_reviewer_id="independent-reviewer",
         expected_review_status="accepted",
         review_payload=_github_review(),
     )
@@ -503,6 +504,7 @@ def test_github_review_attestation_accepts_authorized_rejection():
         pull_request_number=7,
         allowed_reviewer_account_ids=[101],
         collector_account_id=303,
+        expected_reviewer_id="independent-reviewer",
         expected_review_status="rejected",
         review_payload=_github_review(state="CHANGES_REQUESTED"),
     )
@@ -645,4 +647,18 @@ def test_github_anchor_rejects_missing_commit_actor_identity(tmp_path):
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
             authorized_signer_account_ids=[501],
+        )
+
+
+
+def test_github_review_attestation_must_match_evidence_reviewer_id():
+    with pytest.raises(ProvenanceError, match="does not match the evidence reviewer_id"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            expected_reviewer_id="different-reviewer",
+            expected_review_status="accepted",
+            review_payload=_github_review(),
         )
