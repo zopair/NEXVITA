@@ -25,6 +25,12 @@ Add knowledge synthesis and hypothesis generation with source traceability and c
 ### Phase 6 — Integrated prototype
 Connect the organs using NMC and the orchestrator. Test governance and failure across subsystem boundaries.
 
+## Current executable slice (branch poc/digital-resilience-lab)
+
+The first branch-level demonstrator includes evidence-gated synthetic defense records, in-memory inheritance, cohort evaluation, a local JSONL append-only ledger, revocation events, parent-specific generation snapshots, seeded scenario manifests, and bounded repeated runs. It remains a rule-based simulator.
+
+The current cohorts expose known false positives on benign same-family lookalikes and no generalization to the tested mutations or unseen families. The ledger is unsigned and single-writer. See the technical specification and implementation status for exact test and verification records.
+
 ## 3. Experiment A — Immune Generational Memory Test
 **Hypothesis:** inheriting validated defensive memory reduces rediscovery effort and improves response to previously validated threat families without unacceptable false positives.
 
@@ -38,7 +44,7 @@ Connect the organs using NMC and the orchestrator. Test governance and failure a
 
 **Pass criteria:** define numerical thresholds before running; do not choose thresholds after seeing results. Report confidence intervals or repeated-run variability where practical.
 
-## 4. Experiment B — Immune / Healthcare / Creativity Balance
+The current implementation covers only a narrow synthetic subset of Experiment A. It does not yet implement Generation C, broad threat families, real containment, or statistically representative evaluation.\n\n## 4. Experiment B — Immune / Healthcare / Creativity Balance
 Run three tracks:
 - Creativity: unfamiliar but harmless design tasks.
 - Healthcare: injected synthetic component faults requiring diagnosis and repair.
