@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zopair/NEXVITA/blob/main/contracts/recovery-plan.schema.json",
+  "title": "NEXVITA Synthetic Recovery Plan",
+  "description": "Proposed, permission-scoped recovery action with a bound snapshot and mandatory rollback capability; no action is executed by this contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "component_id",
+    "diagnosis_sha256",
+    "snapshot_sha256",
+    "action",
+    "rollback_required",
+    "status",
+    "expected_postcondition",
+    "plan_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "component_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "diagnosis_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "snapshot_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "action": {
+      "enum": [
+        "isolate_component",
+        "restart_component",
+        "reduce_load"
+      ]
+    },
+    "rollback_required": {
+      "const": true
+    },
+    "status": {
+      "const": "proposed"
+    },
+    "expected_postcondition": {
+      "const": "health_checks_pass"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
