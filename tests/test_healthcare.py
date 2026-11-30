@@ -385,3 +385,24 @@ def test_recovery_simulation_rejects_unknown_action_even_with_recomputed_plan_di
             action_authorized=True,
             postcondition_passes=True,
         )
+
+
+
+def test_diagnosis_rejects_negative_measurements():
+    with pytest.raises(HealthcareSimulationError, match="non-negative"):
+        diagnose_component([_observation(value=-1, baseline=50)])
+
+
+def test_recovery_success_returns_simulated_state_without_mutating_snapshot():
+    snapshot = _snapshot()
+    original = dict(snapshot["state"])
+    result = simulate_recovery(
+        _plan(),
+        snapshot,
+        action_authorized=True,
+        postcondition_passes=True,
+    )
+
+    assert result["simulated_component_state"]["simulation_status"] == "recovered"
+    assert snapshot["state"] == original
+    assert result["side_effects_performed"] is False
