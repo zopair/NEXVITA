@@ -23,7 +23,9 @@
 | D-018 | Repository section ownership | Organize the full four-system architecture into named sections with a charter per section; preserve existing canonical code and documents, and prohibit parallel duplicate implementations | Confirmed |
 | D-019 | Evidence provenance and checkpoint trust boundary | Evidence records use source/content/collector/reviewer metadata and SHA-256; GDM checkpoints bind exact ledger bytes and event head; GitHub anchoring is accepted only with GitHub-reported valid commit signature and exact committed manifest. SHA-256 alone does not authenticate source or reviewer identity. | Implemented in isolated PR #3; CI passed |
 
-| D-020 | External trust authorization policy | Checkpoint commit actors and evidence reviewers must be matched by stable numeric GitHub account IDs against externally governed, repository-scoped allowlists. The protected system cannot modify its own trust policy; collector/reviewer separation is enforced for GitHub review receipts. GitHub API account attribution is not legal identity or proof of organizational independence. | Implemented as a PoC policy contract/helper on isolated PR #4; CI passed |\n\n## 2. Open decisions
+| D-020 | External trust authorization policy | Checkpoint commit actors and evidence reviewers must be matched by stable numeric GitHub account IDs against externally governed, repository-scoped allowlists. The protected system cannot modify its own trust policy; collector/reviewer separation is enforced for GitHub review receipts. GitHub API account attribution is not legal identity or proof of organizational independence. | Implemented as a PoC policy contract/helper on isolated PR #4; CI passed |
+
+## 2. Open decisions
 - Exact threat and capability risk tiers.
 - Quantitative pass thresholds for each experiment.
 - NMC JSON Schema and compatibility policy.
