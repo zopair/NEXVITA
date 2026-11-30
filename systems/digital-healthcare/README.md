@@ -1,6 +1,6 @@
 # Digital Healthcare System
 
-**Status:** Partial; a synthetic-only diagnosis, recovery, and organ-transplant simulation exists on Draft PR #5. No production healthcare or repair automation exists.
+**Status:** Partial; synthetic diagnosis, recovery, organ-transplant simulation, and hash-chained medical/recovery history snapshots exist on Draft PR #6 (stacked on PR #5). No production healthcare or repair automation exists.
 
 ## Purpose
 Translate operational observations into a disciplined health lifecycle: sensing, triage, differential diagnosis, treatment verification, minimum intervention, recovery, and medical history.
@@ -22,4 +22,4 @@ Sensors report indicators; they do not diagnose. Diagnosis must preserve uncerta
 - `docs/ARCHITECTURE.md`
 - `docs/MASTER_BLUEPRINT.md`
 
-Do not add medical claims, live host inspection, package installation, or real-world repair automation under this section. Current scope is limited to the synthetic contracts and simulation described in `src/nexvita_healthcare/simulation.py`.
+Do not add medical claims, live host inspection, package installation, or real-world repair automation under this section. Current scope is limited to the synthetic contracts and simulation described in `src/nexvita_healthcare/simulation.py` and `src/nexvita_healthcare/history.py`.
