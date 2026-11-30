@@ -110,3 +110,19 @@ At the beginning of each new task:
 - [Module Contract](MODULE_CONTRACT.md)
 - [Decisions & Glossary](DECISIONS_AND_GLOSSARY.md)
 - [Intellectual Property](INTELLECTUAL_PROPERTY.md)
+
+
+## Current implementation state (2026-11-30)
+
+The first executable slice is developed only on branch poc/digital-resilience-lab; Draft PR #1 targets main and has not been merged:
+https://github.com/zopair/NEXVITA/pull/1
+
+Implemented in this branch:
+- Synthetic evidence-gated defensive memory and SHA-256 record integrity.
+- Cohort experiment for known patterns, benign lookalikes, mutated variants, and unseen families.
+- Local JSONL append-only GDM event ledger with acquisition, revocation, event hash chain, and parent-specific generation snapshots.
+- 15 unit tests passed in GitHub Actions: https://github.com/zopair/NEXVITA/actions/runs/46446517176
+
+Important limitations: rule-based detector only; known false positives on benign lookalikes; no generalization to the supplied mutation or unseen-family cohorts; ledger is single-writer and unsigned; no external evidence provenance, real-world monitoring, automated containment, or production remediation. Do not describe the current code as an autonomous living system or a production cybersecurity product.
+
+Continue implementation on the existing feature branch. Preserve main and the full architecture blueprint. The next technical milestone is reproducible experiment manifests and controlled scenario cohorts, followed by independently verifiable evidence provenance and only then bounded healthcare/recovery simulations.
