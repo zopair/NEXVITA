@@ -52,6 +52,8 @@ def _github_commit(manifest, path="artifacts/checkpoints/checkpoint.json"):
     return {
         "sha": commit_sha,
         "html_url": f"https://github.com/zopair/NEXVITA/commit/{commit_sha}",
+        "author": {"id": 501, "login": "trusted-maintainer"},
+        "committer": {"id": 501, "login": "trusted-maintainer"},
         "commit": {"verification": {"verified": True, "reason": "valid"}},
         "files": [{"filename": path}],
     }
@@ -244,6 +246,7 @@ def test_github_anchor_rejects_unsigned_commit(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -573,4 +576,68 @@ def test_github_review_attestation_rejects_missing_account_identity():
             collector_account_id=303,
             expected_review_status="accepted",
             review_payload=payload,
+        )
+
+
+
+def test_github_anchor_requires_an_allowlisted_commit_actor(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    with pytest.raises(ProvenanceError, match="not authorized"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=_github_commit(manifest),
+            authorized_signer_account_ids=[999],
+        )
+
+
+def test_github_anchor_rejects_author_committer_identity_mismatch(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    payload = _github_commit(manifest)
+    payload["committer"]["id"] = 999
+
+    with pytest.raises(ProvenanceError, match="must match"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=payload,
+            authorized_signer_account_ids=[501, 999],
+        )
+
+
+def test_github_anchor_rejects_empty_signer_policy(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+
+    with pytest.raises(ProvenanceError, match="allowlist"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=_github_commit(manifest),
+            authorized_signer_account_ids=[],
+        )
+
+
+def test_github_anchor_rejects_missing_commit_actor_identity(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    payload = _github_commit(manifest)
+    payload["author"] = None
+
+    with pytest.raises(ProvenanceError, match="numeric author"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=payload,
+            authorized_signer_account_ids=[501],
         )
