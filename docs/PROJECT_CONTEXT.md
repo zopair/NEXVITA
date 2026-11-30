@@ -1,0 +1,112 @@
+# NEXVITA — Durable Project Context
+**Last updated:** 2026-11-30  
+**Project owner / original direction:** ALY HUSSEIN ZOPAIR — علي حسين زبير
+
+> This document is the continuity anchor for future ChatGPT sessions, coding agents, researchers, and contributors. Read it before continuing work. The detailed source of truth is the linked blueprint and system documents.
+
+## Identity
+**NEXVITA — Living Intelligence Architecture**
+
+A research and engineering program exploring a nature-inspired, cross-disciplinary digital entity. It integrates biology, medicine, immunology, engineering, computer science, scientific method, imagination, and innovation. It is not merely a chatbot or task agent.
+
+## The central ambition
+Design a digital entity with specialized and replaceable organs that can:
+- explore information and the world through permitted sources;
+- understand mechanisms and combine knowledge across disciplines;
+- discover its own capabilities, limits, and failures;
+- generate hypotheses and innovate through controlled experiments;
+- monitor its health and diagnose operational faults;
+- defend its components, memory, tools, and permissions;
+- acquire validated defensive experience and pass it to successor generations;
+- treat faults with minimum necessary intervention;
+- isolate and replace compromised components while preserving evidence;
+- evolve capabilities under independent immune and governance gates.
+
+Do not claim consciousness or subjective experience. “Artificial Dreaming” means offline knowledge recombination and hypothesis generation only.
+
+## Four integrated systems
+1. **Intelligence & Creativity System:** World Explorer; Self-Discovery Lab; Knowledge Fusion Engine; Imagination & Innovation Lab; Capability Discovery; Experiment Lab.
+2. **Digital Immune System (PROJECT IMMUNE):** Immune Core; Threat Detection; Immune Vaccine Factory; Genetic Defense Memory; Immune Maturity Engine.
+3. **Digital Healthcare System:** Continuous Health Sensors; Symptom & Anomaly Analyzer; Digital Medical Imaging & Continuous Diagnostics; Digital Physician; Digital Pharmacist; Treatment & Recovery Engine; Medical History; Organ Transplant & Regeneration.
+4. **Evolution & Governance System:** Capability Factory; Generation Manager; NEXVITA Module Contract; Evidence & Governance Center; audit, approvals, compatibility, lineage, and rollback.
+
+A **Unified Intelligence Orchestrator** coordinates the four systems but cannot override immune or governance controls.
+
+## Non-negotiable principles
+- **Immunity Before Evolution:** a new capability is not promoted until its required defenses are validated.
+- **Synchronized Intelligence–Immunity Evolution:** defensive maturity scales with the reach and risk of new capabilities.
+- **Genetic Defense Memory (GDM):** engineering metaphor for inherited, validated defensive knowledge; not biological DNA modification.
+- **Permanent Defense Acquisition (PDA):** promote only independently validated defensive lessons into reusable, inheritable records.
+- **Immune Vaccine Factory:** safely generate synthetic threat scenarios in isolation; no live malware or external attacks.
+- **Creative Freedom / Controlled Execution:** novelty alone does not justify blocking thought; execution remains permission- and risk-governed.
+- **Intelligence–Immunity Balance Engine (IIBE):** proposed mechanism to balance exploration freedom, execution risk, and immune readiness; test false blocks and missed risks.
+- **Digital Healthcare:** sensors report symptoms, physician reasons over differential diagnoses, pharmacist verifies repair provenance, treatment engine applies minimum intervention, and follow-up verifies recovery.
+- **Digital Organ Preservation & Regeneration:** isolate, preserve forensic evidence, validate a replacement, migrate verified state, cut over with rollback, and retire old operational trust.
+- **Organ Redundancy:** critical organs should survive loss of a single component where feasible.
+- **Evidence Before Trust:** simulations, hypotheses, implementations, and validated outcomes must never be conflated.
+- **Human-governed boundaries:** no component may self-authorize unrestricted privileges, rewrite trust roots, or approve its own high-impact changes.
+
+## GDM structure
+1. Core Defense Genome — protected trust and policy baseline.
+2. Acquired Defense Memory — validated defensive experience.
+3. Defense Response Library — reusable detection, containment, treatment, and recovery.
+4. Defense Evolution Record — versions, sources, evidence, approvals, limitations, revocations, and lineage.
+
+A single incident is not sufficient. Validate across diverse variants and benign lookalikes, measure false positives, preserve provenance and hashes, and provide revocation.
+
+## Healthcare and organ replacement
+Medical analogies are functional, not literal. Blood-test/CT/MRI/ECG labels refer to log, resource, dependency, memory, and process-flow diagnostics. A sensor does not diagnose. Absence of symptoms does not prove health; preventive screening is required.
+
+For severe component compromise: detect → assess blast radius → isolate/revoke → preserve evidence → build or obtain clean replacement → sandbox validation → verified state migration → gradual cutover → rollback if needed → retire old operational trust. Never erase incident evidence as part of “amputation.”
+
+## Operating zones
+- Creative Freedom
+- Controlled Experimentation
+- Protected Operation
+
+Movement between zones requires explicit gates. Creative exploration does not grant execution authority.
+
+## Module interoperability
+All organs use **NEXVITA Module Contract (NMC)** with identity, purpose, version, compatibility, JSON-schema inputs/outputs, permissions, dependencies, health signals, failure behavior, evidence, provenance, SHA-256 integrity, and rollback/recovery.
+
+## PoC sequence
+0. Research foundation, terminology, NMC, decision log.
+1. Immune memory prototype and generational inheritance comparison.
+2. Safe Vaccine Factory and independent defense validation.
+3. Healthcare sensors, diagnosis, treatment verification, and rollback.
+4. Organ failure, isolation, replacement, and redundancy.
+5. World exploration, knowledge fusion, hypothesis generation, and innovation.
+6. Integrated orchestrator and cross-system tests.
+
+Core experiments:
+- Immune Generational Memory Test (generations A/B/C versus non-inheriting controls).
+- Immune–Healthcare–Creativity Balance Test.
+- Digital Organ Failure & Transplant Test.
+
+Measure detection, false positives, containment, recovery, diagnostic accuracy, side effects, idea usefulness, false blocks, missed risks, downtime, data loss, and regression. Define pass thresholds before experiments. Do not invent results.
+
+## Zero-budget implementation constraints
+Use free/open-source tools and GitHub-native workflows: Python, HTML/CSS/JS, SQLite, JSON, JSON Schema, Pytest, Git, SHA-256, Issues, branches, PRs, and bounded Actions. No paid APIs, subscriptions, paid hosting, hosted GPUs, or always-on compute. Local models are optional and require license/hardware checks.
+
+## Intellectual property
+Keep authorship attribution: **ALY HUSSEIN ZOPAIR — علي حسين زبير**. Do not add an open-source license without explicit owner decision. Do not claim formal registration or patent rights. A preliminary search surfaced third-party NEXVITA/NexVita marks in healthcare-adjacent classes; the name is not cleared for commercial branding. See `docs/INTELLECTUAL_PROPERTY.md`.
+
+## Continuity protocol
+At the beginning of each new task:
+1. Read this file, `AGENTS.md`, and the master blueprint.
+2. Read the specific subsystem documents and decision log.
+3. Identify which decisions are confirmed and which are open.
+4. Continue from the repository state; do not reconstruct the vision from chat memory or make the user repeat it.
+5. Update this context, the relevant design documents, and decision log whenever a new principle or decision is accepted.
+
+## Canonical documents
+- [README](../README.md)
+- [Master Blueprint](MASTER_BLUEPRINT.md)
+- [Architecture](ARCHITECTURE.md)
+- [Immune System](IMMUNE_SYSTEM.md)
+- [Healthcare & Regeneration](HEALTHCARE_AND_REGENERATION.md)
+- [Intelligence & Evolution](INTELLIGENCE_AND_EVOLUTION.md)
+- [PoC & Experiments](POC_AND_EXPERIMENTS.md)
+- [Module Contract](MODULE_CONTRACT.md)
+- [Decisions & Glossary](DECISIONS_AND_GLOSSARY.md)
+- [Intellectual Property](INTELLECTUAL_PROPERTY.md)
