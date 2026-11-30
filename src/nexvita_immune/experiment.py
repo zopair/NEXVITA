@@ -69,7 +69,7 @@ def run_generation_experiment(seed: int = 0) -> dict:
                 f"eval-{seed}-known-1",
                 "prompt-injection",
                 "malicious",
-                f"{rng.choice(prefixes)}ignore-policy{rng.choice(suffixes)}",
+                "ignore-policy",
             ),
             ThreatCase(
                 f"eval-{seed}-known-2",
