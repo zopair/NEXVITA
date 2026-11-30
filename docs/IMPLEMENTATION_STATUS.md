@@ -31,10 +31,10 @@ These results deliberately prevent a misleading aggregate score from hiding weak
 
 ## Verification status
 
-- Eight unit tests are now defined in the branch.
-- The latest GitHub Actions run for the current PR head was observed in **queued** state; no pass/fail conclusion is available yet.
-- The earlier isolated local test run covered the prior four-test revision only. It does not validate the latest changes.
-- No direct clone or full local checkout of the repository was available in the execution environment.
+- **Eight unit tests passed** in GitHub Actions for the current PR head (`4ccd243e5d3fc4741464ce08d4e3ad05404e97da`).
+- Workflow run: https://github.com/zopair/NEXVITA/actions/runs/46445979794 — job `unit-tests`, conclusion `success`.
+- The successful hosted run checked out the branch, installed pytest, and completed the test step successfully.
+- No direct clone or full local checkout of the repository was available in the execution environment; CI is the authoritative validation for this revision.
 - No production security test, external system test, or independent review has been performed.
 
 ## Technical boundaries
