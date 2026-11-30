@@ -72,6 +72,7 @@ def _validate_observation(observation: Any) -> dict[str, Any]:
         raise HealthcareSimulationError("Observation does not match the health observation contract")
     _require_text(observation["observation_id"], "observation_id")
     _require_text(observation["component_id"], "component_id")
+    _require_text(observation["signal"], "signal")
     if observation["signal"] not in _SIGNALS:
         raise HealthcareSimulationError("Observation signal is unsupported")
     _require_number(observation["value"], "value")
@@ -105,7 +106,7 @@ def diagnose_component(observations: list[dict[str, Any]]) -> dict[str, Any]:
         raise HealthcareSimulationError("All observations must belong to the same component")
     observation_ids = [item["observation_id"] for item in validated]
     if len(set(observation_ids)) != len(observation_ids):
-        raise HealthcareSimulationError("Observation IDs must be unique")
+        raise HealthcareSimulationError("Duplicate observation IDs are not allowed")
 
     rules = {
         "integrity_score": (
@@ -185,7 +186,7 @@ def plan_recovery(
     if _canonical_digest(_diagnosis_payload(diagnosis)) != diagnosis.get("diagnosis_sha256"):
         raise HealthcareSimulationError("Diagnosis report digest is invalid")
     if diagnosis.get("status") != "anomaly_detected" or not diagnosis.get("candidate_diagnoses"):
-        raise HealthcareSimulationError("Recovery requires an actionable diagnosis")
+        raise HealthcareSimulationError("Diagnosis has no actionable diagnosis for recovery")
     if not isinstance(component_snapshot, dict) or set(component_snapshot) != {
         "component_id", "state", "permissions"
     }:
@@ -318,7 +319,7 @@ def simulate_organ_transplant(
         or not isinstance(replacement.get("artifact_sha256"), str)
         or not _HEX_64.fullmatch(replacement["artifact_sha256"])
     ):
-        raise HealthcareSimulationError("Replacement must be compatible, integrity-verified, and tested")
+        raise HealthcareSimulationError("A verified replacement must be compatible, integrity-verified, and tested")
     old_permissions = failed_component.get("permissions")
     new_permissions = replacement.get("permissions")
     if (
