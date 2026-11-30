@@ -1,15 +1,24 @@
-"""Run the first NEXVITA synthetic generational-memory experiment."""
+"""Run the reproducible NEXVITA synthetic generational-memory experiments."""
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from hashlib import sha256
+from pathlib import Path
 
-from nexvita_immune.experiment import run_generation_experiment
+from nexvita_immune.experiment import (
+    run_generation_experiment,
+    run_repeated_experiment,
+)
 
 
 def main() -> None:
-    result = run_generation_experiment()
+    result = {
+        "single_run": run_generation_experiment(seed=20261130),
+        "repeated_trials": run_repeated_experiment(
+            repetitions=10,
+            base_seed=20261130,
+        ),
+    }
     output_dir = Path("artifacts")
     output_dir.mkdir(exist_ok=True)
     result_path = output_dir / "generation-experiment.json"
