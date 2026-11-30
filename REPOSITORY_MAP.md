@@ -86,7 +86,8 @@ NEXVITA/
 - `docs/DECISIONS_AND_GLOSSARY.md` — confirmed decisions and terms.
 - `docs/INTELLECTUAL_PROPERTY.md` — authorship, disclosure, and IP boundaries.
 - `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` — current executable PoC specification.
-- `docs/IMPLEMENTATION_STATUS.md` — verified implementation and test status.\n- `docs/EXECUTION_BATCH_50.md` — evidence-backed record of the completed 50-task engineering batch.
+- `docs/IMPLEMENTATION_STATUS.md` — verified implementation and test status.
+- `docs/EXECUTION_BATCH_50.md` — evidence-backed record of the completed 50-task engineering batch.
 - `docs/SPONSORSHIP_AND_IMPACT_STRATEGY.md` — sponsor-readiness research.
 - `POC_QUICKSTART.md` — run the current local PoC.
 
