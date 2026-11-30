@@ -1,0 +1,305 @@
+"""Evidence provenance and externally verifiable checkpoint helpers.
+
+The module is standard-library-only. Hashes establish content integrity, not
+source authenticity. A GitHub anchor is trusted only when GitHub reports a
+valid signature for the commit that contains the exact checkpoint file.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from typing import Any
+from urllib.parse import urlsplit
+
+_HEX_64 = re.compile(r"^[0-9a-f]{64}$")
+_HEX_40 = re.compile(r"^[0-9a-f]{40}$")
+_EVIDENCE_FIELDS = {
+    "schema_version",
+    "evidence_id",
+    "source_type",
+    "source_reference",
+    "content_sha256",
+    "collected_at_utc",
+    "collector_id",
+    "review_status",
+    "reviewer_id",
+    "reviewed_at_utc",
+    "acquisition_method",
+    "record_sha256",
+}
+_CHECKPOINT_FIELDS = {
+    "schema_version",
+    "checkpoint_id",
+    "created_at_utc",
+    "ledger_file",
+    "ledger_sha256",
+    "event_count",
+    "head_event_sha256",
+    "previous_checkpoint_sha256",
+    "checkpoint_sha256",
+}
+
+
+class ProvenanceError(ValueError):
+    """Raised when provenance or checkpoint evidence is invalid."""
+
+
+def canonical_json_bytes(value: dict[str, Any]) -> bytes:
+    """Serialize a JSON object deterministically for digest calculation."""
+    if not isinstance(value, dict):
+        raise ProvenanceError("Canonical payload must be an object")
+    try:
+        return json.dumps(
+            value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise ProvenanceError("Payload must contain JSON-compatible values") from exc
+
+
+def _require_text(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ProvenanceError(f"{field} must be a non-empty string")
+    if value != value.strip():
+        raise ProvenanceError(f"{field} must not contain surrounding whitespace")
+    return value
+
+
+def _require_utc_timestamp(value: Any, field: str) -> str:
+    text = _require_text(value, field)
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ProvenanceError(f"{field} must be an ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+        raise ProvenanceError(f"{field} must include a UTC timezone")
+    return text
+
+
+def _validate_source_reference(value: Any) -> str:
+    reference = _require_text(value, "source_reference")
+    if any(character.isspace() for character in reference):
+        raise ProvenanceError("source_reference must not contain whitespace")
+    parts = urlsplit(reference)
+    if parts.scheme not in {"https", "file", "synthetic", "repo"}:
+        raise ProvenanceError("source_reference uses an unsupported scheme")
+    if parts.username or parts.password:
+        raise ProvenanceError("source_reference must not embed credentials")
+    if parts.scheme == "https" and not parts.hostname:
+        raise ProvenanceError("HTTPS source_reference must include a host")
+    if parts.scheme in {"synthetic", "repo"} and not (parts.netloc or parts.path):
+        raise ProvenanceError("source_reference must identify a resource")
+    if parts.scheme == "file" and not parts.path:
+        raise ProvenanceError("File source_reference must identify a path")
+    return reference
+
+
+def _evidence_payload(record: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in record.items() if key != "record_sha256"}
+
+
+def create_evidence_provenance(
+    *,
+    evidence_id: str,
+    source_type: str,
+    source_reference: str,
+    content_sha256: str,
+    collected_at_utc: str,
+    collector_id: str,
+    acquisition_method: str,
+    review_status: str = "pending",
+    reviewer_id: str | None = None,
+    reviewed_at_utc: str | None = None,
+) -> dict[str, Any]:
+    """Create a content-addressed provenance record with explicit review state."""
+    payload: dict[str, Any] = {
+        "schema_version": "1.0",
+        "evidence_id": _require_text(evidence_id, "evidence_id"),
+        "source_type": _require_text(source_type, "source_type"),
+        "source_reference": _validate_source_reference(source_reference),
+        "content_sha256": content_sha256,
+        "collected_at_utc": _require_utc_timestamp(collected_at_utc, "collected_at_utc"),
+        "collector_id": _require_text(collector_id, "collector_id"),
+        "review_status": review_status,
+        "reviewer_id": reviewer_id,
+        "reviewed_at_utc": reviewed_at_utc,
+        "acquisition_method": _require_text(acquisition_method, "acquisition_method"),
+    }
+    if not isinstance(content_sha256, str) or not _HEX_64.fullmatch(content_sha256):
+        raise ProvenanceError("content_sha256 must be a lowercase SHA-256 digest")
+    if review_status not in {"pending", "accepted", "rejected"}:
+        raise ProvenanceError("review_status must be pending, accepted, or rejected")
+    if review_status == "pending":
+        if reviewer_id is not None or reviewed_at_utc is not None:
+            raise ProvenanceError("Pending evidence cannot include reviewer details")
+    else:
+        payload["reviewer_id"] = _require_text(reviewer_id, "reviewer_id")
+        payload["reviewed_at_utc"] = _require_utc_timestamp(
+            reviewed_at_utc, "reviewed_at_utc"
+        )
+    payload["record_sha256"] = sha256(canonical_json_bytes(payload)).hexdigest()
+    return payload
+
+
+def verify_evidence_provenance(record: dict[str, Any]) -> bool:
+    """Verify structure and record digest; does not authenticate the collector."""
+    if not isinstance(record, dict) or set(record) != _EVIDENCE_FIELDS:
+        return False
+    try:
+        expected = create_evidence_provenance(
+            evidence_id=record["evidence_id"],
+            source_type=record["source_type"],
+            source_reference=record["source_reference"],
+            content_sha256=record["content_sha256"],
+            collected_at_utc=record["collected_at_utc"],
+            collector_id=record["collector_id"],
+            acquisition_method=record["acquisition_method"],
+            review_status=record["review_status"],
+            reviewer_id=record["reviewer_id"],
+            reviewed_at_utc=record["reviewed_at_utc"],
+        )
+    except (KeyError, ProvenanceError, TypeError):
+        return False
+    return expected == record
+
+
+def _checkpoint_payload(manifest: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in manifest.items() if key != "checkpoint_sha256"}
+
+
+def build_checkpoint_manifest(
+    ledger_path: str | Path,
+    *,
+    checkpoint_id: str,
+    created_at_utc: str,
+    previous_checkpoint_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Snapshot a verified local GDM ledger without mutating its event history."""
+    from .ledger import AppendOnlyDefenseLedger
+
+    path = Path(ledger_path)
+    ledger = AppendOnlyDefenseLedger(path)
+    ledger.verify()
+    events = ledger._read_events()
+    if previous_checkpoint_sha256 is not None and not _HEX_64.fullmatch(
+        previous_checkpoint_sha256
+    ):
+        raise ProvenanceError("previous_checkpoint_sha256 must be a SHA-256 digest")
+    payload = {
+        "schema_version": "1.0",
+        "checkpoint_id": _require_text(checkpoint_id, "checkpoint_id"),
+        "created_at_utc": _require_utc_timestamp(created_at_utc, "created_at_utc"),
+        "ledger_file": path.name,
+        "ledger_sha256": sha256(path.read_bytes()).hexdigest(),
+        "event_count": len(events),
+        "head_event_sha256": events[-1]["event_sha256"] if events else "0" * 64,
+        "previous_checkpoint_sha256": previous_checkpoint_sha256,
+    }
+    payload["checkpoint_sha256"] = sha256(canonical_json_bytes(payload)).hexdigest()
+    return payload
+
+
+def verify_checkpoint_manifest(
+    manifest: dict[str, Any], ledger_path: str | Path
+) -> bool:
+    """Verify manifest digest and exact ledger snapshot correspondence."""
+    from .ledger import AppendOnlyDefenseLedger
+
+    if not isinstance(manifest, dict) or set(manifest) != _CHECKPOINT_FIELDS:
+        return False
+    try:
+        path = Path(ledger_path)
+        if manifest["schema_version"] != "1.0":
+            return False
+        _require_text(manifest["checkpoint_id"], "checkpoint_id")
+        _require_utc_timestamp(manifest["created_at_utc"], "created_at_utc")
+        if manifest["ledger_file"] != path.name:
+            return False
+        if not isinstance(manifest["event_count"], int) or isinstance(
+            manifest["event_count"], bool
+        ) or manifest["event_count"] < 0:
+            return False
+        if not _HEX_64.fullmatch(manifest["ledger_sha256"]):
+            return False
+        if not _HEX_64.fullmatch(manifest["head_event_sha256"]):
+            return False
+        previous = manifest["previous_checkpoint_sha256"]
+        if previous is not None and (
+            not isinstance(previous, str) or not _HEX_64.fullmatch(previous)
+        ):
+            return False
+        supplied = manifest["checkpoint_sha256"]
+        if not isinstance(supplied, str) or not _HEX_64.fullmatch(supplied):
+            return False
+        if sha256(canonical_json_bytes(_checkpoint_payload(manifest))).hexdigest() != supplied:
+            return False
+        ledger = AppendOnlyDefenseLedger(path)
+        ledger.verify()
+        events = ledger._read_events()
+        head = events[-1]["event_sha256"] if events else "0" * 64
+        return (
+            len(events) == manifest["event_count"]
+            and head == manifest["head_event_sha256"]
+            and sha256(path.read_bytes()).hexdigest() == manifest["ledger_sha256"]
+        )
+    except (OSError, KeyError, TypeError, ProvenanceError):
+        return False
+
+
+def verify_github_signed_checkpoint_anchor(
+    manifest: dict[str, Any],
+    *,
+    repository_full_name: str,
+    checkpoint_file_path: str,
+    checkpoint_file_content: str,
+    commit_payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Verify GitHub's signed-commit attestation and the exact committed manifest.
+
+    GitHub's API response is the trust input. This function does not fetch the
+    network itself; callers must obtain commit metadata and file content from
+    the stated repository and commit SHA over the authenticated HTTPS API.
+    """
+    if not isinstance(manifest, dict) or set(manifest) != _CHECKPOINT_FIELDS:
+        raise ProvenanceError("Invalid checkpoint manifest shape")
+    if sha256(canonical_json_bytes(_checkpoint_payload(manifest))).hexdigest() != manifest.get(
+        "checkpoint_sha256"
+    ):
+        raise ProvenanceError("Checkpoint manifest digest is invalid")
+    repo = _require_text(repository_full_name, "repository_full_name")
+    path = _require_text(checkpoint_file_path, "checkpoint_file_path")
+    if path.startswith("/") or ".." in Path(path).parts:
+        raise ProvenanceError("checkpoint_file_path must be a safe repository path")
+    if not isinstance(commit_payload, dict):
+        raise ProvenanceError("GitHub commit response must be an object")
+    commit_sha = commit_payload.get("sha")
+    if not isinstance(commit_sha, str) or not _HEX_40.fullmatch(commit_sha):
+        raise ProvenanceError("GitHub commit SHA is invalid")
+    if commit_payload.get("html_url") != f"https://github.com/{repo}/commit/{commit_sha}":
+        raise ProvenanceError("GitHub commit URL does not match the requested repository")
+    commit = commit_payload.get("commit")
+    verification = commit.get("verification") if isinstance(commit, dict) else None
+    if not isinstance(verification, dict) or verification.get("verified") is not True:
+        raise ProvenanceError("GitHub does not report a valid commit signature")
+    files = commit_payload.get("files")
+    if not isinstance(files, list) or not any(
+        isinstance(item, dict) and item.get("filename") == path for item in files
+    ):
+        raise ProvenanceError("Signed commit does not list the checkpoint file")
+    try:
+        committed_manifest = json.loads(checkpoint_file_content)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise ProvenanceError("Committed checkpoint content is not valid JSON") from exc
+    if committed_manifest != manifest:
+        raise ProvenanceError("Committed checkpoint content differs from the manifest")
+    return {
+        "anchor_type": "github_signed_commit",
+        "repository": repo,
+        "commit_sha": commit_sha,
+        "checkpoint_file_path": path,
+        "checkpoint_sha256": manifest["checkpoint_sha256"],
+        "signature_verified_by_github": True,
+        "identity_scope": "GitHub-verified commit signer; reviewer authorization remains separate",
+    }
