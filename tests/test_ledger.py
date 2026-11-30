@@ -91,7 +91,36 @@ def test_ledger_refuses_to_append_after_integrity_failure(tmp_path):
     ledger.create_generation("A", parent_generation=None)
     event = json.loads(path.read_text().splitlines()[0])
     event["payload"]["generation"] = "altered"
-    path.write_text(json.dumps(event) + "\\n")
+    path.write_text(json.dumps(event) + "\n")
 
     with pytest.raises(LedgerIntegrityError):
         ledger.create_generation("B", parent_generation=None)
+
+
+def test_sibling_generations_do_not_inherit_each_others_defenses(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+
+    defense_a = _validated_record()
+    ledger.acquire(defense_a)
+    ledger.create_generation("B", parent_generation="A")
+
+    defense_b = validate_and_acquire(
+        memory=DefenseMemory(generation="B"),
+        defense_id="LEDGER-DEF-B",
+        threat_family="tool-tampering",
+        indicator="schema-drift",
+        evidence_cases=[
+            ThreatCase("b-attack-1", "tool-tampering", "malicious", "schema-drift"),
+            ThreatCase("b-attack-2", "tool-tampering", "malicious", "schema-drift"),
+        ],
+    )
+    ledger.acquire(defense_b)
+    sibling = ledger.create_generation("C", parent_generation="A")
+    child = ledger.create_generation("D", parent_generation="B")
+
+    assert sibling["payload"]["inherited_defense_ids"] == ["LEDGER-DEF-001"]
+    assert child["payload"]["inherited_defense_ids"] == [
+        "LEDGER-DEF-001",
+        "LEDGER-DEF-B",
+    ]
