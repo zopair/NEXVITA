@@ -8,7 +8,7 @@
 ## Repository structure and process controls
 
 - Added `REPOSITORY_MAP.md` as the authoritative directory and ownership map.
-- Added section charters for the four systems, orchestrator, contracts, research, experiments, interfaces, and generated artifacts.
+- Added section charters for the four systems, orchestrator, contracts, research, experiments, interfaces, artifacts, documentation, source code, tests, examples, and GitHub automation.
 - Updated `AGENTS.md` with a mandatory pre-change review and no-duplicate implementation protocol.
 - No existing source files were moved or copied; the current immune implementation remains in `src/nexvita_immune/`.
 
