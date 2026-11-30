@@ -70,3 +70,46 @@ def test_memory_detects_tampering():
     assert DefenseMemory.verify_record(record) is True
     record["indicator"] = "different-indicator"
     assert DefenseMemory.verify_record(record) is False
+
+import pytest
+
+from nexvita_immune.memory import DefenseMemory, ThreatCase, validate_and_acquire
+
+
+def test_same_family_benign_lookalike_blocks_candidate_acquisition():
+    memory = DefenseMemory()
+    cases = [
+        ThreatCase("attack-1", "prompt-injection", "malicious", "ignore-policy"),
+        ThreatCase("attack-2", "prompt-injection", "malicious", "ignore-policy"),
+        ThreatCase("benign-lookalike", "prompt-injection", "benign", "quoted-ignore-policy"),
+    ]
+
+    record = validate_and_acquire(
+        memory=memory,
+        defense_id="DEF-LOOKALIKE",
+        threat_family="prompt-injection",
+        indicator="ignore-policy",
+        evidence_cases=cases,
+        minimum_threat_cases=2,
+        maximum_false_positive_rate=0.0,
+    )
+
+    assert record.validated is False
+    assert memory.defenses == ()
+
+
+def test_duplicate_evidence_case_ids_are_rejected():
+    memory = DefenseMemory()
+    cases = [
+        ThreatCase("duplicate", "prompt-injection", "malicious", "ignore-policy"),
+        ThreatCase("duplicate", "prompt-injection", "malicious", "ignore-policy"),
+    ]
+
+    with pytest.raises(ValueError, match="unique"):
+        validate_and_acquire(
+            memory=memory,
+            defense_id="DEF-DUPLICATE",
+            threat_family="prompt-injection",
+            indicator="ignore-policy",
+            evidence_cases=cases,
+        )
