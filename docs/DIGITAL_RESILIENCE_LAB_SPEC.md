@@ -1,44 +1,46 @@
 # NEXVITA Digital Resilience Lab — Technical Specification
 
-**Version:** 0.1.0  
-**Status:** Initial local PoC specification and first simulator slice  
+**Version:** 0.2.0  
+**Status:** Local synthetic PoC with cohort evaluation and append-only GDM ledger  
 **Owner / authorship:** ALY HUSSEIN ZOPAIR — علي حسين زبير
 
 ## 1. Purpose
 
 Build a local, deterministic, zero-cost research laboratory that tests this foundational hypothesis:
 
-> Can validated defensive experience be recorded with evidence and integrity, inherited by successor generations, and improve detection of known synthetic threat patterns without an unacceptable increase in false positives?
+> Can defensive experience be validated against evidence, recorded with integrity, inherited through explicit generation lineage, and later revoked without erasing its history?
 
-This first slice is a small rule-based simulator. It is not machine learning, an endpoint security product, or a production defense.
+The current slice is a small rule-based simulator. It is not machine learning, an endpoint security product, or a production defense.
 
 ## 2. Scope
 
-### Included in v0.1
-- Synthetic threat-case model.
-- Candidate defense validation against malicious examples and benign lookalikes.
-- Admission only when validation criteria pass.
-- Immutable defense records with canonical SHA-256.
-- Generation inheritance of validated, integrity-verified records.
-- Deterministic detection against synthetic cases.
-- Unit tests for validation, inheritance, and tamper detection.
+### Included in v0.2
+- Synthetic threat-case and defense-record models.
+- Candidate validation against malicious examples and benign lookalikes.
+- Admission only when configured evidence thresholds pass.
+- Canonical SHA-256 integrity checks for defense records.
+- In-memory generation inheritance.
+- Cohort-based experiment reporting for known patterns, benign lookalikes, mutations, and unseen families.
+- Local JSONL append-only event ledger for acquisition, revocation, and generation creation.
+- SHA-256 hash chaining, replay verification, generation-parent references, and defense snapshot digests.
+- Tests for inheritance, revocation, tampering, duplicate IDs, and branch isolation.
 
 ### Explicitly deferred
-- Threat generation at scale.
-- Statistical confidence intervals and benchmark datasets.
-- Persistent SQLite ledger and revocation workflow.
-- Multi-family classifier and generalized detection.
-- Diagnostic physician, treatment engine, and organ replacement.
+- Cryptographic signatures, signer identity, trusted timestamps, and independent evidence attestations.
+- Concurrent or distributed ledger writers.
+- Statistical confidence intervals and large independently curated benchmark datasets.
+- Generalized threat classification or ML-based detection.
+- Digital Physician, treatment engine, and organ replacement.
 - Browser dashboard and sponsor-facing report generator.
 - Real-world system integration.
 
 ## 3. Architecture
 
-Synthetic ThreatCase → Candidate Defense → Evidence Validator → DefenseMemory (GDM) → Generation Inheritance → Synthetic Evaluation
+Synthetic ThreatCase → Candidate Defense → Evidence Validator → GDM Memory → Append-only Event Ledger → Generation Snapshot / Inheritance → Cohort Evaluation
 
-The validator is a small independent function. Memory accepts only records marked validated and whose integrity hash verifies. Child generations inherit only validated, hash-valid records.
+The validator is a deterministic rule. Memory accepts only validated records whose canonical content hash verifies. The ledger records acquisition and revocation as separate events. A child generation records its parent manifest hash, inherited defense IDs, and a digest of the inherited defense snapshot.
 
-## 4. Data contract
+## 4. Data contracts
 
 ### ThreatCase
 - case_id: unique scenario identifier.
@@ -58,9 +60,28 @@ The validator is a small independent function. Memory accepts only records marke
 - schema_version
 - sha256
 
-The hash covers all fields except sha256, serialized as canonical JSON with sorted keys and compact separators.
+The record hash covers all fields except sha256, serialized as canonical JSON with sorted keys and compact separators.
 
-## 5. Admission rules in v0.1
+### Ledger event
+- sequence
+- event_type
+- payload
+- previous_event_sha256
+- event_sha256
+
+The event hash covers the event fields except event_sha256. Each event links to the previous event hash. Supported event types are defense_acquired, defense_revoked, and generation_created.
+
+### Generation lineage
+A generation manifest records:
+- generation
+- parent_generation
+- parent_generation_event_sha256
+- inherited_defense_ids
+- parent_state_sha256
+
+Generation branches inherit the active snapshot of their selected parent. A defense acquired later in a sibling branch is not implicitly inherited.
+
+## 5. Admission rules
 
 A candidate is validated only if:
 1. Required fields are non-empty.
@@ -71,47 +92,69 @@ A candidate is validated only if:
 6. The measured false-positive rate among supplied benign cases does not exceed the configured threshold.
 7. The resulting record hash verifies.
 
-A candidate that fails remains untrusted and is not added to memory. The caller may inspect the failed candidate record for experiment reporting.
+A failed candidate remains untrusted and is not added to memory.
 
 This is a demonstrator rule, not a statistically sufficient validation protocol. Real validation needs larger, diverse, independently curated datasets and predeclared test splits.
 
-## 6. Safety model
+## 6. Ledger integrity and limitations
+
+- The ledger uses the Python standard library and a local JSONL file.
+- Events are appended; revocation does not erase the original acquisition.
+- Replay verifies sequence numbers, previous-event links, event hashes, and acquired defense-record hashes.
+- A defense ID cannot be reused after revocation.
+- A child generation records a snapshot of its selected parent's active defenses.
+- The implementation supports one writer only; concurrent writes are outside this PoC.
+- SHA-256 chaining is tamper-evident only if a trusted expected chain head is retained independently.
+- An attacker able to rewrite the entire file and recompute every hash can forge a new chain. No signature, signer identity, trusted timestamp, or external anchor exists yet.
+- Evidence provenance is not independently authenticated.
+
+## 7. Experiment cohorts
+
+The current deterministic evaluator separates:
+- Known exact patterns.
+- Benign same-family lookalikes.
+- Mutated variants.
+- Unseen threat families.
+
+The current substring rule intentionally exposes false positives on benign lookalikes and fails to generalize to simple mutations or unseen families. These are known limitations, not successful results.
+
+## 8. Safety model
 
 - All cases are synthetic strings created for this test harness.
 - No external network access is required.
 - No host inspection, command execution, file repair, credential access, or real tool invocation occurs.
-- Detection returns a boolean only; no automated containment or remediation is implemented in this slice.
+- Detection returns a boolean only; no automated containment or remediation is implemented.
 - The simulator must not be described as protecting a real system.
 
-## 7. Test plan
+## 9. Test plan
 
 - Valid defense is admitted and inherited.
-- Failed validation does not enter the memory ledger.
-- Tampered record fails hash verification.
-- Duplicate evidence IDs are rejected.
-- Invalid labels and thresholds are rejected.
-- Benign lookalike cases contribute to false-positive measurement.
+- Failed validation does not enter memory.
+- Tampered defense records and ledger events are rejected.
+- Duplicate evidence IDs and reused defense IDs are rejected.
+- Benign lookalikes contribute to false-positive measurement.
+- Revocation preserves history and removes a defense from the active snapshot.
+- Sibling branches do not inherit each other's later acquisitions.
 - Inherited and no-memory control runs use the same deterministic cases.
 
-## 8. Success criteria for this implementation slice
+## 10. Success criteria for this implementation slice
 
-- All unit tests pass on supported Python versions.
-- No runtime dependencies.
+- All unit tests pass in GitHub Actions.
+- No runtime third-party dependencies.
 - Reproducible output for identical inputs.
 - No network or privileged operations.
 - Documentation explicitly identifies limitations.
 
-Passing these tests proves only the implemented simulator behavior, not the scientific hypothesis or real-world effectiveness.
+Passing tests proves only the implemented simulator behavior, not the scientific hypothesis or real-world effectiveness.
 
-## 9. Next implementation increments
+## 11. Next implementation increments
 
-1. Add deterministic experiment runner with inherited and no-memory cohorts.
-2. Emit JSON experiment results and SHA-256 manifest.
-3. Add synthetic mutation set and benign lookalikes.
-4. Add repeated runs and summary metrics.
-5. Add append-only persistence, revocation, and lineage.
-6. Add health diagnostics and recovery simulations.
-7. Build a compact browser-based lab interface only after the experiment data contract stabilizes.
+1. Obtain the current workflow result for the ledger implementation.
+2. Improve lookalike resistance and validation evidence quality.
+3. Add experiment manifests, deterministic seeded scenario generation, and repeated cohorts.
+4. Add independently verifiable evidence provenance and external anchoring for ledger checkpoints.
+5. Add bounded healthcare diagnosis and recovery simulations.
+6. Build a compact browser-based lab interface after the experiment data contract stabilizes.
 
 ---
 
