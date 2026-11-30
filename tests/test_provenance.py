@@ -540,6 +540,8 @@ def test_github_review_attestation_rejects_self_review():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=101,
+            expected_reviewer_id="independent-reviewer",
+            expected_commit_sha="b" * 40,
             expected_review_status="accepted",
             review_payload=_github_review(),
         )
