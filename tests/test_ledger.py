@@ -1,0 +1,74 @@
+import json
+
+import pytest
+
+from nexvita_immune.ledger import AppendOnlyDefenseLedger, LedgerIntegrityError
+from nexvita_immune.memory import DefenseMemory, ThreatCase, validate_and_acquire
+
+
+def _validated_record():
+    memory = DefenseMemory(generation="A")
+    cases = [
+        ThreatCase("ledger-attack-1", "prompt-injection", "malicious", "ignore-policy"),
+        ThreatCase("ledger-attack-2", "prompt-injection", "malicious", "ignore-policy"),
+        ThreatCase("ledger-benign-1", "normal", "benign", "summarize"),
+    ]
+    return validate_and_acquire(
+        memory=memory,
+        defense_id="LEDGER-DEF-001",
+        threat_family="prompt-injection",
+        indicator="ignore-policy",
+        evidence_cases=cases,
+        minimum_threat_cases=2,
+        maximum_false_positive_rate=0.0,
+    )
+
+
+def test_ledger_acquires_defense_and_records_generation_lineage(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    record = _validated_record()
+
+    ledger.create_generation("A", parent_generation=None)
+    ledger.acquire(record)
+    generation = ledger.create_generation("B", parent_generation="A")
+
+    assert ledger.verify() is True
+    assert generation["payload"]["inherited_defense_ids"] == ["LEDGER-DEF-001"]
+    assert len(ledger.active_defenses()) == 1
+
+
+def test_revocation_preserves_history_but_removes_active_defense(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    ledger.acquire(_validated_record())
+
+    ledger.revoke("LEDGER-DEF-001", "False-positive evidence discovered")
+
+    assert ledger.verify() is True
+    assert ledger.active_defenses() == ()
+    events = [json.loads(line) for line in (tmp_path / "gdm.jsonl").read_text().splitlines()]
+    assert [event["event_type"] for event in events] == [
+        "generation_created",
+        "defense_acquired",
+        "defense_revoked",
+    ]
+
+
+def test_ledger_rejects_modified_event(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    ledger = AppendOnlyDefenseLedger(path)
+    ledger.create_generation("A", parent_generation=None)
+
+    event = json.loads(path.read_text().splitlines()[0])
+    event["payload"]["generation"] = "tampered"
+    path.write_text(json.dumps(event) + "\n")
+
+    with pytest.raises(LedgerIntegrityError):
+        AppendOnlyDefenseLedger(path)
+
+
+def test_ledger_rejects_unknown_parent_generation(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+
+    with pytest.raises(ValueError, match="Parent generation"):
+        ledger.create_generation("B", parent_generation="missing")
