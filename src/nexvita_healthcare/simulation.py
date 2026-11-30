@@ -75,8 +75,14 @@ def _validate_observation(observation: Any) -> dict[str, Any]:
     _require_text(observation["signal"], "signal")
     if observation["signal"] not in _SIGNALS:
         raise HealthcareSimulationError("Observation signal is unsupported")
-    _require_number(observation["value"], "value")
-    _require_number(observation["baseline"], "baseline")
+    value = _require_number(observation["value"], "value")
+    baseline = _require_number(observation["baseline"], "baseline")
+    if observation["signal"] != "latency_ms" and (
+        value > 1 or baseline > 1
+    ):
+        raise HealthcareSimulationError(
+            "Fractional health signals must be between 0 and 1"
+        )
     _require_utc(observation["observed_at_utc"], "observed_at_utc")
     digest = observation["evidence_sha256"]
     if not isinstance(digest, str) or not _HEX_64.fullmatch(digest):
@@ -257,6 +263,12 @@ def simulate_recovery(
         raise HealthcareSimulationError("Recovery plan shape is invalid")
     if _canonical_digest(_plan_payload(plan)) != plan.get("plan_sha256"):
         raise HealthcareSimulationError("Recovery plan digest is invalid")
+    if plan.get("action") not in {
+        "isolate_component", "restart_component", "reduce_load"
+    }:
+        raise HealthcareSimulationError("Recovery plan action is unsupported")
+    if plan.get("rollback_required") is not True or plan.get("status") != "proposed":
+        raise HealthcareSimulationError("Recovery plan must remain proposed with rollback required")
     if not isinstance(component_snapshot, dict):
         raise HealthcareSimulationError("Component snapshot is invalid")
     if _canonical_digest(component_snapshot) != plan["snapshot_sha256"]:
