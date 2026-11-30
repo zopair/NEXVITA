@@ -369,13 +369,14 @@ def verify_github_review_attestation(
     allowed_reviewer_account_ids: list[int],
     collector_account_id: int,
     expected_reviewer_id: str,
+    expected_commit_sha: str,
     expected_review_status: str,
     review_payload: dict[str, Any],
 ) -> dict[str, Any]:
     """Verify a GitHub PR review against an externally governed reviewer allowlist.
 
-    The GitHub API response binds the review to a GitHub account and PR and
-    must match the reviewer_id already stored in the evidence record. It does
+    The GitHub API response binds the review to a GitHub account, PR, and exact
+    expected commit, and must match the reviewer_id already stored in the evidence record. It does
     not establish legal identity, organizational independence, or a separate
     cryptographic reviewer signature.
     """
@@ -407,6 +408,8 @@ def verify_github_review_attestation(
     ):
         raise ProvenanceError("collector_account_id must be a positive GitHub account ID")
     expected_reviewer = _require_text(expected_reviewer_id, "expected_reviewer_id")
+    if not isinstance(expected_commit_sha, str) or not _HEX_40.fullmatch(expected_commit_sha):
+        raise ProvenanceError("expected_commit_sha must be a valid commit SHA")
     if not isinstance(expected_review_status, str) or expected_review_status not in {
         "accepted", "rejected"
     }:
@@ -441,6 +444,8 @@ def verify_github_review_attestation(
     commit_sha = review_payload.get("commit_id")
     if not isinstance(commit_sha, str) or not _HEX_40.fullmatch(commit_sha):
         raise ProvenanceError("GitHub review commit SHA is invalid")
+    if commit_sha != expected_commit_sha:
+        raise ProvenanceError("GitHub review is not attached to the expected commit SHA")
     submitted_at = _require_utc_timestamp(review_payload.get("submitted_at"), "submitted_at")
     expected_api_url = (
         f"https://api.github.com/repos/{repo}/pulls/{pull_request_number}"
