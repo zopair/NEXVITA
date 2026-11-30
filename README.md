@@ -202,7 +202,7 @@ Do not attempt to build the entire vision at once. Build evidence in layers, usi
 ## 11. Core experiments and metrics
 
 ### Immune Generational Memory Test
-Create generations A, B, and C. A acquires validated defenses; B inherits them and faces known, mutated, and new synthetic cases; C inherits the accumulated validated record. Compare with control generations that do not inherit memory.
+Create generations A, B, and C. A acquires validated defenses; B inherits them and faces known, mutated, and benign lookalike cases; C inherits the accumulated validated record. Compare with control generations that do not inherit memory.
 
 Measure: detection rate, containment rate, recovery success, time to response, false-positive rate, memory size, regression rate, and performance after updates.
 
@@ -234,8 +234,8 @@ No paid APIs, subscriptions, hosted GPUs, paid infrastructure, or always-on comp
 
 NEXVITA is currently a conceptual architecture and research program. It is not conscious, biologically alive, medically certified, invulnerable, or proven to self-evolve safely. Biological analogies are design inspirations that require technical definitions and empirical validation.
 
-Before claiming novelty or patentability, conduct prior-art, publication, and patent searches with qualified IP advice. Public disclosure can affect patent options in some jurisdictions. Copyright protects concrete expression such as code and documentation; it does not automatically confer exclusive ownership over an abstract idea. No open-source license is granted to original project materials by this document.
-
+Before claiming novelty or patentability, conduct prior-art, publication, and patent searches with qualified IP advice. Public disclosure can affect patent options in some jurisdictions.
+ 
 ## 14. Repository map
 
 ```text
@@ -268,8 +268,12 @@ The documents are the durable project memory. Update them when a decision change
 **Changelog**
 - 2026-11-30 — Initial NEXVITA vision and cross-disciplinary architecture documented.
 
+## Preliminary name-clearance flag
+
+A preliminary web search surfaced third-party NEXVITA/NexVita trademark records in healthcare-adjacent classes, including pharmaceutical goods in the United States and medical apparatus in the United Kingdom. This does not establish a conflict for this research repository, but the name is **not cleared for commercial branding**. Review [the IP note](docs/INTELLECTUAL_PROPERTY.md) before public product branding or trademark filing.
+
 ## Intellectual Property & Authorship
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
 
-This notice records the stated authorship and project direction. It is not a claim of formal registration, patent grant, or legal determination of ownership. Third-party tools, libraries, datasets, and models retain their own licenses and attribution requirements.
+This notice records the stated authorship and project direction. It is not a claim of formal registration, patent grant, or legal determination of ownership. No open-source license is granted to original project materials by this document. Third-party tools, libraries, datasets, and models retain their own licenses and attribution requirements.
