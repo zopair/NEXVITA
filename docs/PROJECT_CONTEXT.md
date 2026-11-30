@@ -186,3 +186,16 @@ GitHub Actions run #125 passed with 115 tests:
 https://github.com/zopair/NEXVITA/actions/runs/46470369618
 
 This is a deterministic synthetic PoC, not a medical system, clinical diagnostic, production repair tool, package installer, process controller, or live organ replacement engine. The healthcare system remains Partial; all other unimplemented healthcare organs remain Planned.
+
+
+
+## Medical history and recovery memory snapshots (2026-11-30)
+
+Draft PR #6, branch `poc/healthcare-medical-history`, adds a separate history projection under `src/nexvita_healthcare/history.py`. It records synthetic observation, diagnosis, recovery, rollback, transplant, and follow-up metadata in chronological, immutable snapshots. Each event has a SHA-256 chain link; each new snapshot links to the prior snapshot digest. Appending returns a new snapshot without mutating the previous one.
+
+Contract: `contracts/medical-history-snapshot.schema.json`. Tests: `tests/test_healthcare_history.py`.
+
+GitHub Actions run #131 passed with 129 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46471018993
+
+This is not a patient record store, authenticated audit system, secure database, or trusted external archive. SHA-256 does not authenticate the event author or prove the event's truth. Persistence, access control, signatures, retention policy, and trusted timestamping remain future work. PR #6 is unmerged; `main` remains unchanged.
