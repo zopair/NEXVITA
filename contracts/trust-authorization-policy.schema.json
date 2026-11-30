@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zopair/NEXVITA/blob/main/contracts/trust-authorization-policy.schema.json",
+  "title": "NEXVITA Trust Authorization Policy",
+  "description": "Externally governed allowlists for GitHub checkpoint commit actors and GitHub pull-request reviewers. The protected system must not be able to modify its own trust policy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "authorized_commit_actor_account_ids",
+    "authorized_reviewer_account_ids"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "authorized_commit_actor_account_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "integer", "minimum": 1 }
+    },
+    "authorized_reviewer_account_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "integer", "minimum": 1 }
+    }
+  }
+}
