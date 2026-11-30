@@ -164,10 +164,10 @@ https://github.com/zopair/NEXVITA/pull/4
 It extends the canonical provenance module with:
 - an externally governed, repository-scoped allowlist of numeric GitHub account IDs for checkpoint commit actors;
 - a requirement that GitHub report a valid commit signature and that the API-associated author and committer account IDs match and be allowlisted;
-- GitHub PR review attestation verification bound to the existing evidence `reviewer_id`, reviewer account allowlist, collector separation, exact PR, review state, and exact expected commit SHA;
+- GitHub PR review attestation verification bound to the complete verified evidence record, reviewer account allowlist, collector account binding, exact PR, record-derived review state, and exact expected commit SHA;
 - `contracts/trust-authorization-policy.schema.json`.
 
-GitHub Actions run #99 passed with 84 tests on code/test revision `b25b8e9ef97b7fae042ae35a83075b30ad2c51a5`:
-https://github.com/zopair/NEXVITA/actions/runs/46467846718
+GitHub Actions run #104 passed with 86 tests on code/test revision `38761faf6bc5cc7407503de38d7c1be36d9ada2f`:
+https://github.com/zopair/NEXVITA/actions/runs/46468292983
 
 These controls do not establish legal identity, organizational independence, or cryptographic key ownership. The trust allowlists must be governed outside the protected system. The helpers perform no network access; callers must supply genuine GitHub API responses obtained over HTTPS. The local ledger remains unsigned and single-writer. PR #4 is unmerged; `main` is unchanged.
