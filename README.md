@@ -241,7 +241,9 @@ Before claiming novelty or patentability, conduct prior-art, publication, and pa
 ```text
 NEXVITA/
 ├── README.md
+├── AGENTS.md
 ├── docs/
+│   ├── PROJECT_CONTEXT.md
 │   ├── MASTER_BLUEPRINT.md
 │   ├── ARCHITECTURE.md
 │   ├── IMMUNE_SYSTEM.md
