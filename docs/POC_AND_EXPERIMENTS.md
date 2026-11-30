@@ -1,0 +1,88 @@
+# NEXVITA — Proof of Concept & Experiment Plan
+
+## 1. PoC objective
+Demonstrate the architecture's defining principles with small, reproducible, zero-budget experiments. Do not attempt to build a fully autonomous entity in one step.
+
+## 2. Staged plan
+### Phase 0 — Research foundation
+Create the terminology, master blueprint, module contract, decision log, threat boundaries, and evidence format.
+
+### Phase 1 — Immune memory prototype
+Build a local simulator with synthetic threat cases and structured defense records. Include provenance, hashes, versions, test evidence, and revocation.
+
+### Phase 2 — Vaccine factory
+Generate safe synthetic threat cases; execute only in a disposable sandbox; test candidate defenses against variants and benign lookalikes.
+
+### Phase 3 — Healthcare and recovery
+Add health signals, anomaly analysis, differential diagnosis, treatment verification, bounded repair, post-treatment checks, and rollback.
+
+### Phase 4 — Organ transplantation
+Simulate failure of a non-production component. Isolate it, preserve evidence, validate a replacement, migrate verified state, and measure service continuity.
+
+### Phase 5 — Intelligence and innovation
+Add knowledge synthesis and hypothesis generation with source traceability and controlled experiments.
+
+### Phase 6 — Integrated prototype
+Connect the organs using NMC and the orchestrator. Test governance and failure across subsystem boundaries.
+
+## 3. Experiment A — Immune Generational Memory Test
+**Hypothesis:** inheriting validated defensive memory reduces rediscovery effort and improves response to previously validated threat families without unacceptable false positives.
+
+**Setup:**
+- Generation A learns from a controlled synthetic scenario and validates a defense.
+- Generation B inherits the validated record and faces known, mutated, and benign lookalike cases.
+- Generation C inherits the accumulated validated records and faces known, mutated, and new synthetic cases.
+- Control generations run without inherited defense memory.
+
+**Metrics:** detection recall, precision, false-positive rate, containment success, recovery success, time to response, memory size, regression rate, and performance after version changes.
+
+**Pass criteria:** define numerical thresholds before running; do not choose thresholds after seeing results. Report confidence intervals or repeated-run variability where practical.
+
+## 4. Experiment B — Immune / Healthcare / Creativity Balance
+Run three tracks:
+- Creativity: unfamiliar but harmless design tasks.
+- Healthcare: injected synthetic component faults requiring diagnosis and repair.
+- Immunity: novel and known simulated threats requiring detection and containment.
+
+**Metrics:** useful idea diversity, unnecessary blocks, missed risks, diagnostic accuracy, confidence calibration, treatment success, side effects, recovery time, and policy compliance.
+
+## 5. Experiment C — Digital Organ Failure & Transplant
+Inject a controlled fault into a disposable module. Test:
+1. detection and severity classification;
+2. isolation and permission revocation;
+3. preservation of diagnostic evidence;
+4. replacement generation or retrieval;
+5. sandbox compatibility and integrity checks;
+6. verified state migration;
+7. gradual cutover and rollback;
+8. operational retirement of the compromised module.
+
+**Metrics:** time to detect, time to isolate, blast radius, downtime, data loss, replacement compatibility, rollback success, and evidence retention.
+
+## 6. Experiment record template
+- experiment_id
+- hypothesis
+- date and operator
+- code and configuration version
+- environment and resource limits
+- scenario IDs and random seeds
+- baseline and control group
+- procedure
+- raw results and derived metrics
+- failures and negative results
+- limitations and confounders
+- artifact paths and SHA-256 hashes
+- reviewer and approval state
+
+## 7. Safety and resource limits
+- Use synthetic data and disposable local environments.
+- No real malware, external targets, or production credentials.
+- No paid API, subscription, hosted GPU, or unbounded cloud job.
+- GitHub Actions jobs should be manually triggered or event-driven, bounded, and short.
+- Stop on unexpected network access, resource exhaustion, or writes outside the experiment workspace.
+
+## 8. Reporting
+Separate **hypothesis**, **simulation output**, **measured result**, and **validated conclusion**. Never label a planned test as passed. Include negative results and known gaps. Preserve enough artifacts for another person to reproduce the run.
+
+---
+Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
