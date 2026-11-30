@@ -102,3 +102,18 @@ Inject a controlled integrity fault into a disposable component. Verify detectio
 
 ---
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+
+## 12. Current synthetic PoC implementation (2026-11-30)
+
+A narrow, isolated implementation is being developed in `src/nexvita_healthcare/simulation.py` on Draft PR #5:
+- synthetic health observations with evidence digests and baseline comparisons;
+- deterministic differential hypotheses for integrity, error-rate, availability, and latency signals;
+- explicit `no_anomaly_detected` results that never certify health;
+- proposed minimum-action recovery plans bound to an exact component snapshot;
+- explicit authorization input, postcondition simulation, and rollback receipts;
+- synthetic organ replacement requiring isolation, preserved evidence, verified artifact integrity, compatibility, passing tests, and a non-expanding permission set;
+- safe-isolation outcome when migration or cutover fails; the compromised organ's trust is never restored.
+
+The implementation has no host inspection, package management, process control, network operations, medical diagnosis, real repair, or live organ replacement. Confidence values and thresholds are deterministic PoC heuristics, not clinically or operationally calibrated metrics. No result should be described as real-world diagnostic accuracy or recovery effectiveness.
