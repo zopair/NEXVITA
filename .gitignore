@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Generated experiment outputs (keep the section charter)
+artifacts/*
+!artifacts/README.md
+
+# Local tooling
+.DS_Store
