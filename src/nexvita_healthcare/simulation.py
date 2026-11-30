@@ -106,7 +106,7 @@ def diagnose_component(observations: list[dict[str, Any]]) -> dict[str, Any]:
         raise HealthcareSimulationError("All observations must belong to the same component")
     observation_ids = [item["observation_id"] for item in validated]
     if len(set(observation_ids)) != len(observation_ids):
-        raise HealthcareSimulationError("Duplicate observation IDs are not allowed")
+        raise HealthcareSimulationError("duplicate observation IDs are not allowed")
 
     rules = {
         "integrity_score": (
