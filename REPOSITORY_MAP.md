@@ -1,0 +1,110 @@
+# NEXVITA Repository Map & Section Charter
+
+**Status:** Living repository structure; current implementation remains a research PoC.  
+**Authority:** This file defines where work belongs. The subsystem specifications remain the canonical source for technical behavior.
+
+## 1. Organization rules
+
+1. One capability has one canonical implementation and one canonical specification.
+2. Directory README files are navigation and ownership charters, not alternate specifications.
+3. Before adding a file, search the repository for an existing equivalent, owner, interface, test, and decision.
+4. Extend the current owner when the responsibility is the same. Split a module only when a real boundary exists and the change can be tested.
+5. Keep the full four-system vision visible even while only one subsystem has executable code.
+6. Do not move or rename existing files merely to make the tree look tidy. Relocation requires dependency, import, link, history, and test review.
+7. Mark every section as **Implemented**, **Partial**, **Planned**, or **Research-only**. A folder or README is not evidence that a capability exists.
+8. Generated results belong in local/CI artifacts unless a small, intentional, reviewable evidence file is needed in Git.
+9. No paid services, runtime subscriptions, paid hosting, or hosted GPU dependencies.
+
+## 2. Top-level map
+
+```text
+NEXVITA/
+├── AGENTS.md                  # Mandatory agent rules and review protocol
+├── README.md                  # Public project entry point
+├── REPOSITORY_MAP.md          # This map: ownership, status, and file placement
+├── systems/                   # The four major systems and their section charters
+│   ├── README.md
+│   ├── intelligence-creativity/
+│   ├── digital-immune/
+│   ├── digital-healthcare/
+│   └── evolution-governance/
+├── core/
+│   └── unified-orchestrator/  # Cross-system coordination boundary
+├── contracts/                 # Shared module contracts and schemas
+├── research/                  # Research questions, prior art, evidence reviews
+├── experiments/               # Reproducible experiment definitions and protocols
+├── interfaces/                 # Future UI/API adapters; not system logic
+├── src/
+│   └── nexvita_immune/        # Current executable immune PoC (existing canonical code)
+├── tests/                      # Automated tests; mirror implementation boundaries
+├── examples/                   # Runnable, bounded demonstrations
+├── docs/                       # Canonical architecture, subsystem, and governance docs
+├── artifacts/                  # Generated local/CI outputs; do not commit bulk outputs
+├── .github/workflows/          # Bounded GitHub-native automation
+├── pyproject.toml              # Python package and test configuration
+└── .gitignore
+```
+
+## 3. Section definitions and ownership
+
+| Section | Responsibility | Canonical reference | Current state |
+|---|---|---|---|
+| Intelligence & Creativity | World exploration, self-discovery, knowledge fusion, imagination, innovation, capability discovery | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/MASTER_BLUEPRINT.md` | Planned / research |
+| Digital Immune System | Immune core, threat detection, vaccine factory, GDM, immune maturity | `docs/IMMUNE_SYSTEM.md`; PoC specification in `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` | Partial; executable rule-based PoC in `src/nexvita_immune/` |
+| Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history | `docs/HEALTHCARE_AND_REGENERATION.md` | Planned |
+| Evolution & Governance | Capability lifecycle, generation management, evidence, approvals, audit, rollback | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/ARCHITECTURE.md` | Design only |
+| Unified Orchestrator | Coordinate the four systems without bypassing immune or governance gates | `docs/ARCHITECTURE.md` | Not implemented |
+| Contracts | Module identity, schemas, permissions, dependencies, evidence, compatibility, recovery | `docs/MODULE_CONTRACT.md` | Specification exists; machine-readable schema pending |
+| Research | Scientific background, prior art, assumptions, hypotheses, sponsorship evidence | `docs/MASTER_BLUEPRINT.md`, `docs/SPONSORSHIP_AND_IMPACT_STRATEGY.md` | Research documentation |
+| Experiments | Protocols, controls, datasets, metrics, reproducibility, result interpretation | `docs/POC_AND_EXPERIMENTS.md`, `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` | Immune-memory synthetic experiment partial |
+| Interfaces | User-facing research UI and API adapters; must not own domain rules | Contract and subsystem docs | Not implemented |
+| Artifacts | Generated reports, manifests, logs, and experiment outputs | Each experiment's protocol | Generated locally/CI; no bulk artifacts committed |
+
+## 4. Existing canonical documents
+
+- `README.md` — public overview and status.
+- `AGENTS.md` — mandatory instructions for AI agents and contributors.
+- `docs/PROJECT_CONTEXT.md` — continuity and current implementation facts.
+- `docs/MASTER_BLUEPRINT.md` — complete vision and system model.
+- `docs/ARCHITECTURE.md` — system boundaries and cross-system flows.
+- `docs/IMMUNE_SYSTEM.md` — immune architecture and GDM principles.
+- `docs/HEALTHCARE_AND_REGENERATION.md` — healthcare, treatment, and organ replacement.
+- `docs/INTELLIGENCE_AND_EVOLUTION.md` — intelligence, creativity, and evolution.
+- `docs/MODULE_CONTRACT.md` — shared module contract.
+- `docs/POC_AND_EXPERIMENTS.md` — research sequence and experiments.
+- `docs/DECISIONS_AND_GLOSSARY.md` — confirmed decisions and terms.
+- `docs/INTELLECTUAL_PROPERTY.md` — authorship, disclosure, and IP boundaries.
+- `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` — current executable PoC specification.
+- `docs/IMPLEMENTATION_STATUS.md` — verified implementation and test status.
+- `docs/SPONSORSHIP_AND_IMPACT_STRATEGY.md` — sponsor-readiness research.
+- `POC_QUICKSTART.md` — run the current local PoC.
+
+Do not create a second master blueprint, a second immune specification, or a duplicate implementation-status file. Update the canonical owner.
+
+## 5. Current code ownership
+
+- `src/nexvita_immune/memory.py`: synthetic threat/defense records, validation, integrity, and in-memory defense inheritance.
+- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger and generation lineage.
+- `src/nexvita_immune/experiment.py`: seeded synthetic cohorts and repeated experiment summaries.
+- `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`: tests for the corresponding current code.
+- `examples/run_generation_demo.py`: runnable experiment entry point.
+- `.github/workflows/immune-poc-tests.yml`: bounded CI test workflow.
+
+These paths are the existing implementation. The new system folders do not replace them and must not receive duplicate copies of their code.
+
+## 6. Rules for future structural changes
+
+A file move, package split, or new subsystem is allowed only after:
+- locating all existing implementations, references, imports, tests, and docs;
+- explaining the responsibility boundary and why current ownership is insufficient;
+- defining migration steps and compatibility impact;
+- moving rather than copying when the same implementation is relocated;
+- updating all links and imports in the same reviewable change;
+- running relevant tests and checking GitHub Actions;
+- updating this map and the implementation status.
+
+Prefer incremental organization. Do not create speculative code packages for every concept. Section charters may exist before implementation so the full vision has a clear home, but must explicitly state that the capability is planned.
+
+## 7. Authorship
+
+Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
