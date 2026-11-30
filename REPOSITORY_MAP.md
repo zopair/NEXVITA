@@ -60,7 +60,7 @@ NEXVITA/
 |---|---|---|---|
 | Intelligence & Creativity | World exploration, self-discovery, knowledge fusion, imagination, innovation, capability discovery | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/MASTER_BLUEPRINT.md` | Planned / research |
 | Digital Immune System | Immune core, threat detection, vaccine factory, GDM, immune maturity | `docs/IMMUNE_SYSTEM.md`; PoC specification in `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` | Partial; executable rule-based PoC in `src/nexvita_immune/` |
-| Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history | `docs/HEALTHCARE_AND_REGENERATION.md` | Planned |
+| Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history | `docs/HEALTHCARE_AND_REGENERATION.md` | Partial; synthetic-only diagnostics/recovery/transplant simulator on PR #5 |
 | Evolution & Governance | Capability lifecycle, generation management, evidence, approvals, audit, rollback | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/ARCHITECTURE.md` | Design only |
 | Unified Orchestrator | Coordinate the four systems without bypassing immune or governance gates | `docs/ARCHITECTURE.md` | Not implemented |
 | Contracts | Module identity, schemas, permissions, dependencies, evidence, compatibility, recovery | `docs/MODULE_CONTRACT.md` | Partial: evidence provenance, GDM checkpoint, and trust-authorization policy schemas exist; full NMC schema pending |
@@ -82,6 +82,8 @@ NEXVITA/
 - `docs/MODULE_CONTRACT.md` — shared module contract.
 - `contracts/evidence-provenance.schema.json` — evidence provenance record schema.
 - `contracts/gdm-checkpoint.schema.json` — GDM checkpoint manifest schema.
+- `contracts/trust-authorization-policy.schema.json` — externally governed GitHub account allowlists.
+- `contracts/health-observation.schema.json`, `diagnosis-report.schema.json`, `recovery-plan.schema.json`, `organ-transplant-receipt.schema.json` — healthcare simulation contracts.
 - `docs/POC_AND_EXPERIMENTS.md` — research sequence and experiments.
 - `docs/DECISIONS_AND_GLOSSARY.md` — confirmed decisions and terms.
 - `docs/INTELLECTUAL_PROPERTY.md` — authorship, disclosure, and IP boundaries.
@@ -99,6 +101,7 @@ Do not create a second master blueprint, a second immune specification, or a dup
 - `src/nexvita_immune/ledger.py`: local append-only GDM event ledger and generation lineage.
 - `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, allowlisted GitHub commit-actor verification, and GitHub PR review attestation verification.
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts and repeated experiment summaries.
+- `src/nexvita_healthcare/simulation.py`: synthetic health diagnostics, snapshot-bound recovery, and organ-replacement simulation; no live side effects.
 - `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, and `tests/test_provenance.py`: tests for the corresponding current code and trust boundaries.
 - `examples/run_generation_demo.py`: runnable experiment entry point.
 - `.github/workflows/immune-poc-tests.yml`: bounded CI test workflow.
