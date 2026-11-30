@@ -107,7 +107,19 @@ Evidence review can be bound to an actual GitHub pull-request review response us
 
 The receipt records GitHub-attributed account identity and the reviewed commit. It does not establish legal identity, employment, organizational independence, or a separate cryptographic reviewer signature. Callers must obtain review and commit payloads directly from the GitHub API over HTTPS; the helpers do not fetch network data and must not treat arbitrary caller-supplied JSON as an authenticated API response.
 
-## 8. Compatibility validation
+## 8. Healthcare simulation contracts
+
+The healthcare simulation uses four closed JSON contracts:
+- `contracts/health-observation.schema.json`: synthetic observation, baseline, timestamp, and evidence digest;
+- `contracts/diagnosis-report.schema.json`: rule-based differential hypotheses and explicit `health_certified = false`;
+- `contracts/recovery-plan.schema.json`: proposed minimum action bound to a component snapshot and mandatory rollback;
+- `contracts/organ-transplant-receipt.schema.json`: replacement verification, old-component trust revocation, migration/cutover result, and evidence preservation.
+
+The canonical simulation owner is `src/nexvita_healthcare/simulation.py`. It accepts synthetic records only. Recovery requires an explicit authorization input and simulates postconditions; it performs no process, package, filesystem, or network operation. Transplant simulation requires the failed component to be isolated and forensic evidence preserved, rejects unverified or incompatible replacements and permission expansion, and never restores trust to the compromised component. Failed cutover returns to a safe isolated/degraded state.
+
+Thresholds and confidence values are deterministic PoC heuristics, not clinically or operationally calibrated metrics. A no-anomaly result is not a health certificate. This module is not a medical diagnostic product or live remediation engine.
+
+## 9. Compatibility validation
 Check contract version, input/output schema compatibility, dependency constraints, permission changes, data migration, and known revoked artifacts. Test both forward compatibility where supported and safe rejection of unsupported versions.
 
 ---
