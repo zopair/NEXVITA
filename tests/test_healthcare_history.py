@@ -143,3 +143,36 @@ def test_history_verification_rejects_snapshot_digest_tampering():
     snapshot["history_sha256"] = "0" * 64
 
     assert verify_history_snapshot(snapshot) is False
+
+
+
+def test_history_schema_is_a_closed_json_object():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    schema = json.loads(
+        (root / "contracts" / "medical-history-snapshot.schema.json").read_text()
+    )
+
+    assert schema["additionalProperties"] is False
+    assert schema["properties"]["events"]["items"]["additionalProperties"] is False
+
+
+def test_history_rejects_non_string_event_types():
+    with pytest.raises(HealthcareHistoryError, match="event_type"):
+        build_history_snapshot([_event(event_type=["diagnosis"])])
+
+
+def test_append_rejects_events_older_than_the_current_timeline():
+    first = build_history_snapshot([_event()])
+
+    with pytest.raises(HealthcareHistoryError, match="chronological"):
+        append_history_event(
+            first,
+            _event(
+                event_id="HIST-002",
+                event_type="follow_up",
+                occurred_at_utc="2026-11-30T16:59:00Z",
+            ),
+        )
