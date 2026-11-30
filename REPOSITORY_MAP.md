@@ -35,12 +35,21 @@ NEXVITA/
 ├── experiments/               # Reproducible experiment definitions and protocols
 ├── interfaces/                 # Future UI/API adapters; not system logic
 ├── src/
+│   ├── README.md
 │   └── nexvita_immune/        # Current executable immune PoC (existing canonical code)
+│       └── README.md
 ├── tests/                      # Automated tests; mirror implementation boundaries
+│   └── README.md
 ├── examples/                   # Runnable, bounded demonstrations
+│   └── README.md
 ├── docs/                       # Canonical architecture, subsystem, and governance docs
+│   └── README.md
 ├── artifacts/                  # Generated local/CI outputs; do not commit bulk outputs
-├── .github/workflows/          # Bounded GitHub-native automation
+├── .github/
+│   ├── README.md
+│   └── workflows/
+│       ├── README.md
+│       └── immune-poc-tests.yml
 ├── pyproject.toml              # Python package and test configuration
 └── .gitignore
 ```
