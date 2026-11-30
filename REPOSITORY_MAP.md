@@ -79,7 +79,9 @@ NEXVITA/
 - `docs/IMMUNE_SYSTEM.md` — immune architecture and GDM principles.
 - `docs/HEALTHCARE_AND_REGENERATION.md` — healthcare, treatment, and organ replacement.
 - `docs/INTELLIGENCE_AND_EVOLUTION.md` — intelligence, creativity, and evolution.
-- `docs/MODULE_CONTRACT.md` — shared module contract.\n- `contracts/evidence-provenance.schema.json` — evidence provenance record schema.\n- `contracts/gdm-checkpoint.schema.json` — GDM checkpoint manifest schema.
+- `docs/MODULE_CONTRACT.md` — shared module contract.
+- `contracts/evidence-provenance.schema.json` — evidence provenance record schema.
+- `contracts/gdm-checkpoint.schema.json` — GDM checkpoint manifest schema.
 - `docs/POC_AND_EXPERIMENTS.md` — research sequence and experiments.
 - `docs/DECISIONS_AND_GLOSSARY.md` — confirmed decisions and terms.
 - `docs/INTELLECTUAL_PROPERTY.md` — authorship, disclosure, and IP boundaries.
@@ -93,7 +95,7 @@ Do not create a second master blueprint, a second immune specification, or a dup
 ## 5. Current code ownership
 
 - `src/nexvita_immune/memory.py`: synthetic threat/defense records, validation, integrity, and in-memory defense inheritance.
-- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger and generation lineage.\n- `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, and GitHub signed-commit anchor verification.
+- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger and generation lineage.
 - `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, and GitHub signed-commit anchor verification.
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts and repeated experiment summaries.
 - `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`: tests for the corresponding current code.
