@@ -78,7 +78,24 @@ Transitions require recorded evidence and authorized approval. A revoked module 
 ## 6. Evidence bundle
 A release candidate should include manifest, schemas, test report, dependency inventory, provenance, integrity hashes, known limitations, and rollback instructions.
 
-## 7. Compatibility validation
+## 7. Evidence provenance and checkpoint anchoring
+
+Evidence records use `contracts/evidence-provenance.schema.json` and the canonical implementation in `src/nexvita_immune/provenance.py`. Each record identifies the source type/reference, content SHA-256, collection timestamp, collector, acquisition method, and explicit review state. Accepted or rejected evidence requires a reviewer identifier and review timestamp; pending evidence must not carry reviewer claims.
+
+A content hash proves that the recorded bytes match a digest. It does **not** authenticate the source, collector, reviewer, or timestamp. A reviewer identifier is descriptive metadata until backed by a verified identity/signature mechanism.
+
+GDM checkpoints use `contracts/gdm-checkpoint.schema.json`. A checkpoint captures the exact ledger file digest, event count, event-chain head, creation time, and optional previous checkpoint digest. It is a snapshot, not a mutation of the ledger. Any later ledger write invalidates verification against the earlier checkpoint, as intended.
+
+A GitHub anchor is accepted by the helper only when all of the following are supplied from the GitHub API:
+- the exact repository and commit URL match;
+- the commit SHA is structurally valid;
+- GitHub reports `commit.verification.verified = true`;
+- the commit file list contains the expected checkpoint path;
+- the retrieved file content parses to exactly the checkpoint manifest.
+
+This establishes a GitHub-reported signed-commit anchor. It does not prove that the signer was an authorized independent reviewer; signer authorization remains a separate governance decision. Unsigned commits, unverified signatures, missing files, or mismatched content fail closed. The helper performs no network access itself.
+
+## 8. Compatibility validation
 Check contract version, input/output schema compatibility, dependency constraints, permission changes, data migration, and known revoked artifacts. Test both forward compatibility where supported and safe rejection of unsupported versions.
 
 ---
