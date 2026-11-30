@@ -1,5 +1,5 @@
 # NEXVITA Module Contract (NMC)
-**Status:** Initial proposal — schema and implementation pending.
+**Status:** Initial NMC proposal; evidence provenance and GDM checkpoint schemas/helpers are partially implemented. Full module-manifest schema and compatibility validator remain pending.
 
 ## 1. Purpose
 NMC is the common interface and evidence contract for every digital organ. It enables independent development, testing, replacement, and compatibility checking.
