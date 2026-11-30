@@ -97,7 +97,9 @@ The policy shape is defined by `contracts/trust-authorization-policy.schema.json
 Evidence review can be bound to an actual GitHub pull-request review response using `verify_github_review_attestation`. It requires:
 - an exact repository and pull-request number;
 - a reviewer account ID in the externally governed `authorized_reviewer_account_ids` allowlist;
-- the reviewer's GitHub login to match the evidence record's existing `reviewer_id`;
+- the evidence provenance record itself to pass `verify_evidence_provenance`;
+- the reviewer's GitHub login to match that record's `reviewer_id`;
+- the recorded collector to use `collector_id = github:<collector_account_id>`, with collector and reviewer account IDs different;
 - the review's `commit_id` to equal the caller-supplied expected commit SHA;
 - the reviewer account to differ from the collector account;
 - `APPROVED` for an accepted evidence record, or `CHANGES_REQUESTED` for a rejected record;
