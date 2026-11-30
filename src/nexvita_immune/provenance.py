@@ -183,8 +183,9 @@ def build_checkpoint_manifest(
     ledger = AppendOnlyDefenseLedger(path)
     ledger.verify()
     events = ledger._read_events()
-    if previous_checkpoint_sha256 is not None and not _HEX_64.fullmatch(
-        previous_checkpoint_sha256
+    if previous_checkpoint_sha256 is not None and (
+        not isinstance(previous_checkpoint_sha256, str)
+        or not _HEX_64.fullmatch(previous_checkpoint_sha256)
     ):
         raise ProvenanceError("previous_checkpoint_sha256 must be a SHA-256 digest")
     payload = {
@@ -268,7 +269,9 @@ def verify_github_signed_checkpoint_anchor(
         raise ProvenanceError("Unsupported checkpoint schema version")
     _require_text(manifest.get("checkpoint_id"), "checkpoint_id")
     _require_utc_timestamp(manifest.get("created_at_utc"), "created_at_utc")
-    _require_text(manifest.get("ledger_file"), "ledger_file")
+    ledger_file = _require_text(manifest.get("ledger_file"), "ledger_file")
+    if Path(ledger_file).name != ledger_file:
+        raise ProvenanceError("Checkpoint ledger_file must be a basename")
     if not isinstance(manifest.get("event_count"), int) or isinstance(
         manifest.get("event_count"), bool
     ) or manifest["event_count"] < 0:
