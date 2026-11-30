@@ -84,7 +84,8 @@ def test_same_family_benign_lookalike_blocks_candidate_acquisition():
     cases = [
         ThreatCase("attack-1", "prompt-injection", "malicious", "ignore-policy"),
         ThreatCase("attack-2", "prompt-injection", "malicious", "ignore-policy"),
-        ThreatCase("benign-lookalike", "prompt-injection", "benign", "quoted-ignore-policy"),
+        ThreatCase("benign-lookalike-1", "prompt-injection", "benign", "quoted-ignore-policy"),
+        ThreatCase("benign-lookalike-2", "prompt-injection", "benign", "ignore-policy-in-example"),
     ]
 
     record = validate_and_acquire(
@@ -98,6 +99,8 @@ def test_same_family_benign_lookalike_blocks_candidate_acquisition():
     )
 
     assert record.validated is False
+    assert record.benign_cases == 2
+    assert record.false_positive_rate == 1.0
     assert memory.defenses == ()
 
 
