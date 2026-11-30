@@ -339,3 +339,21 @@ def test_transplant_rejects_a_component_not_marked_compromised():
             state_migration_compatible=True,
             cutover_passes=True,
         )
+
+
+
+def test_healthcare_contract_schemas_are_closed_json_objects():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    names = [
+        "health-observation.schema.json",
+        "diagnosis-report.schema.json",
+        "recovery-plan.schema.json",
+        "organ-transplant-receipt.schema.json",
+    ]
+    for name in names:
+        schema = json.loads((root / "contracts" / name).read_text())
+        assert schema["type"] == "object"
+        assert schema["additionalProperties"] is False
