@@ -1,0 +1,300 @@
+import pytest
+
+from nexvita_healthcare.simulation import (
+    HealthcareSimulationError,
+    diagnose_component,
+    plan_recovery,
+    simulate_organ_transplant,
+    simulate_recovery,
+)
+
+
+TIMESTAMP = "2026-11-30T17:00:00Z"
+
+
+def _observation(
+    *,
+    observation_id="OBS-001",
+    component_id="worker-A",
+    signal="latency_ms",
+    value=80,
+    baseline=50,
+    digest="a" * 64,
+):
+    return {
+        "observation_id": observation_id,
+        "component_id": component_id,
+        "signal": signal,
+        "value": value,
+        "baseline": baseline,
+        "observed_at_utc": TIMESTAMP,
+        "evidence_sha256": digest,
+    }
+
+
+def _snapshot():
+    return {
+        "component_id": "worker-A",
+        "state": {"status": "degraded", "load": 0.9},
+        "permissions": ["read", "write"],
+    }
+
+
+def _diagnosis():
+    return diagnose_component([_observation()])
+
+
+def _plan():
+    return plan_recovery(
+        _diagnosis(),
+        _snapshot(),
+        allowed_actions=["reduce_load", "restart_component"],
+    )
+
+
+def _failed_component():
+    return {
+        "component_id": "organ-A",
+        "trust_status": "compromised",
+        "permissions": ["read", "write", "network"],
+    }
+
+
+def _replacement(**overrides):
+    value = {
+        "component_id": "organ-B",
+        "contract_version": "0.1",
+        "compatible": True,
+        "integrity_verified": True,
+        "tests_passed": True,
+        "artifact_sha256": "b" * 64,
+        "permissions": ["read", "write"],
+    }
+    value.update(overrides)
+    return value
+
+
+def test_diagnosis_flags_integrity_failure_as_critical():
+    report = diagnose_component([
+        _observation(signal="integrity_score", value=0.2, baseline=1.0)
+    ])
+
+    assert report["status"] == "anomaly_detected"
+    assert report["severity"] == "critical"
+    assert report["candidate_diagnoses"][0]["code"] == "integrity_failure"
+
+
+def test_diagnosis_reports_no_anomaly_without_claiming_proven_health():
+    report = diagnose_component([
+        _observation(signal="latency_ms", value=55, baseline=50)
+    ])
+
+    assert report["status"] == "no_anomaly_detected"
+    assert report["severity"] == "none"
+    assert report["health_certified"] is False
+
+
+def test_diagnosis_rejects_mixed_component_observations():
+    with pytest.raises(HealthcareSimulationError, match="same component"):
+        diagnose_component([
+            _observation(component_id="worker-A"),
+            _observation(observation_id="OBS-002", component_id="worker-B"),
+        ])
+
+
+def test_diagnosis_rejects_missing_or_invalid_evidence_digest():
+    with pytest.raises(HealthcareSimulationError, match="SHA-256"):
+        diagnose_component([_observation(digest="invalid")])
+
+
+def test_diagnosis_rejects_duplicate_observation_ids():
+    with pytest.raises(HealthcareSimulationError, match="duplicate"):
+        diagnose_component([
+            _observation(),
+            _observation(signal="error_rate", value=0.2, baseline=0.01),
+        ])
+
+
+def test_diagnosis_keeps_multiple_differential_candidates():
+    report = diagnose_component([
+        _observation(signal="error_rate", value=0.2, baseline=0.01),
+        _observation(
+            observation_id="OBS-002",
+            signal="latency_ms",
+            value=200,
+            baseline=50,
+        ),
+    ])
+
+    assert len(report["candidate_diagnoses"]) == 2
+    assert report["status"] == "anomaly_detected"
+
+
+def test_recovery_plan_uses_the_minimum_action_for_latency_degradation():
+    plan = _plan()
+
+    assert plan["action"] == "reduce_load"
+    assert plan["rollback_required"] is True
+    assert plan["status"] == "proposed"
+
+
+def test_recovery_plan_rejects_action_outside_the_allowlist():
+    with pytest.raises(HealthcareSimulationError, match="not authorized"):
+        plan_recovery(_diagnosis(), _snapshot(), allowed_actions=["isolate_component"])
+
+
+def test_recovery_plan_rejects_no_anomaly_diagnosis():
+    report = diagnose_component([
+        _observation(signal="latency_ms", value=52, baseline=50)
+    ])
+
+    with pytest.raises(HealthcareSimulationError, match="no actionable diagnosis"):
+        plan_recovery(report, _snapshot(), allowed_actions=["reduce_load"])
+
+
+def test_recovery_plan_is_bound_to_the_exact_component_snapshot():
+    plan = _plan()
+    changed = _snapshot()
+    changed["state"]["load"] = 0.1
+
+    with pytest.raises(HealthcareSimulationError, match="snapshot"):
+        simulate_recovery(
+            plan,
+            changed,
+            action_authorized=True,
+            postcondition_passes=True,
+        )
+
+
+def test_recovery_simulation_requires_explicit_authorization():
+    with pytest.raises(HealthcareSimulationError, match="authorization"):
+        simulate_recovery(
+            _plan(),
+            _snapshot(),
+            action_authorized=False,
+            postcondition_passes=True,
+        )
+
+
+def test_recovery_simulation_records_success_and_keeps_rollback_snapshot():
+    result = simulate_recovery(
+        _plan(),
+        _snapshot(),
+        action_authorized=True,
+        postcondition_passes=True,
+    )
+
+    assert result["status"] == "recovered"
+    assert result["rollback_available"] is True
+    assert result["original_snapshot_sha256"]
+    assert result["side_effects_performed"] is False
+
+
+def test_recovery_simulation_rolls_back_when_postconditions_fail():
+    snapshot = _snapshot()
+    result = simulate_recovery(
+        _plan(),
+        snapshot,
+        action_authorized=True,
+        postcondition_passes=False,
+    )
+
+    assert result["status"] == "rolled_back"
+    assert result["component_state"] == snapshot["state"]
+    assert result["rollback_performed"] is True
+
+
+def test_transplant_requires_isolation_before_replacement():
+    with pytest.raises(HealthcareSimulationError, match="isolated"):
+        simulate_organ_transplant(
+            _failed_component(),
+            _replacement(),
+            isolated=False,
+            evidence_preserved=True,
+            state_migration_compatible=True,
+            cutover_passes=True,
+        )
+
+
+def test_transplant_requires_forensic_evidence_preservation():
+    with pytest.raises(HealthcareSimulationError, match="evidence"):
+        simulate_organ_transplant(
+            _failed_component(),
+            _replacement(),
+            isolated=True,
+            evidence_preserved=False,
+            state_migration_compatible=True,
+            cutover_passes=True,
+        )
+
+
+def test_transplant_rejects_unverified_replacement():
+    with pytest.raises(HealthcareSimulationError, match="verified replacement"):
+        simulate_organ_transplant(
+            _failed_component(),
+            _replacement(integrity_verified=False),
+            isolated=True,
+            evidence_preserved=True,
+            state_migration_compatible=True,
+            cutover_passes=True,
+        )
+
+
+def test_transplant_rejects_permission_expansion():
+    with pytest.raises(HealthcareSimulationError, match="permission"):
+        simulate_organ_transplant(
+            _failed_component(),
+            _replacement(permissions=["read", "write", "network", "admin"]),
+            isolated=True,
+            evidence_preserved=True,
+            state_migration_compatible=True,
+            cutover_passes=True,
+        )
+
+
+def test_transplant_success_revokes_old_trust_and_preserves_evidence():
+    result = simulate_organ_transplant(
+        _failed_component(),
+        _replacement(),
+        isolated=True,
+        evidence_preserved=True,
+        state_migration_compatible=True,
+        cutover_passes=True,
+    )
+
+    assert result["status"] == "completed"
+    assert result["old_component_trust"] == "revoked"
+    assert result["replacement_active"] is True
+    assert result["evidence_preserved"] is True
+
+
+def test_transplant_failed_cutover_returns_to_safe_isolation_not_old_trust():
+    result = simulate_organ_transplant(
+        _failed_component(),
+        _replacement(),
+        isolated=True,
+        evidence_preserved=True,
+        state_migration_compatible=True,
+        cutover_passes=False,
+    )
+
+    assert result["status"] == "rolled_back_to_isolated_state"
+    assert result["old_component_trust"] == "revoked"
+    assert result["replacement_active"] is False
+    assert result["service_state"] == "degraded_safe"
+    assert result["evidence_preserved"] is True
+
+
+def test_transplant_incompatible_state_migration_aborts_without_trusting_old_organ():
+    result = simulate_organ_transplant(
+        _failed_component(),
+        _replacement(),
+        isolated=True,
+        evidence_preserved=True,
+        state_migration_compatible=False,
+        cutover_passes=True,
+    )
+
+    assert result["status"] == "aborted"
+    assert result["old_component_trust"] == "revoked"
+    assert result["replacement_active"] is False
