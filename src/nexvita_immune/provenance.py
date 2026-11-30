@@ -368,17 +368,16 @@ def verify_github_review_attestation(
     pull_request_number: int,
     allowed_reviewer_account_ids: list[int],
     collector_account_id: int,
-    expected_reviewer_id: str,
+    evidence_record: dict[str, Any],
     expected_commit_sha: str,
-    expected_review_status: str,
     review_payload: dict[str, Any],
 ) -> dict[str, Any]:
     """Verify a GitHub PR review against an externally governed reviewer allowlist.
 
-    The GitHub API response binds the review to a GitHub account, PR, and exact
-    expected commit, and must match the reviewer_id already stored in the evidence record. It does
-    not establish legal identity, organizational independence, or a separate
-    cryptographic reviewer signature.
+    The GitHub API response is checked against the complete content-addressed
+    evidence record, an externally governed reviewer allowlist, and the exact
+    expected commit. It does not establish legal identity, organizational
+    independence, or a separate cryptographic reviewer signature.
     """
     repo = _require_text(repository_full_name, "repository_full_name")
     if "/" not in repo or repo.startswith("/") or repo.endswith("/"):
@@ -407,13 +406,16 @@ def verify_github_review_attestation(
         or collector_account_id <= 0
     ):
         raise ProvenanceError("collector_account_id must be a positive GitHub account ID")
-    expected_reviewer = _require_text(expected_reviewer_id, "expected_reviewer_id")
+    if not verify_evidence_provenance(evidence_record):
+        raise ProvenanceError("Evidence provenance record is invalid")
+    expected_reviewer = _require_text(evidence_record.get("reviewer_id"), "evidence reviewer_id")
+    expected_review_status = evidence_record.get("review_status")
+    if expected_review_status not in {"accepted", "rejected"}:
+        raise ProvenanceError("Evidence record must be accepted or rejected before review attestation")
+    if evidence_record.get("collector_id") != f"github:{collector_account_id}":
+        raise ProvenanceError("Evidence collector account does not match the recorded collector_id")
     if not isinstance(expected_commit_sha, str) or not _HEX_40.fullmatch(expected_commit_sha):
         raise ProvenanceError("expected_commit_sha must be a valid commit SHA")
-    if not isinstance(expected_review_status, str) or expected_review_status not in {
-        "accepted", "rejected"
-    }:
-        raise ProvenanceError("expected_review_status must be accepted or rejected")
     if not isinstance(review_payload, dict):
         raise ProvenanceError("GitHub review response must be an object")
 
