@@ -1,0 +1,61 @@
+# NEXVITA — Decision Log & Glossary
+
+## 1. Confirmed project decisions
+| ID | Decision | Rationale / boundary | Status |
+|---|---|---|---|
+| D-001 | Project name is NEXVITA | Independent identity for the cross-disciplinary vision | Confirmed |
+| D-002 | Subtitle: Living Intelligence Architecture | Describes the integrated entity architecture | Confirmed |
+| D-003 | Four integrated systems | Intelligence & Creativity; Digital Immunity; Digital Healthcare; Evolution & Governance | Confirmed |
+| D-004 | Unified Intelligence Orchestrator | Coordinates systems but cannot bypass immune/governance boundaries | Confirmed |
+| D-005 | Immunity Before Evolution | New capability requires adequate validated protection | Foundational |
+| D-006 | Genetic Defense Memory | Inherited defensive knowledge is an engineering analogy, not biological DNA modification | Foundational |
+| D-007 | Permanent Defense Acquisition | Only validated defensive lessons become reusable inherited records | Foundational |
+| D-008 | Immune Vaccine Factory | Synthetic threat scenarios tested in isolation; no external attacks | Foundational |
+| D-009 | Creative freedom, controlled execution | Novelty alone does not justify blocking; execution is risk- and permission-governed | Foundational |
+| D-010 | Digital Healthcare System | Sensors, diagnosis, verified treatment, recovery, and history | Confirmed |
+| D-011 | Organ transplant and regeneration | Isolate, preserve evidence, replace, validate, migrate, retire old trust | Confirmed |
+| D-012 | Organ redundancy | Critical components should survive single-component loss where feasible | Foundational |
+| D-013 | Evidence before trust | No capability or defense is trusted without tests and provenance | Foundational |
+| D-014 | Zero-budget PoC | Free/open-source tools and bounded GitHub-native workflows | Constraint |
+| D-015 | Authorship notice | ALY HUSSEIN ZOPAIR — علي حسين زبير | Required |
+
+## 2. Open decisions
+- Exact threat and capability risk tiers.
+- Quantitative pass thresholds for each experiment.
+- NMC JSON Schema and compatibility policy.
+- Evidence signing and append-only storage design.
+- Which organs require redundancy in the first prototype.
+- Human approval thresholds and emergency authority.
+- Local model adoption, if any, after license and hardware review.
+- Monorepo versus multi-repository after the PoC proves the module boundaries.
+
+## 3. Glossary
+- **NEXVITA:** Living Intelligence Architecture research project.
+- **Digital organ:** independently specified and testable software component.
+- **Unified Intelligence Orchestrator:** coordinator of subsystem work and data flow.
+- **PROJECT IMMUNE:** digital immune subsystem.
+- **GDM:** Genetic Defense Memory; inherited validated defensive knowledge.
+- **PDA:** Permanent Defense Acquisition; validated lesson promoted into reusable defense memory.
+- **Immune Vaccine Factory:** isolated synthetic threat and defense validation pipeline.
+- **Immune Maturity:** evidence-based readiness for the risk of a capability.
+- **Digital Physician:** diagnostic reasoning component that reports alternatives and uncertainty.
+- **Digital Pharmacist:** verifies the source, integrity, license, compatibility, and evidence for a proposed repair.
+- **Digital amputation:** operational retirement and trust revocation of a compromised component while retaining evidence.
+- **Organ redundancy:** tested backup or alternative implementation for critical functions.
+- **IIBE:** Intelligence–Immunity Balance Engine; balances exploration freedom with execution risk and defensive readiness.
+- **Artificial Dreaming:** metaphor for offline knowledge recombination and hypothesis generation; not consciousness.
+- **NMC:** NEXVITA Module Contract.
+- **Generation:** versioned successor inheriting approved artifacts and validated defensive memory.
+
+## 4. Terminology discipline
+Use “inspired by” or “analogous to” for biological metaphors. Do not describe GDM as biological DNA, a digital physician as medically qualified, or the system as conscious or invulnerable. Label speculative ideas as hypotheses and untested modules as proposals.
+
+## 5. Change control
+When a decision changes:
+1. Add a dated entry explaining the old and new decision.
+2. Update the master blueprint and affected technical documents.
+3. Record migration or compatibility impact.
+4. Keep prior evidence and history; do not silently rewrite past results.
+
+---
+Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
