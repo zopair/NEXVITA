@@ -123,3 +123,16 @@ The branch `poc/healthcare-recovery-simulation` adds a bounded, deterministic si
 - failed migration/cutover remains in safe isolation; compromised trust is not restored.
 
 The implementation uses no production systems, medical data, host inspection, package operations, process control, or network actions. Thresholds and confidence values are heuristics, not calibrated measures. GitHub Actions run #125 passed with 115 tests. See `docs/HEALTHCARE_AND_REGENERATION.md` and `docs/IMPLEMENTATION_STATUS.md`.
+
+
+
+## Medical history and recovery memory experiment slice (Draft PR #6)
+
+The isolated healthcare history package adds deterministic, synthetic event snapshots:
+- observation, diagnosis, recovery, rollback, transplant, and follow-up event types;
+- UTC chronology, unique event IDs, and content-addressed source references;
+- per-event SHA-256 hash chaining and previous-snapshot digest linkage;
+- append-by-new-snapshot behavior that preserves the previous snapshot;
+- tamper, truncation/count, duplicate, malformed digest, and out-of-order rejection.
+
+Run #131 passed with 129 tests. This validates the PoC's deterministic integrity logic only. It does not authenticate event authors, validate the truth of events, provide a durable database, or constitute a trusted audit archive.
