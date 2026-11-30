@@ -17,13 +17,13 @@
 | D-012 | Organ redundancy | Critical components should survive single-component loss where feasible | Foundational |
 | D-013 | Evidence before trust | No capability or defense is trusted without tests and provenance | Foundational |
 | D-014 | Zero-budget PoC | Free/open-source tools and bounded GitHub-native workflows | Constraint |
-| D-015 | Authorship notice | ALY HUSSEIN ZOPAIR — علي حسين زبير | Required |
+| D-015 | Authorship notice | ALY HUSSEIN ZOPAIR — علي حسين زبير | Required |\n| D-016 | First PoC GDM persistence | Single-writer local JSONL append-only event ledger with SHA-256 chaining, acquisition, revocation, and parent-specific generation snapshots; unsigned and not a distributed audit system | PoC implementation |\n| D-017 | Reproducible synthetic evaluation | Seeded scenario manifests and bounded repeated cohorts; these diversify synthetic inputs but are not independent real-world evidence or confidence intervals | PoC implementation |
 
 ## 2. Open decisions
 - Exact threat and capability risk tiers.
 - Quantitative pass thresholds for each experiment.
 - NMC JSON Schema and compatibility policy.
-- Evidence signing and append-only storage design.
+- Independent evidence signing, signer identity, trusted timestamps, and external anchoring (the local JSONL ledger is implemented only as an unsigned PoC).
 - Which organs require redundancy in the first prototype.
 - Human approval thresholds and emergency authority.
 - Local model adoption, if any, after license and hardware review.
@@ -44,7 +44,7 @@
 - **Organ redundancy:** tested backup or alternative implementation for critical functions.
 - **IIBE:** Intelligence–Immunity Balance Engine; balances exploration freedom with execution risk and defensive readiness.
 - **Artificial Dreaming:** metaphor for offline knowledge recombination and hypothesis generation; not consciousness.
-- **NMC:** NEXVITA Module Contract.
+- **NMC:** NEXVITA Module Contract.\n- **GDM Event Ledger:** local append-only JSONL record of defense acquisition, revocation, and generation lineage, linked by SHA-256 event hashes.\n- **Scenario Manifest:** canonical digest of a seeded synthetic cohort set used to identify reproducible experiment inputs.
 - **Generation:** versioned successor inheriting approved artifacts and validated defensive memory.
 
 ## 4. Terminology discipline
