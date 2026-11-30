@@ -1,5 +1,6 @@
 import json
 from hashlib import sha256
+from pathlib import Path
 
 import pytest
 
@@ -326,3 +327,117 @@ def test_github_anchor_rejects_invalid_manifest_digest(tmp_path):
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
         )
+
+
+
+def test_checkpoint_rejects_corrupted_ledger_chain(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    path.write_text(path.read_text().replace('"generation": "A"', '"generation": "Z"'))
+
+    assert verify_checkpoint_manifest(manifest, path) is False
+
+
+def test_checkpoint_rejects_unsupported_schema_version(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    manifest["schema_version"] = "2.0"
+
+    assert verify_checkpoint_manifest(manifest, path) is False
+
+
+def test_checkpoint_rejects_non_utc_creation_time(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    _ledger(path)
+
+    with pytest.raises(ProvenanceError, match="UTC timezone"):
+        build_checkpoint_manifest(
+            path,
+            checkpoint_id="NON-UTC",
+            created_at_utc="2026-11-30T18:00:00+02:00",
+        )
+
+
+def test_evidence_rejects_non_utc_review_time():
+    with pytest.raises(ProvenanceError, match="UTC timezone"):
+        _evidence(
+            review_status="accepted",
+            reviewer_id="reviewer-1",
+            reviewed_at_utc="2026-11-30T18:00:00+02:00",
+        )
+
+
+def test_evidence_rejects_missing_record_fields():
+    record = _evidence()
+    del record["collector_id"]
+
+    assert verify_evidence_provenance(record) is False
+
+
+def test_evidence_rejects_changed_review_state():
+    record = _evidence()
+    record["review_status"] = "accepted"
+
+    assert verify_evidence_provenance(record) is False
+
+
+def test_github_anchor_rejects_malformed_commit_sha(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    payload = _github_commit(manifest)
+    payload["sha"] = "not-a-commit"
+
+    with pytest.raises(ProvenanceError, match="commit SHA is invalid"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=payload,
+        )
+
+
+def test_github_anchor_rejects_missing_signature_metadata(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    payload = _github_commit(manifest)
+    payload["commit"].pop("verification")
+
+    with pytest.raises(ProvenanceError, match="valid commit signature"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=payload,
+        )
+
+
+def test_github_anchor_rejects_non_integer_event_count(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    manifest["event_count"] = True
+
+    with pytest.raises(ProvenanceError, match="non-negative integer"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=_github_commit(manifest),
+        )
+
+
+def test_json_schemas_are_valid_and_closed_objects():
+    root = Path(__file__).resolve().parents[1]
+    evidence = json.loads(
+        (root / "contracts" / "evidence-provenance.schema.json").read_text()
+    )
+    checkpoint = json.loads(
+        (root / "contracts" / "gdm-checkpoint.schema.json").read_text()
+    )
+
+    assert evidence["additionalProperties"] is False
+    assert checkpoint["additionalProperties"] is False
+    assert "record_sha256" in evidence["required"]
+    assert "checkpoint_sha256" in checkpoint["required"]
