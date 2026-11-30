@@ -73,3 +73,21 @@ These deterministic synthetic results expose limitations rather than proving rea
 ---
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+## Evidence provenance and checkpoint implementation (branch `poc/evidence-provenance-checkpoints`)
+
+**Status:** Implemented on an isolated branch; hosted CI validation pending.
+
+- Added a standard-library-only evidence provenance helper with strict source-reference, timestamp, digest, and review-state validation.
+- Added immutable content-addressed evidence records with explicit pending/accepted/rejected review states.
+- Added GDM checkpoint manifests containing ledger file SHA-256, event count, event-chain head, UTC timestamp, and optional previous-checkpoint linkage.
+- Added checkpoint verification against the exact current ledger bytes; any later ledger mutation invalidates the prior snapshot.
+- Added GitHub signed-commit anchor verification against repository URL, commit SHA, GitHub signature-verification result, committed file path, and exact manifest content.
+- Added JSON Schemas for evidence provenance and checkpoint manifests.
+- Added focused tests for tampering, invalid timestamps and sources, credential-bearing URLs, review-state requirements, malformed checkpoint fields, ledger changes, unsafe paths, unsigned commits, and mismatched commit content.
+- No external network access is performed by the module; no keys, models, or new runtime dependencies are introduced.
+
+**Trust boundary:** SHA-256 is content integrity, not source authentication. Collector/reviewer identifiers remain claims unless backed by a verified identity mechanism. GitHub anchor verification relies on the GitHub API's signature-verification response and does not itself establish that the signer is an authorized independent reviewer. The current unsigned local JSONL ledger remains unchanged.
+
+**Verification:** Awaiting the branch's GitHub Actions result. Do not infer success from file creation or commit creation.
