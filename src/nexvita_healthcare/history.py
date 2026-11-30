@@ -76,7 +76,8 @@ def _validate_event(event: Any) -> dict[str, Any]:
     if not isinstance(event, dict) or set(event) != _EVENT_FIELDS:
         raise HealthcareHistoryError("History event does not match the event contract")
     _require_text(event["event_id"], "event_id")
-    if event["event_type"] not in _EVENT_TYPES:
+    event_type = _require_text(event["event_type"], "event_type")
+    if event_type not in _EVENT_TYPES:
         raise HealthcareHistoryError("event_type is unsupported")
     _require_text(event["component_id"], "component_id")
     _parse_utc(event["occurred_at_utc"], "occurred_at_utc")
