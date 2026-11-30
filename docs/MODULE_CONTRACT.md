@@ -113,9 +113,10 @@ The healthcare simulation uses four closed JSON contracts:
 - `contracts/health-observation.schema.json`: synthetic observation, baseline, timestamp, and evidence digest;
 - `contracts/diagnosis-report.schema.json`: rule-based differential hypotheses and explicit `health_certified = false`;
 - `contracts/recovery-plan.schema.json`: proposed minimum action bound to a component snapshot and mandatory rollback;
-- `contracts/organ-transplant-receipt.schema.json`: replacement verification, old-component trust revocation, migration/cutover result, and evidence preservation.
+- `contracts/organ-transplant-receipt.schema.json`: replacement verification, old-component trust revocation, migration/cutover result, and evidence preservation;
+- `contracts/medical-history-snapshot.schema.json`: immutable event timeline, per-event hash chain, and previous-snapshot linkage.
 
-The canonical simulation owner is `src/nexvita_healthcare/simulation.py`. It accepts synthetic records only. Recovery requires an explicit authorization input and simulates postconditions; it performs no process, package, filesystem, or network operation. Transplant simulation requires the failed component to be isolated and forensic evidence preserved, rejects unverified or incompatible replacements and permission expansion, and never restores trust to the compromised component. Failed cutover returns to a safe isolated/degraded state.
+The canonical healthcare owners are `src/nexvita_healthcare/simulation.py` and `src/nexvita_healthcare/history.py`. The history helper creates new snapshots rather than mutating prior ones; each event is linked to its predecessor and each snapshot links to its previous snapshot. It accepts synthetic records only. Recovery requires an explicit authorization input and simulates postconditions; it performs no process, package, filesystem, or network operation. Transplant simulation requires the failed component to be isolated and forensic evidence preserved, rejects unverified or incompatible replacements and permission expansion, and never restores trust to the compromised component. Failed cutover returns to a safe isolated/degraded state.
 
 Thresholds and confidence values are deterministic PoC heuristics, not clinically or operationally calibrated metrics. A no-anomaly result is not a health certificate. This module is not a medical diagnostic product or live remediation engine.
 
