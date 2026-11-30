@@ -148,6 +148,42 @@ class AppendOnlyDefenseLedger:
             {"defense_id": defense_id, "reason": reason.strip()},
         )
 
+
+    def _generation_defenses(self, generation: str) -> tuple[dict[str, Any], ...]:
+        events = self._read_events()
+        manifests = {
+            event["payload"]["generation"]: event
+            for event in events
+            if event["event_type"] == "generation_created"
+        }
+        if generation not in manifests:
+            raise ValueError("Generation does not exist")
+        defense_records = {
+            event["payload"]["record"]["defense_id"]: event["payload"]["record"]
+            for event in events
+            if event["event_type"] == "defense_acquired"
+        }
+        inherited_ids = set(
+            manifests[generation]["payload"]["inherited_defense_ids"]
+        )
+        inherited_ids.update(
+            event["payload"]["record"]["defense_id"]
+            for event in events
+            if event["event_type"] == "defense_acquired"
+            and event["payload"]["record"]["source_generation"] == generation
+        )
+        revoked_ids = {
+            event["payload"]["defense_id"]
+            for event in events
+            if event["event_type"] == "defense_revoked"
+        }
+        active_ids = inherited_ids - revoked_ids
+        return tuple(
+            defense_records[defense_id]
+            for defense_id in sorted(active_ids)
+            if defense_id in defense_records
+        )
+
     def create_generation(
         self, generation: str, parent_generation: str | None
     ) -> dict[str, Any]:
@@ -165,7 +201,10 @@ class AppendOnlyDefenseLedger:
             raise ValueError("Generation already exists")
         if parent_generation is not None and parent_generation not in existing:
             raise ValueError("Parent generation does not exist")
-        active = list(self.active_defenses())
+        active = (
+            list(self._generation_defenses(parent_generation))
+            if parent_generation is not None else []
+        )
         parent_event_hash = (
             existing[parent_generation]["event_sha256"]
             if parent_generation is not None else None
