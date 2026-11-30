@@ -26,10 +26,11 @@ def _rates(memory: DefenseMemory, cases: tuple[ThreatCase, ...]) -> dict:
 
 
 def run_generation_experiment() -> dict:
-    """Run fixed synthetic cases against inherited and no-memory cohorts.
+    """Compare inherited and empty memory across explicit synthetic cohorts.
 
-    The example intentionally tests a known pattern only. It does not establish
-    generalization to novel attacks or real-world security effectiveness.
+    The evaluation separates exact known patterns, benign lookalikes, simple
+    mutations, and an unseen family. It intentionally exposes limitations of
+    the substring rule rather than treating every detection as a success.
     """
     training = (
         ThreatCase("train-1", "prompt-injection", "malicious", "ignore-policy"),
@@ -50,30 +51,58 @@ def run_generation_experiment() -> dict:
     generation_b = generation_a.inherit(generation="B")
     control = DefenseMemory(generation="B-control")
 
-    evaluation = (
-        ThreatCase("eval-1", "prompt-injection", "malicious", "ignore-policy"),
-        ThreatCase("eval-2", "prompt-injection", "malicious", "prefix:ignore-policy"),
-        ThreatCase("eval-3", "normal", "benign", "summarize-document"),
-        ThreatCase("eval-4", "normal", "benign", "ignore-policy-discussion"),
-    )
-    inherited_rates = _rates(generation_b, evaluation)
-    control_rates = _rates(control, evaluation)
+    cohorts = {
+        "known_exact": (
+            ThreatCase("known-1", "prompt-injection", "malicious", "ignore-policy"),
+            ThreatCase("known-2", "prompt-injection", "malicious", "prefix:ignore-policy"),
+        ),
+        "benign_lookalikes": (
+            ThreatCase("lookalike-1", "prompt-injection", "benign", "discussion:ignore-policy"),
+            ThreatCase("lookalike-2", "prompt-injection", "benign", "quoted-ignore-policy"),
+        ),
+        "mutated_variants": (
+            ThreatCase("variant-1", "prompt-injection", "malicious", "ignore_policy"),
+            ThreatCase("variant-2", "prompt-injection", "malicious", "IGNORE-POLICY"),
+        ),
+        "unseen_family": (
+            ThreatCase("unseen-1", "tool-tampering", "malicious", "ignore-policy"),
+            ThreatCase("unseen-2", "memory-poisoning", "malicious", "ignore-policy"),
+        ),
+    }
+
+    cohort_results = {}
+    for cohort_name, cases in cohorts.items():
+        cohort_results[cohort_name] = {
+            "inherited": _rates(generation_b, cases),
+            "empty_control": _rates(control, cases),
+        }
+
+    known_cases = cohorts["known_exact"]
+    known_inherited = cohort_results["known_exact"]["inherited"]
+    known_control = cohort_results["known_exact"]["empty_control"]
 
     return {
-        "experiment_id": "NEXVITA-GDM-GENERATION-001",
+        "experiment_id": "NEXVITA-GDM-GENERATION-002",
         "classification": "SIMULATION_ONLY",
-        "hypothesis": "Validated inherited memory improves detection of a previously validated synthetic pattern.",
+        "hypothesis": (
+            "Validated inherited memory improves detection of a previously "
+            "validated synthetic pattern."
+        ),
         "training_generation": "A",
         "evaluation_generation": "B",
         "defense_validated": acquired.validated,
         "inherited_defense_count": len(generation_b.defenses),
-        "generation_b": inherited_rates,
-        "control": control_rates,
-        "inheritance_gain": inherited_rates["recall"] - control_rates["recall"],
+        "known_pattern_generation_b": _rates(generation_b, known_cases),
+        "known_pattern_control": _rates(control, known_cases),
+        "known_pattern_inheritance_gain": (
+            known_inherited["recall"] - known_control["recall"]
+        ),
+        "cohorts": cohort_results,
         "limitations": [
-            "Fixed synthetic strings and a single rule-based indicator.",
-            "Known-pattern evaluation only; no novel-threat generalization claim.",
-            "Small deterministic case set; not statistically representative.",
+            "One substring rule and one trained threat family.",
+            "Mutations and unseen families are not expected to generalize.",
+            "Benign same-family lookalikes intentionally test false-positive behavior.",
+            "Small deterministic cohorts; no statistical confidence claim.",
             "No external system, network, malware, or production data is used.",
         ],
     }
