@@ -3,7 +3,7 @@
 **Updated:** 2026-11-30  
 **Working branch:** poc/digital-resilience-lab  
 **Pull request:** https://github.com/zopair/NEXVITA/pull/1  
-**Current milestone:** Digital Immune Memory PoC v0.3 — cohort evaluation and append-only ledger
+**Current milestone:** Digital Immune Memory PoC v0.4 — repeated seeded experiments
 
 ## Implemented
 
@@ -13,7 +13,8 @@
 - Evidence-gated candidate validation with minimum sample and false-positive thresholds.
 - Canonical SHA-256 integrity verification for defense records.
 - In-memory inheritance of validated and integrity-verified defenses.
-- Cohort-based evaluation for known patterns, benign same-family lookalikes, mutated variants, and unseen threat families.
+- Seeded synthetic cohorts with SHA-256 scenario-manifest digests for known patterns, benign lookalikes, mutations, and unseen families.
+- Bounded repeated experiments with cohort-level mean, minimum, and maximum metrics.
 - Local JSONL append-only ledger for defense acquisition, revocation, and generation creation.
 - SHA-256 event chaining, replay verification, defense-record verification, parent-manifest references, and inherited-state digests.
 - Generation-branch isolation: sibling generations do not inherit defenses acquired later in another sibling.
@@ -31,9 +32,9 @@ These deterministic synthetic results expose limitations rather than proving rea
 
 ## Verification status
 
-- **15 unit tests passed** in GitHub Actions.
-- Workflow run: https://github.com/zopair/NEXVITA/actions/runs/46446517176 — job unit-tests, conclusion success.
-- The run checked out the branch, installed pytest, and completed the test step successfully. The tested source and test files include the append-only ledger implementation and its test suite.
+- **18 unit tests passed** in GitHub Actions.
+- Workflow run: https://github.com/zopair/NEXVITA/actions/runs/46447053455 — job unit-tests, conclusion success.
+- The run checked out the branch, installed pytest, and completed the test step successfully. The tested revision includes the ledger, generation-branch isolation, seeded scenario manifests, repeated cohort summaries, and their tests.
 - No direct clone or full local checkout was available in the execution environment; hosted CI is the validation source for this revision.
 - No production security test, external system test, or independent review has been performed.
 
@@ -42,6 +43,7 @@ These deterministic synthetic results expose limitations rather than proving rea
 - The detector is rule-based, not machine learning.
 - SHA-256 is an integrity checksum, not a digital signature or proof of origin.
 - The JSONL ledger is a single-writer local PoC. It is not a distributed database or signed audit system.
+- Seeded repeated runs diversify synthetic examples but do not constitute independent real-world evidence or confidence intervals.
 - A hash chain is tamper-evident only while a trusted chain head is retained independently; an attacker able to rewrite the whole file and recompute all hashes can forge a replacement chain.
 - Evidence provenance and reviewer identity are not independently authenticated.
 - No live health monitoring, containment, repair, or organ replacement is implemented.
@@ -50,9 +52,8 @@ These deterministic synthetic results expose limitations rather than proving rea
 ## Next milestone
 
 1. Improve lookalike resistance and evidence quality without hiding the current detector's limitations.
-2. Add reproducible experiment manifests, controlled seeded scenario generation, and repeated cohort runs.
-3. Add independently verifiable evidence provenance and external anchoring for ledger checkpoints.
-4. Add bounded healthcare diagnosis and recovery simulations only after the memory and experiment foundations are stable.
+2. Add independently verifiable evidence provenance and external anchoring for ledger checkpoints.
+3. Add bounded healthcare diagnosis and recovery simulations only after the memory and experiment foundations are stable.
 
 ---
 
