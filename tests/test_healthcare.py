@@ -1,3 +1,6 @@
+import json
+from hashlib import sha256
+
 import pytest
 
 from nexvita_healthcare.simulation import (
@@ -357,3 +360,28 @@ def test_healthcare_contract_schemas_are_closed_json_objects():
         schema = json.loads((root / "contracts" / name).read_text())
         assert schema["type"] == "object"
         assert schema["additionalProperties"] is False
+
+
+
+def test_diagnosis_rejects_fractional_health_signals_outside_unit_interval():
+    with pytest.raises(HealthcareSimulationError, match="between 0 and 1"):
+        diagnose_component([
+            _observation(signal="integrity_score", value=1.2, baseline=1.0)
+        ])
+
+
+def test_recovery_simulation_rejects_unknown_action_even_with_recomputed_plan_digest():
+    plan = _plan()
+    plan["action"] = "delete_component"
+    payload = {key: value for key, value in plan.items() if key != "plan_sha256"}
+    plan["plan_sha256"] = sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+    with pytest.raises(HealthcareSimulationError, match="unsupported"):
+        simulate_recovery(
+            plan,
+            _snapshot(),
+            action_authorized=True,
+            postcondition_passes=True,
+        )
