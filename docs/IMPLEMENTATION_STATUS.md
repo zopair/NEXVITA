@@ -120,8 +120,8 @@ PR #4 is Draft and targets `poc/evidence-provenance-checkpoints`. No PR was merg
 
 ## Digital healthcare, recovery, and organ transplant simulation — PR #5
 
-**Status:** Partial synthetic-only implementation on isolated branch `poc/healthcare-recovery-simulation`. GitHub Actions run #115 passed with 113 tests:
-https://github.com/zopair/NEXVITA/actions/runs/46469614037
+**Status:** Partial synthetic-only implementation on isolated branch `poc/healthcare-recovery-simulation`. GitHub Actions run #125 passed with 115 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46470369618
 
 - Added the separate `src/nexvita_healthcare/` package; the immune package remains the canonical owner of immune/GDM behavior.
 - Added deterministic synthetic health observation validation and differential hypotheses for integrity, error rate, availability, and latency.
@@ -132,5 +132,7 @@ https://github.com/zopair/NEXVITA/actions/runs/46469614037
 - Added deterministic tests for invalid observations, differential candidates, minimum intervention, authorization, snapshot tampering, rollback, transplant preconditions, permission boundaries, and safe cutover failure.
 
 **Trust and safety boundary:** This is not a medical system and does not diagnose people. It does not inspect or modify a host, install packages, restart processes, fetch replacement code, or operate on production components. All recovery and transplant results are simulated and explicitly report `side_effects_performed = false`.
+
+Tested code/test revision: `5fa9db44e708cbd6fbfaf46731bb8f7f09be7e53`. Subsequent changes are documentation-only.
 
 PR #5 is Draft and targets PR #4's trust-authorization branch. No PR was merged and `main` remains unchanged.
