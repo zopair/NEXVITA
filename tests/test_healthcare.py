@@ -17,7 +17,7 @@ def _observation(
     observation_id="OBS-001",
     component_id="worker-A",
     signal="latency_ms",
-    value=80,
+    value=120,
     baseline=50,
     digest="a" * 64,
 ):
@@ -298,3 +298,44 @@ def test_transplant_incompatible_state_migration_aborts_without_trusting_old_org
     assert result["status"] == "aborted"
     assert result["old_component_trust"] == "revoked"
     assert result["replacement_active"] is False
+
+
+
+def test_diagnosis_rejects_unsupported_signal_types():
+    with pytest.raises(HealthcareSimulationError, match="signal"):
+        diagnose_component([_observation(signal=["latency_ms"])])
+
+
+def test_recovery_plan_rejects_tampered_diagnosis_digest():
+    report = _diagnosis()
+    report["severity"] = "critical"
+
+    with pytest.raises(HealthcareSimulationError, match="digest"):
+        plan_recovery(report, _snapshot(), allowed_actions=["reduce_load"])
+
+
+def test_transplant_rejects_a_replacement_with_the_same_identity():
+    with pytest.raises(HealthcareSimulationError, match="distinct component"):
+        simulate_organ_transplant(
+            _failed_component(),
+            _replacement(component_id="organ-A"),
+            isolated=True,
+            evidence_preserved=True,
+            state_migration_compatible=True,
+            cutover_passes=True,
+        )
+
+
+def test_transplant_rejects_a_component_not_marked_compromised():
+    failed = _failed_component()
+    failed["trust_status"] = "healthy"
+
+    with pytest.raises(HealthcareSimulationError, match="compromised"):
+        simulate_organ_transplant(
+            failed,
+            _replacement(),
+            isolated=True,
+            evidence_preserved=True,
+            state_migration_compatible=True,
+            cutover_passes=True,
+        )
