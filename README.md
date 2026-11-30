@@ -279,3 +279,18 @@ A preliminary web search surfaced third-party NEXVITA/NexVita trademark records 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
 
 This notice records the stated authorship and project direction. It is not a claim of formal registration, patent grant, or legal determination of ownership. No open-source license is granted to original project materials by this document. Third-party tools, libraries, datasets, and models retain their own licenses and attribution requirements.
+
+
+## 15. Current executable research slice
+
+The first runnable research slice is being developed on the isolated branch [poc/digital-resilience-lab](https://github.com/zopair/NEXVITA/tree/poc/digital-resilience-lab) and reviewed in [Draft PR #1](https://github.com/zopair/NEXVITA/pull/1). It is not merged into main.
+
+Current demonstrator scope:
+- Evidence-gated acquisition of synthetic defensive records.
+- SHA-256 record integrity checks and inheritance.
+- Cohort evaluation across known patterns, benign lookalikes, mutations, and unseen families.
+- Local append-only JSONL memory events for acquisition, revocation, and generation lineage.
+
+**Validation:** 15 unit tests passed in the [GitHub Actions run](https://github.com/zopair/NEXVITA/actions/runs/46446517176). This validates the prototype's specified behavior only. The detector is a simple rule-based simulator; it currently exposes false positives on benign lookalikes and does not generalize to mutated or unseen threats.
+
+See [the technical specification](docs/DIGITAL_RESILIENCE_LAB_SPEC.md), [quick start](POC_QUICKSTART.md), and [implementation status](docs/IMPLEMENTATION_STATUS.md) for exact scope and limitations.
