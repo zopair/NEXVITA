@@ -227,7 +227,8 @@ def test_github_anchor_requires_a_github_verified_signature(tmp_path):
     receipt = verify_github_signed_checkpoint_anchor(
         manifest,
         repository_full_name="zopair/NEXVITA",
-        checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+        authorized_signer_account_ids=[501],
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
         checkpoint_file_content=content,
         commit_payload=_github_commit(manifest),
     )
@@ -263,6 +264,7 @@ def test_github_anchor_rejects_commit_from_another_repository(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -279,6 +281,7 @@ def test_github_anchor_rejects_commit_without_checkpoint_file(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -294,6 +297,7 @@ def test_github_anchor_rejects_changed_checkpoint_content(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(changed),
             commit_payload=_github_commit(manifest),
@@ -312,6 +316,7 @@ def test_github_anchor_rejects_unsafe_checkpoint_paths(tmp_path, unsafe_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path=unsafe_path,
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
@@ -327,6 +332,7 @@ def test_github_anchor_rejects_invalid_manifest_digest(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
@@ -395,6 +401,7 @@ def test_github_anchor_rejects_malformed_commit_sha(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -411,6 +418,7 @@ def test_github_anchor_rejects_missing_signature_metadata(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -426,6 +434,7 @@ def test_github_anchor_rejects_non_integer_event_count(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
@@ -587,6 +596,7 @@ def test_github_anchor_requires_an_allowlisted_commit_actor(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
@@ -604,6 +614,7 @@ def test_github_anchor_rejects_author_committer_identity_mismatch(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -619,6 +630,7 @@ def test_github_anchor_rejects_empty_signer_policy(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
@@ -636,6 +648,7 @@ def test_github_anchor_rejects_missing_commit_actor_identity(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
