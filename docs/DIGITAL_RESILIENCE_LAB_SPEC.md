@@ -1,6 +1,6 @@
 # NEXVITA Digital Resilience Lab — Technical Specification
 
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Local synthetic PoC with cohort evaluation and append-only GDM ledger  
 **Owner / authorship:** ALY HUSSEIN ZOPAIR — علي حسين زبير
 
@@ -20,7 +20,8 @@ The current slice is a small rule-based simulator. It is not machine learning, a
 - Admission only when configured evidence thresholds pass.
 - Canonical SHA-256 integrity checks for defense records.
 - In-memory generation inheritance.
-- Cohort-based experiment reporting for known patterns, benign lookalikes, mutations, and unseen families.
+- Seeded cohort generation with a SHA-256 scenario-manifest digest for known patterns, benign lookalikes, mutations, and unseen families.
+- Bounded repeated experiments with cohort-level mean, minimum, and maximum metrics.
 - Local JSONL append-only event ledger for acquisition, revocation, and generation creation.
 - SHA-256 hash chaining, replay verification, generation-parent references, and defense snapshot digests.
 - Tests for inheritance, revocation, tampering, duplicate IDs, and branch isolation.
@@ -118,7 +119,16 @@ The current deterministic evaluator separates:
 
 The current substring rule intentionally exposes false positives on benign lookalikes and fails to generalize to simple mutations or unseen families. These are known limitations, not successful results.
 
-## 8. Safety model
+## 8. Repeated experiment protocol
+
+- A caller supplies an integer seed; the same seed reproduces the same synthetic cohort manifest.
+- Repeated runs use consecutive seeds from a declared base seed.
+- Repetition count is bounded from 1 to 100.
+- Each run records its seed and SHA-256 digest of the scenario cohorts.
+- The runner summarizes recall, precision, and false-positive rate by cohort and comparison group.
+- Seed variation diversifies synthetic strings only. It does not create independent real-world evidence, statistically representative samples, or confidence intervals.
+
+## 9. Safety model
 
 - All cases are synthetic strings created for this test harness.
 - No external network access is required.
@@ -126,7 +136,7 @@ The current substring rule intentionally exposes false positives on benign looka
 - Detection returns a boolean only; no automated containment or remediation is implemented.
 - The simulator must not be described as protecting a real system.
 
-## 9. Test plan
+## 10. Test plan
 
 - Valid defense is admitted and inherited.
 - Failed validation does not enter memory.
@@ -137,7 +147,7 @@ The current substring rule intentionally exposes false positives on benign looka
 - Sibling branches do not inherit each other's later acquisitions.
 - Inherited and no-memory control runs use the same deterministic cases.
 
-## 10. Success criteria for this implementation slice
+## 11. Success criteria for this implementation slice
 
 - All unit tests pass in GitHub Actions.
 - No runtime third-party dependencies.
@@ -147,7 +157,7 @@ The current substring rule intentionally exposes false positives on benign looka
 
 Passing tests proves only the implemented simulator behavior, not the scientific hypothesis or real-world effectiveness.
 
-## 11. Next implementation increments
+## 12. Next implementation increments
 
 1. Obtain the current workflow result for the ledger implementation.
 2. Improve lookalike resistance and validation evidence quality.
