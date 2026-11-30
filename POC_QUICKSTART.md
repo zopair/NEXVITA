@@ -24,22 +24,43 @@ The runner writes:
 - artifacts/generation-experiment.json
 - artifacts/SHA256SUMS.txt
 
-The output is explicitly marked SIMULATION_ONLY. It compares one inherited defense against an empty-memory control using a small fixed set of synthetic strings.
+The output is explicitly marked SIMULATION_ONLY. It reports known-pattern detection separately from benign lookalikes, mutated variants, and unseen families so that aggregate metrics cannot conceal known weaknesses.
 
-## What the first experiment does
+## What the experiment does
 
 1. Generation A receives synthetic training examples.
 2. A candidate defense is checked against malicious examples and benign lookalikes.
-3. Only a candidate passing the configured checks is admitted to its defense memory.
+3. Only a candidate passing the configured checks is admitted to in-memory defense memory.
 4. Generation B inherits validated, hash-verified records.
-5. Generation B and a no-memory control are evaluated on the same synthetic cases.
-6. The runner reports recall, precision, false-positive rate, and inheritance gain.
+5. Generation B and a no-memory control are evaluated against the same known-pattern cases.
+6. Separate cohorts measure benign lookalikes, simple mutations, and unseen families.
+7. The result records limitations rather than claiming generalization.
+
+## Append-only GDM ledger
+
+The standard-library AppendOnlyDefenseLedger stores local JSONL events for acquisition, revocation, and generation creation. Events are linked by SHA-256 hashes; a child generation records its parent manifest hash and a digest of the defense snapshot it inherits.
+
+Example:
+
+    from nexvita_immune import AppendOnlyDefenseLedger
+
+    ledger = AppendOnlyDefenseLedger("artifacts/gdm-ledger.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    # Acquire only a DefenseRecord that passed validate_and_acquire(...)
+    # ledger.acquire(validated_record)
+    ledger.create_generation("B", parent_generation="A")
+    ledger.verify()
+
+Revocation appends a new event; it does not erase the original acquisition. Generation branches inherit the defense snapshot of their selected parent, not defenses added later to a sibling branch.
+
+The ledger is a single-writer local PoC. Its hash chain is tamper-evident only while a trusted copy of the expected chain head is retained; it is not a digital signature, trusted timestamp, or protection against an attacker who can rewrite the entire file and recompute every hash. Concurrent writers are not supported.
 
 ## Important limitations
 
 - The detector is a deterministic string-rule demonstrator, not machine learning.
-- The evaluation set is small and synthetic.
-- It tests a previously validated pattern, not novel-threat generalization.
+- The evaluation sets are small and synthetic.
+- The current rule intentionally exposes false positives on same-family benign lookalikes and does not generalize to simple mutations or unseen families.
+- The ledger does not authenticate evidence provenance or signer identity.
 - It does not monitor, isolate, repair, or protect a real computer.
 - Passing unit tests proves the code's specified behavior, not real-world security effectiveness.
 
