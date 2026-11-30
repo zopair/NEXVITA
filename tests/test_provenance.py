@@ -524,6 +524,7 @@ def test_github_review_attestation_rejects_an_unauthorized_account():
             pull_request_number=7,
             allowed_reviewer_account_ids=[202],
             collector_account_id=303,
+        expected_reviewer_id="independent-reviewer",
             expected_review_status="accepted",
             review_payload=_github_review(),
         )
@@ -548,6 +549,7 @@ def test_github_review_attestation_rejects_wrong_review_state():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
+        expected_reviewer_id="independent-reviewer",
             expected_review_status="accepted",
             review_payload=_github_review(state="COMMENTED"),
         )
@@ -560,6 +562,7 @@ def test_github_review_attestation_rejects_wrong_pull_request():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
+        expected_reviewer_id="independent-reviewer",
             expected_review_status="accepted",
             review_payload=_github_review(pull_number=8),
         )
@@ -575,6 +578,7 @@ def test_github_review_attestation_rejects_malformed_commit_sha():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
+        expected_reviewer_id="independent-reviewer",
             expected_review_status="accepted",
             review_payload=payload,
         )
@@ -590,6 +594,7 @@ def test_github_review_attestation_rejects_missing_account_identity():
             pull_request_number=7,
             allowed_reviewer_account_ids=[101],
             collector_account_id=303,
+        expected_reviewer_id="independent-reviewer",
             expected_review_status="accepted",
             review_payload=payload,
         )
