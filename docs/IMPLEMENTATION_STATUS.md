@@ -103,15 +103,15 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 
 ## Trusted reviewer and checkpoint actor authorization — PR #4
 
-**Status:** Implemented on isolated branch `poc/trusted-reviewer-authorization`; GitHub Actions run #88 passed.
+**Status:** Implemented on isolated branch `poc/trusted-reviewer-authorization`; GitHub Actions run #99 passed.
 
 - Extended the canonical `src/nexvita_immune/provenance.py` checkpoint verifier to require an explicit non-empty allowlist of positive numeric GitHub account IDs.
 - Require GitHub's signature verification result, exact repository/commit URL, expected checkpoint path/content, and matching GitHub-associated author and committer account IDs in the allowlist.
-- Added `verify_github_review_attestation` to bind a GitHub PR review response to the evidence record's `reviewer_id`, numeric reviewer account allowlist, exact repository/PR, reviewed commit SHA, and expected decision state.
+- Added `verify_github_review_attestation` to bind a GitHub PR review response to the evidence record's `reviewer_id`, numeric reviewer account allowlist, exact repository/PR, reviewed commit SHA matching the caller's expected commit, and expected decision state.
 - Reject collector self-review, unauthorized reviewer accounts, reviewer/login mismatches, wrong PRs, wrong review states, and malformed commit identifiers.
 - Added `contracts/trust-authorization-policy.schema.json` for externally governed, repository-scoped allowlists.
-- Added focused positive and negative tests in the existing `tests/test_provenance.py`; the full bounded CI suite reports 82 passed.
+- Added focused positive and negative tests in the existing `tests/test_provenance.py`; the full bounded CI suite reports 84 passed.
 
 **Trust boundary:** GitHub-attributed account IDs plus a GitHub-reported valid signature do not prove legal identity, organizational independence, or beneficial ownership of the signing key. Review API attribution is not a separate cryptographic reviewer signature. Allowlists must be governed outside the protected system. The helper does not fetch the network; callers must obtain API responses directly from GitHub over HTTPS. The local JSONL ledger remains unsigned and single-writer.
 
-PR #4 is Draft and targets `poc/evidence-provenance-checkpoints`. No PR was merged and `main` remains unchanged. CI run: https://github.com/zopair/NEXVITA/actions/runs/46467060566.
+PR #4 is Draft and targets `poc/evidence-provenance-checkpoints`. No PR was merged and `main` remains unchanged. CI run #99: https://github.com/zopair/NEXVITA/actions/runs/46467846718.
