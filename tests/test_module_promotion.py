@@ -163,7 +163,7 @@ def test_invalid_module_contract_blocks_promotion(tmp_path):
     maturity = _maturity_report(tmp_path)
     evidence = _evidence(_bundle_digest(manifest, maturity))
 
-    with pytest.raises(PromotionAuthorizationError, match="module contract"):
+    with pytest.raises(PromotionAuthorizationError, match="[Mm]odule contract"):
         _authorize(manifest, maturity, evidence)
 
 
