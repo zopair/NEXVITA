@@ -27,3 +27,6 @@ For callers that need both data and provenance from the same read, use `active_d
 
 
 - `experiment.py` also provides `build_synthetic_vaccine_batch(seed, threat_family)`: deterministic synthetic challenge generation with malicious positives, same-family benign hard negatives, ordinary benign controls, mutated variants, and unseen-family cases. It creates evidence inputs only; it does not validate or admit a defense.
+
+
+- `maturity.py`: risk-tiered, evidence-based capability readiness assessment using a verified GDM generation snapshot. It checks required threat-family coverage and a supplied permission ceiling, binds the result to the ledger head, and always requires separate approval while explicitly prohibiting execution.
