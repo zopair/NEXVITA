@@ -15,6 +15,7 @@ from nexvita_healthcare.history import (
     verify_history_snapshot,
 )
 from nexvita_healthcare.simulation import simulate_organ_transplant
+from nexvita_immune.ledger import AppendOnlyDefenseLedger, LedgerIntegrityError
 from nexvita_immune.memory import DefenseMemory
 
 
@@ -183,3 +184,49 @@ def simulate_immune_governed_transplant(
         "transplant_receipt": receipt,
         "history_snapshot": next_history,
     }
+
+
+def simulate_immune_governed_transplant_from_ledger(
+    ledger: AppendOnlyDefenseLedger,
+    generation: str,
+    failed_component: dict[str, Any],
+    replacement: dict[str, Any],
+    required_threat_families: list[str],
+    history_snapshot: dict[str, Any],
+    *,
+    event_id: str,
+    occurred_at_utc: str,
+    isolated: bool,
+    evidence_preserved: bool,
+    state_migration_compatible: bool,
+    cutover_passes: bool,
+) -> dict[str, Any]:
+    """Run the transplant gate from a verified, generation-scoped GDM ledger view.
+
+    Unlike the record-list adapter, this entry point derives its defense set
+    from the canonical append-only ledger. Ledger integrity failures and
+    unknown generations fail closed before any transplant simulation begins.
+    Revoked defenses are excluded by the ledger's replay logic.
+    """
+    if not isinstance(ledger, AppendOnlyDefenseLedger):
+        raise ImmuneRecoveryError("A canonical AppendOnlyDefenseLedger is required")
+    try:
+        active_records = list(ledger.active_defenses_for_generation(generation))
+    except (LedgerIntegrityError, ValueError) as exc:
+        raise ImmuneRecoveryError(
+            f"Unable to obtain verified active GDM generation snapshot: {exc}"
+        ) from exc
+
+    return simulate_immune_governed_transplant(
+        failed_component,
+        replacement,
+        active_records,
+        required_threat_families,
+        history_snapshot,
+        event_id=event_id,
+        occurred_at_utc=occurred_at_utc,
+        isolated=isolated,
+        evidence_preserved=evidence_preserved,
+        state_migration_compatible=state_migration_compatible,
+        cutover_passes=cutover_passes,
+    )
