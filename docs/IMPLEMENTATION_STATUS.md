@@ -272,7 +272,7 @@ Branch: `poc/immune-maturity-gate`.
 
 
 
-## GitHub-reviewed capability promotion gate — isolated PR pending CI
+## GitHub-reviewed capability promotion gate — merged into main
 
 Branch: `poc/github-reviewed-promotion-gate`.
 
@@ -282,3 +282,16 @@ Branch: `poc/github-reviewed-promotion-gate`.
 - Issues promotion-review authorization only; execution remains explicitly disabled.
 - Added `contracts/capability-promotion-authorization.schema.json`, package ownership documentation, and adversarial tests.
 - CI and PR review pending.
+
+
+## GitHub-reviewed capability promotion gate — merged into main
+
+- **PR:** [#16](https://github.com/zopair/NEXVITA/pull/16)
+- **Merge commit:** `77c894ea1d0c9ee217af3b438d8f3cb00e5b51c6`
+- **CI:** [Run #152](https://github.com/zopair/NEXVITA/actions/runs/46562347880) — **163 passed**.
+- Added `src/nexvita_governance/promotion.py` to bind a promotion-ready maturity report to its accepted provenance record and an allowlisted GitHub review on the exact commit.
+- Enforces reviewer/collector separation and repository/PR/commit binding.
+- Issues a content-addressed promotion-review authorization only. It never merges, deploys, grants runtime permissions, or enables execution.
+- Added the promotion authorization schema and governance package ownership documentation.
+
+**Current governance limitation:** GitHub account attribution and externally governed allowlists do not prove legal identity, organizational independence, or signing-key ownership. The helper does not fetch review data; it requires the caller to supply a genuine GitHub API response.
