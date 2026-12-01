@@ -290,3 +290,10 @@ The governance package now contains a static NMC manifest validator and the cano
 ## Integrated module promotion bundle — pending branch
 
 The isolated `poc/module-promotion-bundle-gate` branch composes the NMC validator, maturity report, actual artifact digest, accepted evidence provenance, and allowlisted GitHub review. It binds the exact module manifest, artifact, and maturity report digests into one promotion bundle. The module ID must match the maturity capability ID; the lifecycle status must be validated or approved; and the reviewer must be distinct from the collector and approve the exact commit. The result still authorizes promotion review only, never execution. CI/PR review is pending.
+
+
+## Integrated module promotion bundle — merged into main
+
+PR #20 is merged into `main` as `ac4f2d32262e2f0858911f385dfa91b552cf3272`. GitHub Actions run #156 passed 182 tests: https://github.com/zopair/NEXVITA/actions/runs/46563743469.
+
+The governance package now verifies the complete promotion bundle: static module contract, module artifact SHA-256, matching GDM maturity report, accepted provenance, and allowlisted GitHub review on the exact commit. It rejects mismatched module/capability IDs, non-validated lifecycle states, artifact digest mismatches, and evidence records that do not bind the combined bundle. Approval remains promotion-review-only; no runtime activation or execution is implemented.
