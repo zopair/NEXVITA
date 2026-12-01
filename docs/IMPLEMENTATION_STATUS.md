@@ -191,3 +191,15 @@ No real patient data, live component mutation, external target access, or produc
 - Combined GitHub Actions run #145: https://github.com/zopair/NEXVITA/actions/runs/46559486935 — **136 passed**.
 - Canonical healthcare integration is present in `src/nexvita_healthcare/immune_recovery.py`.
 - Next refinement is ledger-backed generation-scoped defense selection, currently isolated in branch `poc/ledger-backed-immune-recovery`; it is not yet part of main.
+
+
+## Ledger-backed immune recovery refinement — isolated PR pending
+
+Branch: `poc/ledger-backed-immune-recovery`.
+
+- Added `AppendOnlyDefenseLedger.active_defenses_for_generation(generation)` to verify the ledger chain and replay only the selected generation's active defenses.
+- Generation replay applies global revocations, excludes sibling-only defenses, and rechecks each active defense's validated flag and content digest.
+- Added `head_event_sha256` so the healthcare adapter can bind the selected generation and exact ledger head into the transplant receipt.
+- Added `simulate_immune_governed_transplant_from_ledger(...)` as the preferred canonical recovery entry point; it fails closed on ledger corruption, unknown generations, and missing required defense families.
+- Added tests for generation isolation, revocation, ledger tampering, and receipt provenance.
+- GitHub Actions verification and PR review are pending. This branch is not merged into `main`.
