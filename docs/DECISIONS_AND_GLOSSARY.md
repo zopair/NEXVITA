@@ -25,6 +25,7 @@
 
 | D-020 | External trust authorization policy | Checkpoint commit actors and evidence reviewers must be matched by stable numeric GitHub account IDs against externally governed, repository-scoped allowlists. The protected system cannot modify its own trust policy; collector/reviewer separation is enforced for GitHub review receipts. GitHub API account attribution is not legal identity or proof of organizational independence. | Implemented as a PoC policy contract/helper on isolated PR #4; CI passed |
 | D-021 | Healthcare and transplant PoC is simulation-only | Health observations and differential diagnoses use synthetic operational metrics; recovery and organ replacement never execute real side effects. No-anomaly is not a health certificate, and failed transplant cutover must preserve isolation and never restore trust to the compromised organ. | Implemented as a partial synthetic simulator on isolated PR #5; CI passed |
+| D-022 | Medical history uses immutable linked snapshots | Healthcare history is a synthetic event projection with per-event hash chaining and previous-snapshot linkage. Append creates a new snapshot and preserves prior snapshots. Hashes prove integrity only, not event truth or author identity; no production patient store is implied. | Implemented as a partial synthetic history module on isolated PR #6; CI passed |
 
 ## 2. Open decisions
 - Exact threat and capability risk tiers.
@@ -61,6 +62,7 @@
 - **Differential Diagnosis:** a ranked set of rule-generated fault hypotheses with evidence and uncertainty, not a medical conclusion.
 - **Recovery Simulation:** a snapshot-bound proposal and simulated outcome with explicit authorization and rollback; it performs no live action.
 - **Organ Transplant Simulation:** a synthetic replacement lifecycle that preserves evidence, verifies compatibility, revokes compromised trust, and returns to safe isolation on failed cutover.
+- **Medical History Snapshot:** an immutable synthetic event timeline linked by per-event SHA-256 hashes and previous-snapshot digest; integrity does not authenticate the event.
 - **Generation:** versioned successor inheriting approved artifacts and validated defensive memory.
 
 ## 4. Terminology discipline

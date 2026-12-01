@@ -8,6 +8,7 @@
 - `test_experiment.py` tests seeded cohorts, controls, known limitations, and repeated summaries.
 - `test_provenance.py` tests evidence provenance, GDM checkpoint integrity, allowlisted checkpoint commit actors, and GitHub PR review attestation boundaries.
 - `test_healthcare.py` tests synthetic health observations, differential hypotheses, minimum-action recovery, snapshot integrity, rollback, and organ-transplant safety boundaries.
+- `test_healthcare_history.py` tests chronological immutable history snapshots, event hash chaining, snapshot linkage, append-only behavior, and tamper rejection.
 
 ## Rules
 - Add or extend tests in the existing suite that owns the behavior; do not create a duplicate test file for the same contract.

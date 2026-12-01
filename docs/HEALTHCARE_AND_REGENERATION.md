@@ -117,3 +117,17 @@ A narrow, isolated implementation is being developed in `src/nexvita_healthcare/
 - safe-isolation outcome when migration or cutover fails; the compromised organ's trust is never restored.
 
 The implementation has no host inspection, package management, process control, network operations, medical diagnosis, real repair, or live organ replacement. Confidence values and thresholds are deterministic PoC heuristics, not clinically or operationally calibrated metrics. No result should be described as real-world diagnostic accuracy or recovery effectiveness.
+
+
+
+## 13. Medical history and recovery memory snapshot (2026-11-30)
+
+Draft PR #6 adds `src/nexvita_healthcare/history.py`:
+- accepts synthetic event metadata for observations, diagnoses, recovery, rollback, transplant, and follow-up;
+- validates source-record SHA-256 references and UTC timestamps;
+- enforces unique event IDs and chronological order;
+- hash-chains each event and links each new snapshot to the prior snapshot digest;
+- appends by returning a new snapshot without mutating the previous snapshot;
+- rejects tampering, duplicate IDs, invalid source digests, and out-of-order events.
+
+The snapshot is a reproducible integrity-protected timeline, not a secure database, authenticated audit log, patient record system, or trusted external archive. SHA-256 does not authenticate the event author or prove the truth of the recorded outcome. Persistence, signatures, access control, retention policy, and external timestamping remain future governance work.

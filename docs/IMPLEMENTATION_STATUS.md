@@ -1,8 +1,8 @@
 # NEXVITA Implementation Status
 
 **Updated:** 2026-11-30  
-**Working branch:** poc/healthcare-recovery-simulation  
-**Pull request:** https://github.com/zopair/NEXVITA/pull/5 (stacked on PR #4 → #3 → #2 → #1)  
+**Working branch:** poc/healthcare-medical-history  
+**Pull request:** https://github.com/zopair/NEXVITA/pull/6 (stacked on PR #5 → #4 → #3 → #2 → #1)  
 **Current milestone:** Digital Immune Memory PoC v0.4 — repeated seeded experiments
 
 ## Repository structure and process controls
@@ -136,3 +136,21 @@ https://github.com/zopair/NEXVITA/actions/runs/46470369618
 Tested code/test revision: `5fa9db44e708cbd6fbfaf46731bb8f7f09be7e53`. Subsequent changes are documentation-only.
 
 PR #5 is Draft and targets PR #4's trust-authorization branch. No PR was merged and `main` remains unchanged.
+
+
+
+## Medical history and recovery memory — PR #6
+
+**Status:** Partial synthetic history snapshots on isolated branch `poc/healthcare-medical-history`. GitHub Actions run #131 passed with 129 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46471018993
+
+- Added `src/nexvita_healthcare/history.py` as the canonical healthcare history owner.
+- Added immutable timeline snapshots for observation, diagnosis, recovery, rollback, transplant, and follow-up event types.
+- Each event is content-addressed and chained to its predecessor; each new snapshot links to the previous snapshot digest.
+- Appending returns a new snapshot and does not mutate the prior snapshot.
+- Validation rejects tampering, duplicate event IDs, unsupported event types, invalid source digests, and non-chronological events.
+- Added `contracts/medical-history-snapshot.schema.json` and focused tests in `tests/test_healthcare_history.py`.
+
+**Trust boundary:** This is a synthetic metadata timeline, not a secure database, authenticated audit log, patient record system, or trusted external archive. SHA-256 provides integrity checks only; it does not authenticate event authors or prove recorded outcomes. Persistence, signatures, access controls, retention, and trusted timestamps remain open work.
+
+PR #6 is Draft and targets PR #5's healthcare simulation branch. No PR was merged and `main` remains unchanged.
