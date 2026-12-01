@@ -63,7 +63,7 @@ NEXVITA/
 | Intelligence & Creativity | World exploration, self-discovery, knowledge fusion, imagination, innovation, capability discovery | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/MASTER_BLUEPRINT.md` | Planned / research |
 | Digital Immune System | Immune core, threat detection, vaccine factory, GDM, immune maturity | `docs/IMMUNE_SYSTEM.md`; PoC specification in `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` | Partial; executable rule-based PoC in `src/nexvita_immune/` |
 | Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history | `docs/HEALTHCARE_AND_REGENERATION.md` | Partial; synthetic diagnostics/recovery/transplant, hash-chained history, and GDM-governed recovery integration |
-| Evolution & Governance | Capability lifecycle, generation management, evidence, approvals, audit, rollback | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/ARCHITECTURE.md` | Design only |
+| Evolution & Governance | Capability lifecycle, generation management, evidence, approvals, audit, rollback | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/ARCHITECTURE.md` | Partial: NMC validation and review-only promotion authorization; runtime activation not implemented |
 | Unified Orchestrator | Coordinate the four systems without bypassing immune or governance gates | `docs/ARCHITECTURE.md` | Not implemented |
 | Contracts | Module identity, schemas, permissions, dependencies, evidence, compatibility, recovery | `docs/MODULE_CONTRACT.md` | Partial: evidence provenance, GDM checkpoint, and trust-authorization policy schemas exist; full NMC schema pending |
 | Research | Scientific background, prior art, assumptions, hypotheses, sponsorship evidence | `docs/MASTER_BLUEPRINT.md`, `docs/SPONSORSHIP_AND_IMPACT_STRATEGY.md` | Research documentation |
