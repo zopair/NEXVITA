@@ -77,3 +77,12 @@ When a decision changes:
 
 ---
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+## D-021 — Immune readiness gates simulated organ replacement (2026-12-01)
+
+**Decision:** The healthcare transplant simulation must be composed with the canonical GDM verifier before a replacement is accepted in the PoC. The adapter consumes the active-defense projection from the immune owner; it does not duplicate or take ownership of GDM. A transplant receipt binds the verified inherited defense snapshot to the transplant outcome, and the existing medical-history owner records the receipt digest as a transplant event.
+
+**Rationale:** Preserve the principle **Immunity Before Evolution** across component replacement, not only new capability promotion. A replacement must inherit validated, integrity-checked defenses for the threat families declared necessary for its role.
+
+**Boundary:** The caller remains responsible for supplying the complete active (non-revoked) defense set. The adapter cannot authenticate that source or independently prove revocation completeness. No live systems or medical data are involved; all behavior is synthetic.
