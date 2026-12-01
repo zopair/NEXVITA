@@ -207,3 +207,17 @@ def test_experimental_module_cannot_receive_promotion_authorization(tmp_path):
 
     with pytest.raises(PromotionAuthorizationError, match="validated or approved"):
         _authorize(manifest, maturity, evidence)
+
+
+def test_malformed_maturity_family_list_fails_closed(tmp_path):
+    manifest = _manifest()
+    maturity = _maturity_report(tmp_path)
+    maturity["required_threat_families"] = [{}]
+    payload = {key: value for key, value in maturity.items() if key != "report_sha256"}
+    maturity["report_sha256"] = sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    evidence = _evidence(_bundle_digest(manifest, maturity))
+
+    with pytest.raises(PromotionAuthorizationError, match="not promotion eligible"):
+        _authorize(manifest, maturity, evidence)
