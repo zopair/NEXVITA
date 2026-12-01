@@ -24,3 +24,5 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 
 - `module_contract.py`: static validation for the shared NMC manifest, including version/contract compatibility, safe schema references, dependency integrity, evidence status, lineage, and permission-ceiling checks. It never loads or executes a module.
 - `contracts/module-contract.schema.json` is the canonical structural schema; the Python validator adds contextual compatibility and policy checks without external runtime dependencies.
+
+- `authorize_module_promotion(...)` composes static module-contract validation, a ready maturity report, the actual artifact digest, accepted provenance for the combined promotion bundle, and an allowlisted GitHub approval. It binds all three content digests and still never enables execution.
