@@ -129,3 +129,14 @@ The factory has no admission authority. A separate validation gate evaluates the
 The new `assess_capability_readiness(...)` function evaluates a proposed capability against a named GDM generation. It applies fixed evidence thresholds by risk tier (low, medium, high, critical), requires a validated active defense for every declared threat family, and blocks permission requests outside a supplied permission ceiling. The report binds the selected generation and verified ledger-head digest.
 
 A `ready` result means only that the synthetic PoC's configured checks passed. It is not authorization: `approval_required` is always true and `execution_permitted` is always false. The permission ceiling must come from a separately governed source; the assessment cannot authenticate that source. The report contract is `contracts/immune-maturity-report.schema.json`.
+
+
+## Intelligence–Immunity Balance Engine (IIBE) — synthetic PoC
+
+`evaluate_intelligence_immunity_balance(metrics, policy)` evaluates declared aggregate metrics against an explicit caller-supplied policy. It reports one of five review-only decisions: `insufficient_evidence`, `immunity_first`, `calibrate_false_positives`, `restricted_novelty`, or `balanced`.
+
+- Uses minimum sample count, detection rate, false-positive rate, false-negative rate, recovery success, and novel-threat generalization.
+- Validates exact input fields and finite 0–1 rates; invalid or missing evidence is rejected rather than clamped or guessed.
+- Returns ordered reasons and a SHA-256 digest binding the metrics, policy, and decision.
+- Even `balanced` never authorizes capability adoption or execution. The evaluator does not collect telemetry, run defenses, or prove real-world effectiveness.
+- Results are only as reliable as the caller-supplied data, measurement design, and policy thresholds; synthetic metrics must be labeled as synthetic.

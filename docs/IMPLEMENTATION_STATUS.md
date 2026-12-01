@@ -320,14 +320,20 @@ Branch: `poc/module-contract-validator`.
 - Compatibility syntax is limited to exact versions and `MAJOR.MINOR.x`; dependency availability is checked when the caller supplies a dependency inventory.
 
 
-## Integrated module promotion bundle gate — isolated PR pending CI
+## Integrated module promotion bundle gate — merged into main
 
-Branch: `poc/module-promotion-bundle-gate`.
-
-- Added `authorize_module_promotion(...)` to compose NMC contract validation, maturity readiness, actual artifact digest verification, evidence provenance, and allowlisted GitHub PR approval.
-- Requires the manifest module ID to match the maturity report capability ID and the manifest lifecycle status to be validated or approved.
-- Requires the actual artifact SHA-256 to match the manifest and binds the manifest digest, artifact digest, and maturity report digest into one promotion bundle.
-- Requires accepted provenance for that exact bundle and reviewer/collector separation on the exact reviewed commit.
-- Adds `contracts/module-promotion-authorization.schema.json` and tests for mismatch/failure cases.
+- **PR:** [#20](https://github.com/zopair/NEXVITA/pull/20)
+- **Merge commit:** `ac4f2d32262e2f0858911f385dfa91b552cf3272`
+- **CI:** [Run #156](https://github.com/zopair/NEXVITA/actions/runs/46563743469) — successful.
+- Composes NMC contract validation, maturity readiness, artifact digest verification, accepted evidence provenance, and allowlisted GitHub PR approval.
 - Authorization remains promotion-review-only; execution is disabled.
-- CI and PR review pending.
+
+## Intelligence–Immunity Balance Engine — isolated PR pending CI
+
+Branch: `poc/intelligence-immunity-balance-engine`.
+
+- Adds a deterministic, review-only evaluator for evidence sufficiency, immune performance, false-positive calibration, and novelty limits.
+- Rejects incomplete/unknown fields, non-finite values, booleans masquerading as rates, and rates outside 0–1.
+- Binds inputs, policy, decision, and ordered reasons into a SHA-256 assessment digest.
+- A balanced result never authorizes adoption or execution; caller-supplied metric provenance remains a limitation.
+- Tests and CI pending.
