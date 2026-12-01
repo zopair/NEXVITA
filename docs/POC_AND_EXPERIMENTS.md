@@ -197,3 +197,8 @@ PR #16 adds a promotion-only governance gate that verifies the maturity report d
 ## NEXVITA Module Contract — merged
 
 PR #18 adds the shared module manifest schema and static validator. CI run #154 passed 175 tests. The validator checks declared interfaces, compatibility, dependencies, evidence, integrity, lineage, and permissions without importing or executing candidate modules. A valid manifest is not an approval to promote or run the module.
+
+
+## Integrated module promotion — merged
+
+PR #20 composes the module contract validator, GDM maturity report, actual artifact digest, evidence provenance, and independent GitHub review into one content-addressed promotion bundle. CI run #156 passed 182 tests. This is a promotion-review authorization only; no module activation or execution is implemented.
