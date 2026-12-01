@@ -269,9 +269,11 @@ def test_transplant_success_revokes_old_trust_and_preserves_evidence():
     assert result["old_component_trust"] == "revoked"
     assert result["replacement_active"] is True
     assert result["evidence_preserved"] is True
+    assert result["rollback_performed"] is False
+    assert result["side_effects_performed"] is False
 
 
-def test_transplant_failed_cutover_returns_to_safe_isolation_not_old_trust():
+def test_transplant_failed_cutover_keeps_failed_component_quarantined():
     result = simulate_organ_transplant(
         _failed_component(),
         _replacement(),
@@ -282,13 +284,13 @@ def test_transplant_failed_cutover_returns_to_safe_isolation_not_old_trust():
     )
 
     assert result["status"] == "rolled_back_to_isolated_state"
-    assert result["old_component_trust"] == "revoked"
+    assert result["old_component_trust"] == "quarantined"
     assert result["replacement_active"] is False
     assert result["service_state"] == "degraded_safe"
     assert result["evidence_preserved"] is True
 
 
-def test_transplant_incompatible_state_migration_aborts_without_trusting_old_organ():
+def test_transplant_incompatible_migration_keeps_failed_component_quarantined():
     result = simulate_organ_transplant(
         _failed_component(),
         _replacement(),
@@ -299,7 +301,7 @@ def test_transplant_incompatible_state_migration_aborts_without_trusting_old_org
     )
 
     assert result["status"] == "aborted"
-    assert result["old_component_trust"] == "revoked"
+    assert result["old_component_trust"] == "quarantined"
     assert result["replacement_active"] is False
 
 
