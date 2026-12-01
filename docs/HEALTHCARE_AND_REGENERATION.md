@@ -131,3 +131,17 @@ Draft PR #6 adds `src/nexvita_healthcare/history.py`:
 - rejects tampering, duplicate IDs, invalid source digests, and out-of-order events.
 
 The snapshot is a reproducible integrity-protected timeline, not a secure database, authenticated audit log, patient record system, or trusted external archive. SHA-256 does not authenticate the event author or prove the truth of the recorded outcome. Persistence, signatures, access control, retention policy, and external timestamping remain future governance work.
+
+
+## 14. Immune-governed organ recovery integration (2026-12-01)
+
+Draft PR #7 adds `src/nexvita_healthcare/immune_recovery.py` as a narrow adapter between the canonical immune/GDM package, the existing transplant simulator, and the existing immutable healthcare history projection.
+
+- Requires a non-empty active-defense snapshot supplied by the canonical GDM owner.
+- Verifies each defense record's canonical shape, validated flag, SHA-256 digest, unique identity, and coverage of every declared threat family before allowing the transplant simulation.
+- Binds the inherited defense IDs and complete synthetic defense snapshot to a content-addressed transplant receipt.
+- Records the receipt digest as the source reference of a new transplant event in a new history snapshot; the previous history snapshot is not mutated.
+- Preserves validated defense memory and the medical history on both successful cutover and failed cutover.
+- A failed cutover remains in safe degraded isolation; the compromised component's trust remains revoked.
+
+The adapter does not own, duplicate, or persist GDM. Callers must supply active records from the canonical GDM owner (for example, the existing ledger's active-defense projection). It verifies record integrity and declared family coverage but cannot independently prove that a caller omitted no revoked records or authenticate the caller. SHA-256 is integrity evidence, not authentication. All behavior remains synthetic and reports no live side effects.
