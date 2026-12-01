@@ -224,3 +224,8 @@ All implementations remain synthetic research PoCs. The ledger is local, unsigne
 The complete immune evidence, provenance, trust-authorization, synthetic healthcare/recovery, organ replacement, medical history, and immune-governed recovery stack is now in `main` through PR #8. Merge commit: `6ed6203032880cdbcd3d14c3528af1fbe6f568d6`. Combined CI run #145 passed 136 tests: https://github.com/zopair/NEXVITA/actions/runs/46559486935.
 
 The next refinement, isolated on `poc/ledger-backed-immune-recovery`, obtains active defenses directly from the canonical GDM ledger for a named generation. It filters global revocations and sibling-generation defenses, and fails closed if ledger integrity verification fails. This refinement is pending its own CI/PR and is not yet part of `main`.
+
+
+## Ledger-backed GDM recovery refinement — pending branch
+
+The isolated branch `poc/ledger-backed-immune-recovery` adds a generation-scoped active-defense projection to the existing ledger, excludes globally revoked defenses, checks sibling-generation isolation, and revalidates active record digests. The healthcare adapter now has a ledger-backed entry point that obtains this projection directly. Its transplant receipt binds the selected generation and verified ledger-head digest, and the medical-history event references that receipt. This refinement is awaiting CI and PR review; it is not yet part of `main`.
