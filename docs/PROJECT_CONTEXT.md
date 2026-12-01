@@ -114,7 +114,7 @@ At the beginning of each new task:
 
 ## Current implementation state (2026-11-30)
 
-The first executable slice is developed only on branch poc/digital-resilience-lab; Draft PR #1 targets main and has not been merged:
+The first executable slice was developed on `poc/digital-resilience-lab` and merged into `main` through PR #1:
 https://github.com/zopair/NEXVITA/pull/1
 
 Implemented in this branch:
@@ -158,7 +158,7 @@ The evidence provenance and GDM checkpoint foundation has a recorded 50-task exe
 
 ## Trusted reviewer and checkpoint actor authorization (2026-11-30)
 
-The next isolated increment is `poc/trusted-reviewer-authorization`, Draft PR #4 targeting `poc/evidence-provenance-checkpoints`:
+The trusted-reviewer authorization increment was developed on `poc/trusted-reviewer-authorization` and is now part of `main` through the consolidated PR #8:
 https://github.com/zopair/NEXVITA/pull/4
 
 It extends the canonical provenance module with:
@@ -170,13 +170,13 @@ It extends the canonical provenance module with:
 GitHub Actions run #104 passed with 86 tests on code/test revision `38761faf6bc5cc7407503de38d7c1be36d9ada2f`:
 https://github.com/zopair/NEXVITA/actions/runs/46468292983
 
-These controls do not establish legal identity, organizational independence, or cryptographic key ownership. The trust allowlists must be governed outside the protected system. The helpers perform no network access; callers must supply genuine GitHub API responses obtained over HTTPS. The local ledger remains unsigned and single-writer. PR #4 is unmerged; `main` is unchanged.
+These controls do not establish legal identity, organizational independence, or cryptographic key ownership. The trust allowlists must be governed outside the protected system. The helpers perform no network access; callers must supply genuine GitHub API responses obtained over HTTPS. The local ledger remains unsigned and single-writer. PR #4's work is included in `main` through PR #8.
 
 
 
 ## Healthcare and organ recovery simulation (2026-11-30)
 
-A separate package was added on Draft PR #5, branch `poc/healthcare-recovery-simulation`:
+A separate healthcare package was added on branch `poc/healthcare-recovery-simulation` and promoted to `main` through PR #8:
 - `src/nexvita_healthcare/simulation.py` handles synthetic observations, differential diagnosis hypotheses, minimum-action recovery planning, snapshot binding, authorization input, postcondition simulation, rollback, and organ replacement.
 - `contracts/health-observation.schema.json`, `diagnosis-report.schema.json`, `recovery-plan.schema.json`, and `organ-transplant-receipt.schema.json` define closed data contracts.
 - The simulation preserves forensic evidence, requires isolation before transplant, verifies replacement integrity/compatibility/tests, prevents permission expansion, and never restores trust to the compromised component.
@@ -191,23 +191,23 @@ This is a deterministic synthetic PoC, not a medical system, clinical diagnostic
 
 ## Medical history and recovery memory snapshots (2026-11-30)
 
-Draft PR #6, branch `poc/healthcare-medical-history`, adds a separate history projection under `src/nexvita_healthcare/history.py`. It records synthetic observation, diagnosis, recovery, rollback, transplant, and follow-up metadata in chronological, immutable snapshots. Each event has a SHA-256 chain link; each new snapshot links to the prior snapshot digest. Appending returns a new snapshot without mutating the previous one.
+PR #6, branch `poc/healthcare-medical-history`, added a separate history projection under `src/nexvita_healthcare/history.py`; it is now part of `main` through PR #8. It records synthetic observation, diagnosis, recovery, rollback, transplant, and follow-up metadata in chronological, immutable snapshots. Each event has a SHA-256 chain link; each new snapshot links to the prior snapshot digest. Appending returns a new snapshot without mutating the previous one.
 
 Contract: `contracts/medical-history-snapshot.schema.json`. Tests: `tests/test_healthcare_history.py`.
 
 GitHub Actions run #131 passed with 129 tests:
 https://github.com/zopair/NEXVITA/actions/runs/46471018993
 
-This is not a patient record store, authenticated audit system, secure database, or trusted external archive. SHA-256 does not authenticate the event author or prove the event's truth. Persistence, access control, signatures, retention policy, and trusted timestamping remain future work. PR #6 is unmerged; `main` remains unchanged.
+This is not a patient record store, authenticated audit system, secure database, or trusted external archive. SHA-256 does not authenticate the event author or prove the event's truth. Persistence, access control, signatures, retention policy, and trusted timestamping remain future work. PR #6's implementation is included in `main` through PR #8.
 
 
 ## Immune-governed healthcare recovery integration (2026-12-01)
 
-Draft PR #7, branch `poc/immune-governed-organ-recovery`, adds a small composition layer at `src/nexvita_healthcare/immune_recovery.py`. It reuses the canonical `src/nexvita_immune/memory.py` verifier, existing `simulate_organ_transplant`, and existing `src/nexvita_healthcare/history.py`; no parallel GDM, transplant, or history implementation was created.
+PR #7, branch `poc/immune-governed-organ-recovery`, added a small composition layer at `src/nexvita_healthcare/immune_recovery.py`; it is now part of `main` through PR #8. It reuses the canonical `src/nexvita_immune/memory.py` verifier, existing `simulate_organ_transplant`, and existing `src/nexvita_healthcare/history.py`; no parallel GDM, transplant, or history implementation was created.
 
 Before transplant simulation, the adapter requires a non-empty active-defense snapshot with valid canonical records, `validated=true`, intact SHA-256 digests, unique defense IDs, and coverage for each explicitly required threat family. It binds the defense snapshot digest and inherited defense IDs to a transplant receipt, then appends a transplant event referencing that receipt into a new history snapshot. The previous snapshot remains unchanged. Failed cutover retains the inherited defense snapshot and history while leaving the compromised component untrusted and service safely degraded.
 
-Trust limitation: the adapter verifies the records supplied by its caller but cannot prove that the caller supplied the complete active set or excluded revoked records. It does not authenticate the caller. This remains a deterministic synthetic PoC with no live side effects. CI verification is pending; PR #1 is merged into `main`; this integration remains unmerged and no healthcare integration code has reached `main`.
+Trust limitation: the original record-list adapter verifies the records supplied by its caller but cannot prove that the caller supplied the complete active set or excluded revoked records. It does not authenticate the caller. The ledger-backed follow-on refinement is being developed separately. This remains a deterministic synthetic PoC with no live side effects. The complete healthcare integration is included in `main` through PR #8; CI run #145 passed 136 tests.
 
 
 ## Main-branch consolidation and next refinement (2026-12-01)
@@ -217,3 +217,10 @@ PR #8 has been merged into `main` as `6ed6203032880cdbcd3d14c3528af1fbe6f568d6`.
 The next refinement is in isolated branch `poc/ledger-backed-immune-recovery`: the healthcare adapter will obtain active defenses directly from the canonical GDM ledger, scoped to a named generation, instead of relying only on a caller-supplied record list. The ledger projection verifies the event chain and record digests, excludes globally revoked defenses, and preserves sibling-generation isolation. This new refinement is pending its own CI and PR review.
 
 All implementations remain synthetic research PoCs. The ledger is local, unsigned, and single-writer; SHA-256 is not authentication or proof of event truth. No real patient data or live remediation is used.
+
+
+## Consolidated main status — 2026-12-01
+
+The complete immune evidence, provenance, trust-authorization, synthetic healthcare/recovery, organ replacement, medical history, and immune-governed recovery stack is now in `main` through PR #8. Merge commit: `6ed6203032880cdbcd3d14c3528af1fbe6f568d6`. Combined CI run #145 passed 136 tests: https://github.com/zopair/NEXVITA/actions/runs/46559486935.
+
+The next refinement, isolated on `poc/ledger-backed-immune-recovery`, obtains active defenses directly from the canonical GDM ledger for a named generation. It filters global revocations and sibling-generation defenses, and fails closed if ledger integrity verification fails. This refinement is pending its own CI/PR and is not yet part of `main`.
