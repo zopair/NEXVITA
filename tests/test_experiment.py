@@ -1,8 +1,11 @@
 import pytest
 
+from nexvita_immune.memory import DefenseMemory, ThreatCase, validate_and_acquire
+
 from nexvita_immune.experiment import (
     run_generation_experiment,
     run_repeated_experiment,
+    build_synthetic_vaccine_batch,
 )
 
 
@@ -58,3 +61,54 @@ def test_repeated_experiment_rejects_unbounded_or_invalid_inputs():
         run_repeated_experiment(repetitions=101)
     with pytest.raises(ValueError, match="base_seed"):
         run_repeated_experiment(base_seed=True)
+
+
+def test_synthetic_vaccine_batch_is_reproducible_and_seeded():
+    first = build_synthetic_vaccine_batch(seed=17)
+    repeated = build_synthetic_vaccine_batch(seed=17)
+    different = build_synthetic_vaccine_batch(seed=18)
+
+    assert first["classification"] == "SIMULATION_ONLY"
+    assert first["manifest_sha256"] == repeated["manifest_sha256"]
+    assert first["manifest_sha256"] != different["manifest_sha256"]
+    assert first["manifest_sha256"]
+
+
+def test_synthetic_vaccine_batch_hard_negatives_block_naive_candidate():
+    batch = build_synthetic_vaccine_batch(seed=23)
+    memory = DefenseMemory(generation="VACCINE-TEST")
+    training_cases = tuple(ThreatCase(**case) for case in batch["training_cases"])
+
+    candidate = validate_and_acquire(
+        memory,
+        defense_id="VACCINE-CANDIDATE-001",
+        threat_family=batch["threat_family"],
+        indicator=batch["indicator"],
+        evidence_cases=training_cases,
+        minimum_threat_cases=2,
+        minimum_benign_cases=4,
+        maximum_false_positive_rate=0.0,
+    )
+
+    assert candidate.validated is False
+    assert candidate.false_positive_rate == 0.5
+    assert memory.defenses == ()
+
+
+def test_synthetic_vaccine_batch_separates_training_and_generalization_challenges():
+    batch = build_synthetic_vaccine_batch(seed=31)
+
+    assert len(batch["training_cases"]) == 6
+    assert len(batch["evaluation_cases"]) == 4
+    assert {case["label"] for case in batch["training_cases"]} == {"malicious", "benign"}
+    assert {case["family"] for case in batch["evaluation_cases"]} >= {
+        batch["threat_family"],
+        batch["unseen_family"],
+    }
+
+
+def test_synthetic_vaccine_batch_rejects_invalid_seed_or_family():
+    with pytest.raises(ValueError, match="seed"):
+        build_synthetic_vaccine_batch(seed=True)
+    with pytest.raises(ValueError, match="threat_family"):
+        build_synthetic_vaccine_batch(seed=1, threat_family="unknown-family")
