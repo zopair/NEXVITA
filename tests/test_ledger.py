@@ -252,5 +252,5 @@ def test_ledger_rejects_sibling_defense_injected_into_generation_manifest(tmp_pa
     path.write_text(chr(10).join(json.dumps(event) for event in events) + chr(10))
     _rewrite_chain_after_test_mutation(path)
 
-    with pytest.raises(LedgerIntegrityError, match="generation inheritance"):
+    with pytest.raises(LedgerIntegrityError, match="[Gg]eneration inheritance"):
         AppendOnlyDefenseLedger(path)
