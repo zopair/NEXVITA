@@ -39,7 +39,11 @@
       ]
     },
     "old_component_trust": {
-      "const": "revoked"
+      "enum": [
+        "quarantined",
+        "revoked"
+      ],
+      "description": "The failed component remains quarantined on abort/rollback and is revoked only after successful cutover."
     },
     "replacement_active": {
       "type": "boolean"
@@ -61,6 +65,25 @@
     },
     "side_effects_performed": {
       "const": false
+    },
+    "migration_stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "passed", "evidence_sha256", "rollback_ready"],
+        "properties": {
+          "stage": {"enum": ["preflight", "compatibility", "shadow", "canary", "partial_cutover", "full_cutover"]},
+          "passed": {"type": "boolean"},
+          "evidence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "rollback_ready": {"type": "boolean"}
+        }
+      }
+    },
+    "migration_evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "receipt_sha256": {
       "type": "string",
