@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "src/nexvita_immune/**"
+      - "src/nexvita_healthcare/**"
+      - "src/nexvita_governance/**"
       - "tests/**"
       - "pyproject.toml"
       - ".github/workflows/immune-poc-tests.yml"
