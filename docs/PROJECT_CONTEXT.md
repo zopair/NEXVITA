@@ -199,3 +199,12 @@ GitHub Actions run #131 passed with 129 tests:
 https://github.com/zopair/NEXVITA/actions/runs/46471018993
 
 This is not a patient record store, authenticated audit system, secure database, or trusted external archive. SHA-256 does not authenticate the event author or prove the event's truth. Persistence, access control, signatures, retention policy, and trusted timestamping remain future work. PR #6 is unmerged; `main` remains unchanged.
+
+
+## Immune-governed healthcare recovery integration (2026-12-01)
+
+Draft PR #7, branch `poc/immune-governed-organ-recovery`, adds a small composition layer at `src/nexvita_healthcare/immune_recovery.py`. It reuses the canonical `src/nexvita_immune/memory.py` verifier, existing `simulate_organ_transplant`, and existing `src/nexvita_healthcare/history.py`; no parallel GDM, transplant, or history implementation was created.
+
+Before transplant simulation, the adapter requires a non-empty active-defense snapshot with valid canonical records, `validated=true`, intact SHA-256 digests, unique defense IDs, and coverage for each explicitly required threat family. It binds the defense snapshot digest and inherited defense IDs to a transplant receipt, then appends a transplant event referencing that receipt into a new history snapshot. The previous snapshot remains unchanged. Failed cutover retains the inherited defense snapshot and history while leaving the compromised component untrusted and service safely degraded.
+
+Trust limitation: the adapter verifies the records supplied by its caller but cannot prove that the caller supplied the complete active set or excluded revoked records. It does not authenticate the caller. This remains a deterministic synthetic PoC with no live side effects. CI verification is pending; no PR merged and `main` remains unchanged.
