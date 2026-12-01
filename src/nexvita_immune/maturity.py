@@ -52,11 +52,11 @@ def assess_capability_readiness(
     """
     if not isinstance(ledger, AppendOnlyDefenseLedger):
         raise ValueError("A canonical GDM ledger is required")
-    if not isinstance(generation, str) or not generation.strip():
+    if not isinstance(generation, str) or not generation.strip() or generation != generation.strip():
         raise ValueError("generation is required")
-    if not isinstance(capability_id, str) or not capability_id.strip():
+    if not isinstance(capability_id, str) or not capability_id.strip() or capability_id != capability_id.strip():
         raise ValueError("capability_id is required")
-    if risk_tier not in _RISK_THRESHOLDS:
+    if not isinstance(risk_tier, str) or risk_tier not in _RISK_THRESHOLDS:
         raise ValueError("risk_tier must be low, medium, high, or critical")
 
     required_families = _require_unique_strings(
