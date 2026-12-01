@@ -1,5 +1,5 @@
 # NEXVITA Module Contract (NMC)
-**Status:** Initial NMC proposal; evidence provenance, GDM checkpoint, and trust-authorization policy contracts/helpers are partially implemented. Full module-manifest schema and compatibility validator remain pending.
+**Status:** NMC manifest schema and static compatibility validator are implemented in the current isolated PoC branch; broader runtime compatibility and contract enforcement remain future work.
 
 ## 1. Purpose
 NMC is the common interface and evidence contract for every digital organ. It enables independent development, testing, replacement, and compatibility checking.
@@ -125,3 +125,12 @@ Check contract version, input/output schema compatibility, dependency constraint
 
 ---
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+## 8. Executable static validation slice (pending PR)
+
+The isolated `poc/module-contract-validator` branch adds `contracts/module-contract.schema.json` and `src/nexvita_governance/module_contract.py`. The validator checks the manifest's required/unknown fields, module identity, semantic version, supported contract version, NEXVITA compatibility, safe relative schema references, dependency version/digest expectations, health and failure declarations, recovery strategy, evidence status/test reports, artifact digest, lineage, and requested permissions against a supplied permission ceiling.
+
+Supported compatibility constraints are deliberately limited to exact `MAJOR.MINOR.PATCH` or `MAJOR.MINOR.x`; unsupported range syntax fails closed. Dependency availability is checked only when a caller supplies the dependency inventory. Permission ceilings and dependency inventories are trusted policy inputs and are not authenticated by the validator.
+
+The validator is static: it does not import, execute, install, or deploy modules. It always reports `execution_permitted=false`. A valid manifest is not a maturity approval or promotion authorization; the separate maturity and governance gates still apply.

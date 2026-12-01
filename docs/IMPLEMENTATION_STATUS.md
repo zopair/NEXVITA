@@ -295,3 +295,15 @@ Branch: `poc/github-reviewed-promotion-gate`.
 - Added the promotion authorization schema and governance package ownership documentation.
 
 **Current governance limitation:** GitHub account attribution and externally governed allowlists do not prove legal identity, organizational independence, or signing-key ownership. The helper does not fetch review data; it requires the caller to supply a genuine GitHub API response.
+
+
+## NEXVITA Module Contract validator — isolated branch pending CI
+
+Branch: `poc/module-contract-validator`.
+
+- Added `contracts/module-contract.schema.json` as the machine-readable BLMC/NMC manifest contract.
+- Added `src/nexvita_governance/module_contract.py` for static validation of identity, versions, supported contract version, NEXVITA compatibility, input/output schema references, dependency versions and artifact digests, evidence, integrity, lineage, and permission ceilings.
+- Compatibility syntax is intentionally limited to exact semantic versions and `MAJOR.MINOR.x`; unsupported ranges fail closed.
+- The validator never imports or executes a module and always reports `execution_permitted=false`.
+- Added tests for valid manifests, incompatible versions, missing/mismatched dependencies, unsafe schema paths, permission expansion, insufficient validation evidence, and malformed manifests.
+- CI and PR review pending.

@@ -1,8 +1,10 @@
 """NEXVITA evidence-based governance PoC."""
 
+from .module_contract import validate_module_manifest
 from .promotion import PromotionAuthorizationError, authorize_capability_promotion
 
 __all__ = [
     "PromotionAuthorizationError",
     "authorize_capability_promotion",
+    "validate_module_manifest",
 ]

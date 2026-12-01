@@ -109,7 +109,8 @@ Do not create a second master blueprint, a second immune specification, or a dup
 - `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.
 - `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
 - `src/nexvita_governance/promotion.py`: promotion-only authorization requiring content-addressed maturity evidence and an allowlisted GitHub review of the exact commit.
-- `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, `tests/test_provenance.py`, `tests/test_healthcare.py`, `tests/test_healthcare_history.py`, `tests/test_immune_recovery.py`, `tests/test_maturity.py`, and `tests/test_governance_promotion.py`: tests for the corresponding code and trust boundaries.
+- `src/nexvita_governance/module_contract.py`: static NMC manifest, compatibility, dependency, evidence, lineage, and permission-ceiling validator.
+- `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, `tests/test_provenance.py`, `tests/test_healthcare.py`, `tests/test_healthcare_history.py`, `tests/test_immune_recovery.py`, `tests/test_maturity.py`, `tests/test_governance_promotion.py`, and `tests/test_module_contract.py`: tests for the corresponding code and trust boundaries.
 - `examples/run_generation_demo.py`: runnable experiment entry point.
 - `.github/workflows/immune-poc-tests.yml`: bounded CI test workflow.
 
