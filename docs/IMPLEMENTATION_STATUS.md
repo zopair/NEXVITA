@@ -375,3 +375,13 @@ Branch: `poc/module-contract-validator`.
 - Inserts a real artifact SHA-256 and reuses the canonical NMC validator.
 - Keeps lifecycle state proposed even when static contract validation passes; maturity, provenance, and approval remain separate gates.
 - Execution remains disabled.
+
+
+## Generation Manager — isolated PR pending CI
+
+Branch: `poc/successor-generation-manager`.
+
+- Adds deterministic successor planning from an exact parent generation.
+- Inherits only validated/approved, compatible, integrity-verified, non-revoked artifacts; records exclusions and reasons.
+- Requires artifact/evidence digests and binds the plan into SHA-256.
+- No ancestor inference, permission inheritance, activation, or execution. CI pending.
