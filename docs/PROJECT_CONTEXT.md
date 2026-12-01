@@ -273,3 +273,8 @@ The isolated `poc/github-reviewed-promotion-gate` branch adds a narrow Evidence 
 PR #16 is merged into `main` as `77c894ea1d0c9ee217af3b438d8f3cb00e5b51c6`. GitHub Actions run #152 passed 163 tests: https://github.com/zopair/NEXVITA/actions/runs/46562347880.
 
 The new `src/nexvita_governance/promotion.py` composes the canonical maturity report, evidence provenance, and GitHub review verifier. It requires an accepted evidence record bound to the exact maturity report digest and an allowlisted reviewer distinct from the collector, with approval attached to the exact repository, PR, and commit. The result authorizes promotion review only; it never executes or deploys a capability. GitHub account attribution does not prove legal identity or organizational independence.
+
+
+## NEXVITA Module Contract validator — pending branch
+
+The isolated `poc/module-contract-validator` branch adds the machine-readable module manifest schema and a standard-library-only static validator. It checks interface declarations, version compatibility, dependency integrity, evidence, artifact hashes, lineage, and permissions against a supplied ceiling. It does not import or execute modules. The permission ceiling and dependency inventory remain trusted caller inputs. CI/PR review is pending.
