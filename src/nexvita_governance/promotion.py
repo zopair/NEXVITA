@@ -73,6 +73,8 @@ def _is_ready_maturity_report(report: dict[str, Any]) -> bool:
         and isinstance(coverage, dict)
         and bool(coverage)
         and isinstance(required_families, list)
+        and all(isinstance(item, str) and item for item in required_families)
+        and len(required_families) == len(set(required_families))
         and set(required_families) == set(coverage)
         and all(isinstance(item, dict) and item.get("passed") is True for item in coverage.values())
         and isinstance(permission_check, dict)
