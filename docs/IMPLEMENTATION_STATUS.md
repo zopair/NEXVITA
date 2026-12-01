@@ -420,10 +420,11 @@ Branch: `poc/module-contract-validator`.
 - Uses caller-supplied inventory only; no repository scanning, imports, runtime inspection, or code execution.
 
 
-## Experiment Lab — isolated PR pending CI
+## Experiment Lab — merged into main
 
-Branch: `poc/reproducible-experiment-lab`.
-
+- **PR:** [#31](https://github.com/zopair/NEXVITA/pull/31)
+- **Merge commit:** `d25744f8d7672ae5b98942b9589265c0e7a82f1d`
+- **CI:** [Run #180](https://github.com/zopair/NEXVITA/actions/runs/46592488660) — **242 passed**.
 - Adds deterministic synthetic experiment protocol generation with fixed seeds, sample bounds, primary metrics, and guardrails.
 - Produces a SHA-256 protocol digest and explicit interpretation limits.
-- Protocol-only: no execution, external data, or statistical-significance claims. CI pending.
+- Protocol-only: no execution, external data, or statistical-significance claims.
