@@ -122,3 +122,12 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 **Rationale:** A shared contract makes modules independently inspectable and replaceable without importing or executing candidate code during validation.
 
 **Boundary:** The validator is static and never executes a module. Dependency inventories and permission ceilings are trusted inputs that the PoC cannot authenticate. A valid contract does not imply maturity, independent approval, or deployment authorization.
+
+
+## D-026 — Promotion approval binds the module artifact and maturity report (2026-12-01)
+
+**Decision:** Module promotion review must bind the static module manifest digest, actual artifact SHA-256, and maturity report digest into one content-addressed promotion bundle. The module ID must match the maturity report capability ID, and the manifest lifecycle status must be validated or approved. Accepted evidence provenance and an allowlisted GitHub approval on the exact commit are required.
+
+**Rationale:** A maturity report alone does not prove which module manifest or artifact was reviewed. The combined bundle prevents an approval for one report from being reused for a different module artifact.
+
+**Boundary:** The result approves promotion review only. It does not activate or execute the module. Artifact bytes and GitHub review payloads are supplied by the caller; the PoC does not fetch or execute them. Reviewer identity remains GitHub-account attribution, not proof of legal identity or independence.

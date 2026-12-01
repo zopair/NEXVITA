@@ -285,3 +285,8 @@ The isolated `poc/module-contract-validator` branch adds the machine-readable mo
 PR #18 is merged into `main` as `aa4a592a3bcd4c2cbe490e1e7e1e8eb1ef113a53`. GitHub Actions run #154 passed 175 tests: https://github.com/zopair/NEXVITA/actions/runs/46563086130.
 
 The governance package now contains a static NMC manifest validator and the canonical `contracts/module-contract.schema.json`. It checks module identity, version and runtime compatibility, schema references, dependency version and artifact digests, evidence status, artifact integrity, lineage, and requested permissions against a supplied ceiling. It never imports or executes modules. Permission ceilings and dependency inventories remain caller-supplied policy inputs and are not authenticated by the PoC.
+
+
+## Integrated module promotion bundle — pending branch
+
+The isolated `poc/module-promotion-bundle-gate` branch composes the NMC validator, maturity report, actual artifact digest, accepted evidence provenance, and allowlisted GitHub review. It binds the exact module manifest, artifact, and maturity report digests into one promotion bundle. The module ID must match the maturity capability ID; the lifecycle status must be validated or approved; and the reviewer must be distinct from the collector and approve the exact commit. The result still authorizes promotion review only, never execution. CI/PR review is pending.

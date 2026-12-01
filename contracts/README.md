@@ -29,3 +29,5 @@ Future JSON Schemas and validators belong here. Do not create alternate contract
 
 
 The initial NMC manifest schema and static validator are implemented in `contracts/module-contract.schema.json` and `src/nexvita_governance/module_contract.py`. Runtime module enforcement and dynamic dependency resolution remain future work.
+
+- `module-promotion-authorization.schema.json`: authorization binding a validated module manifest, artifact digest, maturity report, and allowlisted GitHub PR review.
