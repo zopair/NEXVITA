@@ -331,3 +331,14 @@ Branch: `poc/module-promotion-bundle-gate`.
 - Adds `contracts/module-promotion-authorization.schema.json` and tests for mismatch/failure cases.
 - Authorization remains promotion-review-only; execution is disabled.
 - CI and PR review pending.
+
+
+## Integrated module promotion bundle — merged into main
+
+- **PR:** [#20](https://github.com/zopair/NEXVITA/pull/20)
+- **Merge commit:** `ac4f2d32262e2f0858911f385dfa91b552cf3272`
+- **CI:** [Run #156](https://github.com/zopair/NEXVITA/actions/runs/46563743469) — **182 passed**.
+- The governance package now composes static module-contract validation, maturity readiness, actual artifact digest verification, evidence provenance, and allowlisted GitHub approval.
+- The module ID must match the maturity capability ID; lifecycle state must be validated or approved; the actual artifact digest must match the manifest.
+- The manifest, artifact, and maturity report are bound into one content-addressed promotion bundle reviewed on the exact commit.
+- The authorization remains promotion-review-only; no activation, deployment, permission grant, or execution occurs.
