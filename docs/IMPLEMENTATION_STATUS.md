@@ -328,15 +328,13 @@ Branch: `poc/module-contract-validator`.
 - Composes NMC contract validation, maturity readiness, artifact digest verification, accepted evidence provenance, and allowlisted GitHub PR approval.
 - Authorization remains promotion-review-only; execution is disabled.
 
-## Intelligence–Immunity Balance Engine — isolated PR pending CI
+## Intelligence–Immunity Balance Engine — merged into main
 
-Branch: `poc/intelligence-immunity-balance-engine`.
-
-- Adds a deterministic, review-only evaluator for evidence sufficiency, immune performance, false-positive calibration, and novelty limits.
-- Rejects incomplete/unknown fields, non-finite values, booleans masquerading as rates, and rates outside 0–1.
-- Binds inputs, policy, decision, and ordered reasons into a SHA-256 assessment digest.
+- **PR:** [#22](https://github.com/zopair/NEXVITA/pull/22)
+- **Merge commit:** `0f322a6b22d4b133ac32c8f27a5a84178ccdb59c`
+- **CI:** [Run #161](https://github.com/zopair/NEXVITA/actions/runs/46590444680) — successful.
+- Deterministic review-only assessment of evidence sufficiency, immune performance, false-positive calibration, and novelty limits.
 - A balanced result never authorizes adoption or execution; caller-supplied metric provenance remains a limitation.
-- Tests and CI pending.
 
 
 ## Recovery trust-state correction — isolated PR pending CI
