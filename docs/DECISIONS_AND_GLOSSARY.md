@@ -95,3 +95,12 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 **Rationale:** A caller-supplied list can accidentally include revoked records or omit lineage constraints. The canonical ledger projection narrows that trust boundary and ensures sibling generations do not leak defenses into one another.
 
 **Boundary:** This is still a local unsigned single-writer PoC. A SHA-256 chain is not authentication; an actor able to rewrite the entire ledger and recompute all hashes may forge a new chain. The system remains synthetic and non-production.
+
+
+## D-023 — Bind recovery receipt to exact GDM generation and ledger head (2026-12-01)
+
+**Decision:** A ledger-backed transplant receipt records the selected GDM generation and the verified SHA-256 head of the local GDM ledger at the time its active defense projection is read.
+
+**Rationale:** The receipt should identify not only which defense records were inherited but also the generation and exact ledger state from which the projection was derived.
+
+**Boundary:** The head digest is not a trusted timestamp, signature, or authenticated identity. The ledger remains local, unsigned, and single-writer.
