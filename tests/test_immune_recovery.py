@@ -156,7 +156,7 @@ def test_immune_gate_rejects_unvalidated_defense_even_when_hash_is_valid():
 def test_immune_gate_rejects_duplicate_defense_ids():
     record = _defense("prompt_injection", "DEF-DUP")
 
-    with pytest.raises(ImmuneRecoveryError, match="duplicate"):
+    with pytest.raises(ImmuneRecoveryError, match="[Dd]uplicate"):
         _run(defense_records=[record, record])
 
 
