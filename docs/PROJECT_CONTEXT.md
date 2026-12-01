@@ -249,3 +249,8 @@ The canonical GDM ledger now validates event semantics as well as hash-chain int
 ## Immune maturity readiness gate — pending branch
 
 The isolated branch `poc/immune-maturity-gate` adds an advisory capability-readiness assessment over a verified GDM generation snapshot. Fixed evidence thresholds rise with risk tier; every required threat family must have an active validated defense, and requested permissions must remain within a separately supplied ceiling. The report binds to the ledger head. It never authorizes execution and always requires separate approval. CI/PR review is pending.
+
+
+## Immune maturity readiness gate — pending branch
+
+The isolated branch `poc/immune-maturity-gate` adds an advisory capability-readiness assessment over a verified GDM generation snapshot. Fixed evidence thresholds rise with risk tier; every required threat family must have an active validated defense, and requested permissions must remain within a separately supplied ceiling. The report binds to the ledger head. It never authorizes execution and always requires separate approval. CI/PR review is pending.
