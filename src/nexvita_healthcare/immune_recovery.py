@@ -227,8 +227,9 @@ def simulate_immune_governed_transplant_from_ledger(
     if not isinstance(ledger, AppendOnlyDefenseLedger):
         raise ImmuneRecoveryError("A canonical AppendOnlyDefenseLedger is required")
     try:
-        active_records = list(ledger.active_defenses_for_generation(generation))
-        ledger_head_sha256 = ledger.head_event_sha256
+        snapshot = ledger.active_defense_snapshot_for_generation(generation)
+        active_records = list(snapshot["active_defenses"])
+        ledger_head_sha256 = snapshot["ledger_head_sha256"]
     except (LedgerIntegrityError, ValueError) as exc:
         raise ImmuneRecoveryError(
             f"Unable to obtain verified active GDM generation snapshot: {exc}"
