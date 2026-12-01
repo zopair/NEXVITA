@@ -1,6 +1,6 @@
 # Intelligence & Creativity System
 
-**Status:** Planned / research; no executable subsystem currently exists.
+**Status:** Partial; a provenance-preserving Knowledge Fusion Engine is implemented; remaining organs are planned.
 
 ## Purpose
 Provide the entity's ability to explore permitted information, understand itself and its limits, combine knowledge across disciplines, generate hypotheses, innovate, and discover missing capabilities.
@@ -23,3 +23,8 @@ This system proposes knowledge, hypotheses, and capabilities. It does not grant 
 
 ## Placement
 Future implementation belongs in a dedicated package only after interfaces and boundaries are specified. Do not create speculative placeholder modules or duplicate existing research tools.
+
+
+## Current PoC implementation — Knowledge Fusion
+
+`src/nexvita_intelligence/fusion.py` groups caller-supplied evidence by stable claim ID, preserves supporting/contradicting evidence, and distinguishes independent source groups from multiple sources within one group. It rejects duplicate source IDs per claim and malformed provenance fields. It does not browse, authenticate source identities, verify licenses, or establish truth. Confidence remains a caller-assessed weight, not a probability.

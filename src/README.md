@@ -1,6 +1,6 @@
 # Source Code
 
-**Status:** Synthetic immune, healthcare, governance, and orchestration-planning slices exist.
+**Status:** Synthetic immune, healthcare, governance, orchestration, and intelligence evidence-fusion slices exist.
 
 ## Ownership
 `src/` contains canonical Python implementation packages. Domain logic belongs to its owning subsystem package, not to UI adapters, examples, or documentation folders.
@@ -17,6 +17,7 @@
 
 - `nexvita_governance/`: capability proposal scaffolding, static NMC validation, successor generation planning, and review-backed promotion authorization; never authorizes execution.
 - `nexvita_orchestrator/`: deterministic, non-executing workflow routing across creative, experiment, recovery, and protected-review zones.
+- `nexvita_intelligence/`: provenance-preserving evidence fusion and claim-conflict classification; no web crawling or autonomous fact verification.
 
 
 The governance package includes static NMC manifest validation and promotion-review authorization. Neither capability executes or deploys modules.
