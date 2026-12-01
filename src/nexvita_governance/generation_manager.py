@@ -58,9 +58,9 @@ def _validate_artifact(raw: Any) -> dict[str, Any]:
     artifact_id = raw["artifact_id"]
     if not isinstance(artifact_id, str) or not artifact_id.strip() or artifact_id != artifact_id.strip():
         raise GenerationPlanError("artifact_id must be a non-empty trimmed string")
-    if raw["kind"] not in _KINDS:
+    if not isinstance(raw["kind"], str) or raw["kind"] not in _KINDS:
         raise GenerationPlanError("Artifact kind is unsupported")
-    if raw["lifecycle_state"] not in _LIFECYCLE_STATES:
+    if not isinstance(raw["lifecycle_state"], str) or raw["lifecycle_state"] not in _LIFECYCLE_STATES:
         raise GenerationPlanError("Artifact lifecycle_state is unsupported")
     _require_generation(raw["source_generation"], "source_generation")
     for field in ("artifact_sha256", "evidence_sha256"):
