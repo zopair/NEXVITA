@@ -117,3 +117,12 @@ The authorization records promotion approval only. It does not activate the modu
 - Every record requires a source content SHA-256, source group, source type, license label, stance, and caller-assessed confidence weight.
 - Confidence is retained as a caller-assessed weight, not interpreted as probability. Source-group independence, source authenticity, content truth, and license claims are not independently verified.
 - The engine does not browse, scrape, or infer missing evidence; it emits a deterministic bundle digest and explicit limitations.
+
+
+## Self-Discovery Lab — capability profile PoC
+
+`build_capability_profile(inventory, desired_capabilities=...)` summarizes an explicitly supplied component inventory. It classifies each component as verified implementation, unverified implementation, planned/experimental, deprecated, or revoked; aggregates capability coverage; identifies requested capabilities with no listed owner; and preserves known limitations.
+
+- A verified implementation requires a validated/approved/active lifecycle state, passed tests, an integrity-verified flag, and a valid artifact SHA-256.
+- The profiler does not scan the repository, import modules, inspect runtime state, or independently verify the supplied inventory.
+- Missing capabilities are gaps in the supplied inventory, not proof that no implementation exists elsewhere.
