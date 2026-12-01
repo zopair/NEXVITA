@@ -1,6 +1,6 @@
 # Contracts
 
-**Status:** Human-readable contract plus machine-readable evidence, checkpoint, trust-policy, and healthcare-simulation schemas; broader module-contract validation remains pending.
+**Status:** Human-readable module contract plus machine-readable module, evidence, checkpoint, trust-policy, maturity, promotion, and healthcare-simulation schemas.
 
 ## Purpose
 Define stable agreements between digital organs so that each module can be independently tested, replaced, versioned, and integrated.
@@ -24,3 +24,5 @@ Future JSON Schemas and validators belong here. Do not create alternate contract
 - `immune-maturity-report.schema.json`: evidence-based, non-executing capability readiness report contract.
 
 - `capability-promotion-authorization.schema.json`: promotion-only authorization bound to an accepted maturity report and allowlisted GitHub PR review.
+
+- `module-contract.schema.json`: machine-readable NEXVITA Module Contract (NMC) manifest.
