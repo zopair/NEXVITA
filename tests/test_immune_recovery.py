@@ -199,6 +199,8 @@ def test_ledger_backed_transplant_uses_only_active_defenses_for_generation(tmp_p
         "DEF-PI-LEDGER",
         "DEF-TT-LEDGER",
     ]
+    assert result["transplant_receipt"]["gdm_generation"] == "A"
+    assert result["transplant_receipt"]["gdm_ledger_head_sha256"] == ledger.head_event_sha256
 
 
 def test_ledger_backed_transplant_fails_closed_when_required_defense_is_revoked(tmp_path):
