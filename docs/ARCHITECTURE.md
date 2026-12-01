@@ -24,7 +24,7 @@ flowchart TB
   C --- E
 ```
 
-The orchestrator coordinates but cannot bypass the Immune Core or required governance approvals.
+The orchestrator coordinates but cannot bypass the Immune Core or required governance approvals. The current PoC emits deterministic workflow plans only; it does not schedule, execute, activate, or grant permissions.
 
 ## 2. Four systems and responsibilities
 
