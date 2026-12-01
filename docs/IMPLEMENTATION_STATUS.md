@@ -337,3 +337,13 @@ Branch: `poc/intelligence-immunity-balance-engine`.
 - Binds inputs, policy, decision, and ordered reasons into a SHA-256 assessment digest.
 - A balanced result never authorizes adoption or execution; caller-supplied metric provenance remains a limitation.
 - Tests and CI pending.
+
+
+## Recovery trust-state correction — isolated PR pending CI
+
+Branch: `fix/recovery-trust-revocation-mainline`.
+
+- Keeps the failed component quarantined after an aborted migration or failed cutover.
+- Revokes trust only after a successful replacement cutover.
+- Updates the transplant receipt schema and regression tests for direct and GDM-governed transplant paths.
+- CI pending; synthetic-only behavior with no live component mutation.
