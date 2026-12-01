@@ -149,3 +149,111 @@ def authorize_capability_promotion(
         ).encode("utf-8")
     ).hexdigest()
     return authorization
+
+
+def authorize_module_promotion(
+    module_manifest: dict[str, Any],
+    maturity_report: dict[str, Any],
+    *,
+    supported_contract_versions: list[str],
+    nexvita_version: str,
+    permission_ceiling: list[dict[str, str]],
+    available_dependencies: dict[str, dict[str, str]] | None,
+    actual_artifact_sha256: str,
+    evidence_record: dict[str, Any],
+    repository_full_name: str,
+    pull_request_number: int,
+    allowed_reviewer_account_ids: list[int],
+    collector_account_id: int,
+    expected_commit_sha: str,
+    review_payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Authorize module promotion review across contract, maturity, and review gates.
+
+    Evidence must bind the exact module manifest, artifact digest, and maturity
+    report. The resulting authorization never activates or executes the module.
+    """
+    try:
+        contract_report = validate_module_manifest(
+            module_manifest,
+            supported_contract_versions=supported_contract_versions,
+            nexvita_version=nexvita_version,
+            permission_ceiling=permission_ceiling,
+            available_dependencies=available_dependencies,
+        )
+    except (TypeError, ValueError) as exc:
+        raise PromotionAuthorizationError(f"Module contract validation failed: {exc}") from exc
+
+    if contract_report.get("valid") is not True:
+        error_codes = sorted({item.get("code", "unknown") for item in contract_report.get("errors", [])})
+        raise PromotionAuthorizationError("Module contract is invalid: " + ", ".join(error_codes))
+    if not _is_ready_maturity_report(maturity_report):
+        raise PromotionAuthorizationError("Capability is not promotion eligible")
+    if module_manifest.get("module_id") != maturity_report.get("capability_id"):
+        raise PromotionAuthorizationError("Module module_id does not match maturity capability_id")
+    evidence_status = module_manifest.get("evidence", {}).get("status")
+    if evidence_status not in {"validated", "approved"}:
+        raise PromotionAuthorizationError("Module evidence status must be validated or approved")
+    if (
+        not isinstance(actual_artifact_sha256, str)
+        or len(actual_artifact_sha256) != 64
+        or any(char not in "0123456789abcdef" for char in actual_artifact_sha256)
+        or module_manifest.get("integrity", {}).get("artifact_hash") != actual_artifact_sha256
+    ):
+        raise PromotionAuthorizationError("Actual module artifact digest does not match the manifest")
+
+    bundle_payload = {
+        "schema_version": "1.0",
+        "module_id": module_manifest["module_id"],
+        "module_manifest_sha256": contract_report["manifest_sha256"],
+        "artifact_sha256": actual_artifact_sha256,
+        "maturity_report_sha256": maturity_report["report_sha256"],
+    }
+    bundle_sha256 = sha256(
+        json.dumps(bundle_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+    if (
+        not isinstance(evidence_record, dict)
+        or evidence_record.get("source_type") != "module_promotion_bundle"
+        or evidence_record.get("content_sha256") != bundle_sha256
+        or evidence_record.get("review_status") != "accepted"
+        or not verify_evidence_provenance(evidence_record)
+    ):
+        raise PromotionAuthorizationError(
+            "Evidence provenance does not bind an accepted review to this module promotion bundle"
+        )
+
+    try:
+        review_attestation = verify_github_review_attestation(
+            repository_full_name=repository_full_name,
+            pull_request_number=pull_request_number,
+            allowed_reviewer_account_ids=allowed_reviewer_account_ids,
+            collector_account_id=collector_account_id,
+            evidence_record=evidence_record,
+            expected_commit_sha=expected_commit_sha,
+            review_payload=review_payload,
+        )
+    except ProvenanceError as exc:
+        raise PromotionAuthorizationError(
+            f"Independent module promotion review verification failed: {exc}"
+        ) from exc
+
+    authorization_payload = {
+        "schema_version": "1.0",
+        "classification": "SIMULATION_ONLY",
+        "promotion_approved": True,
+        "module_id": module_manifest["module_id"],
+        "module_manifest_sha256": contract_report["manifest_sha256"],
+        "artifact_sha256": actual_artifact_sha256,
+        "maturity_report_sha256": maturity_report["report_sha256"],
+        "promotion_bundle_sha256": bundle_sha256,
+        "review_attestation": review_attestation,
+        "authorization_scope": "promotion_review_only",
+        "execution_permitted": False,
+    }
+    authorization = dict(authorization_payload)
+    authorization["authorization_sha256"] = sha256(
+        json.dumps(authorization_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    return authorization
