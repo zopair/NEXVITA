@@ -62,7 +62,7 @@ def test_ledger_rejects_modified_event(tmp_path):
 
     event = json.loads(path.read_text().splitlines()[0])
     event["payload"]["generation"] = "tampered"
-    path.write_text(json.dumps(event) + "\n")
+    path.write_text(json.dumps(event) + chr(10))
 
     with pytest.raises(LedgerIntegrityError):
         AppendOnlyDefenseLedger(path)
@@ -92,7 +92,7 @@ def test_ledger_refuses_to_append_after_integrity_failure(tmp_path):
     ledger.create_generation("A", parent_generation=None)
     event = json.loads(path.read_text().splitlines()[0])
     event["payload"]["generation"] = "altered"
-    path.write_text(json.dumps(event) + "\n")
+    path.write_text(json.dumps(event) + chr(10))
 
     with pytest.raises(LedgerIntegrityError):
         ledger.create_generation("B", parent_generation=None)
@@ -193,7 +193,7 @@ def _rewrite_chain_after_test_mutation(path):
         event["previous_event_sha256"] = previous_hash
         event["event_sha256"] = AppendOnlyDefenseLedger._event_digest(event)
         previous_hash = event["event_sha256"]
-    path.write_text("\\n".join(json.dumps(event) for event in events) + "\\n")
+    path.write_text(chr(10).join(json.dumps(event) for event in events) + chr(10))
 
 
 def test_ledger_rejects_unknown_event_type_even_with_recomputed_chain(tmp_path):
@@ -203,7 +203,7 @@ def test_ledger_rejects_unknown_event_type_even_with_recomputed_chain(tmp_path):
 
     event = json.loads(path.read_text().splitlines()[0])
     event["event_type"] = "unrecognized_event"
-    path.write_text(json.dumps(event) + "\\n")
+    path.write_text(json.dumps(event) + chr(10))
     _rewrite_chain_after_test_mutation(path)
 
     with pytest.raises(LedgerIntegrityError, match="event type"):
@@ -218,7 +218,7 @@ def test_ledger_rejects_modified_defense_record_even_with_recomputed_chain(tmp_p
 
     events = [json.loads(line) for line in path.read_text().splitlines()]
     events[1]["payload"]["record"]["indicator"] = "rewritten-indicator"
-    path.write_text("\\n".join(json.dumps(event) for event in events) + "\\n")
+    path.write_text(chr(10).join(json.dumps(event) for event in events) + chr(10))
     _rewrite_chain_after_test_mutation(path)
 
     with pytest.raises(LedgerIntegrityError, match="defense record"):
@@ -249,7 +249,7 @@ def test_ledger_rejects_sibling_defense_injected_into_generation_manifest(tmp_pa
     events = [json.loads(line) for line in path.read_text().splitlines()]
     sibling_event = events[-1]
     sibling_event["payload"]["inherited_defense_ids"].append("LEDGER-SIBLING-ONLY")
-    path.write_text("\\n".join(json.dumps(event) for event in events) + "\\n")
+    path.write_text(chr(10).join(json.dumps(event) for event in events) + chr(10))
     _rewrite_chain_after_test_mutation(path)
 
     with pytest.raises(LedgerIntegrityError, match="generation inheritance"):
