@@ -186,3 +186,31 @@ def test_invalid_manifest_and_policy_inputs_are_reported():
             supported_contract_versions=["0.1"],
             permission_ceiling="read",
         )
+
+
+def test_malformed_dependency_id_and_encoded_schema_traversal_fail_without_crashing():
+    manifest = _manifest()
+    manifest["dependencies"][0]["module_id"] = ["not", "a", "module"]
+    manifest["outputs"][0]["schema"] = "schemas/%2e%2e/secret.json"
+
+    report = _validate(manifest, available_dependencies={})
+
+    codes = {error["code"] for error in report["errors"]}
+    assert "invalid_dependency_id" in codes
+    assert "invalid_schema_reference" in codes
+
+
+def test_validated_lifecycle_rejects_any_failed_or_blocked_test():
+    manifest = _manifest()
+    manifest["evidence"] = {
+        "status": "validated",
+        "tests": [
+            {"name": "unit", "result": "passed", "report_sha256": "c" * 64},
+            {"name": "security", "result": "failed", "report_sha256": "e" * 64},
+        ],
+    }
+
+    report = _validate(manifest)
+
+    assert report["valid"] is False
+    assert any(error["code"] == "non_passing_validation_evidence" for error in report["errors"])
