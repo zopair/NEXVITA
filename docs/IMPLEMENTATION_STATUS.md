@@ -227,3 +227,15 @@ Branch: `poc/ledger-backed-immune-recovery`.
 - Generation manifests are replay-checked against the parent's actual active defense IDs and state digest; sibling-only defense injection is rejected even if the outer event hash chain is recomputed.
 - This strengthens semantic consistency checks but does not authenticate the writer or prevent a malicious actor from forging an entirely consistent new ledger with recomputed defense and event hashes.
 
+
+
+## Synthetic immune vaccine factory — isolated branch pending CI
+
+Branch: `poc/synthetic-immune-vaccine-factory`.
+
+- Added `build_synthetic_vaccine_batch(seed, threat_family)` to the existing experiment module.
+- Generates deterministic synthetic malicious positives, benign hard negatives, ordinary benign controls, mutated variants, and unseen-family challenges.
+- Includes a SHA-256 manifest and fixed template version.
+- Factory output is challenge data only; it cannot validate or admit defenses.
+- Tests verify reproducibility, hard-negative rejection, no memory admission on failure, and input validation.
+- CI and PR review pending.

@@ -115,3 +115,10 @@ This does not turn the local JSONL ledger into an authenticated audit system. It
 The GDM ledger verifies both its event hash chain and event meaning. It accepts only the known generation/acquisition/revocation event types with exact payload shapes, validates defense records and source generations, checks that revocations refer to active acquired records, and recomputes each generation's inherited defense set and parent-state digest. A manifest cannot add a sibling-only defense without failing replay, even if the event chain is recomputed.
 
 This is semantic consistency and tamper detection, not writer authentication. A fully rewritten, internally consistent ledger can still be forged without an independent authenticated anchor.
+
+
+## Synthetic immune vaccine factory — PoC slice
+
+The isolated PoC adds `build_synthetic_vaccine_batch(seed, threat_family)` to the existing experiment owner. It generates deterministic, synthetic-only training and evaluation cases: malicious positives, same-family benign hard negatives, ordinary benign controls, simple mutations, and an unseen family. The batch includes a reproducible SHA-256 manifest.
+
+The factory has no admission authority. A separate validation gate evaluates the candidate against the batch. The current substring detector is expected to fail the hard-negative gate when benign examples contain the same indicator; rejection is the intended safe result, not a factory defect. No malware, live attack, external target, or production system is involved.
