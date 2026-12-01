@@ -74,3 +74,10 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 The new governance PoC consumes the canonical maturity report, its content-addressed evidence provenance record, and a GitHub pull-request review response. It verifies the exact report digest, requires an accepted evidence record, checks that the reviewer is on an externally governed numeric account allowlist and is distinct from the collector, and binds the review to the exact repository, PR, and commit SHA.
 
 A successful result records approval for promotion review only. It does not merge code, deploy a capability, grant runtime permissions, or authorize execution. GitHub account IDs and review attribution do not prove legal identity, organizational independence, or signing-key ownership. The helper performs no network access; the caller must supply the genuine GitHub API response.
+
+
+## Integrated module promotion bundle
+
+The governance package now provides `authorize_module_promotion(...)`, which composes the existing static NMC validator, maturity report verifier, evidence provenance, and GitHub review attestation. It requires the module ID to match the maturity report's capability ID, the manifest lifecycle state to be validated or approved, the actual artifact digest to match the manifest, and an accepted provenance record to bind the combined manifest/artifact/maturity bundle. The reviewer must be allowlisted, distinct from the collector, and approve the exact repository, PR, and commit.
+
+The authorization records promotion approval only. It does not activate the module, grant runtime permissions, deploy, or execute. A separate future activation controller must enforce the approved artifact and policy at runtime.
