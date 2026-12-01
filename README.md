@@ -276,3 +276,9 @@ The current synthetic PoC is merged into `main` and includes:
 **Limitations:** All cases and outcomes are synthetic. The detector is rule-based, not ML. The ledger is local, unsigned, and single-writer; hashes do not authenticate the writer or prove event truth. Healthcare functionality is not clinical diagnosis or real repair. The maturity gate is not an authorization system and cannot authenticate its externally supplied permission ceiling. No live external systems are accessed or modified.
 
 See [the technical specification](docs/DIGITAL_RESILIENCE_LAB_SPEC.md), [healthcare specification](docs/HEALTHCARE_AND_REGENERATION.md), [immune specification](docs/IMMUNE_SYSTEM.md), and [implementation status](docs/IMPLEMENTATION_STATUS.md) for exact scope and limitations.
+
+
+
+## 16. Evidence-based promotion governance
+
+The current PoC also includes a review-backed promotion gate. It binds a maturity-ready report to accepted evidence provenance and an allowlisted GitHub pull-request approval on the exact commit. The reviewer must be distinct from the evidence collector. The resulting authorization is for promotion review only; execution and deployment remain disabled. Latest CI run #152 passed 163 tests. See [the governance specification](docs/INTELLIGENCE_AND_EVOLUTION.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
