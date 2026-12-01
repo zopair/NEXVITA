@@ -15,7 +15,7 @@
 - Avoid speculative packages for systems that have no approved implementation yet. The healthcare package is a narrow simulation slice, not a production healthcare or remediation system.
 - Keep tests in `tests/`; examples in `examples/`.
 
-- `nexvita_governance/`: synthetic, review-backed capability promotion authorization; never authorizes execution.
+- `nexvita_governance/`: capability proposal scaffolding, static NMC validation, and review-backed promotion authorization; never authorizes execution.
 
 
 The governance package includes static NMC manifest validation and promotion-review authorization. Neither capability executes or deploys modules.
