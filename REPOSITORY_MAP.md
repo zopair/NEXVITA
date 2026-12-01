@@ -84,6 +84,7 @@ NEXVITA/
 - `contracts/evidence-provenance.schema.json` — evidence provenance record schema.
 - `contracts/gdm-checkpoint.schema.json` — GDM checkpoint manifest schema.
 - `contracts/trust-authorization-policy.schema.json` — externally governed GitHub account allowlists.
+- `contracts/immune-maturity-report.schema.json` — non-executing capability readiness report.
 - `contracts/health-observation.schema.json`, `diagnosis-report.schema.json`, `recovery-plan.schema.json`, `organ-transplant-receipt.schema.json`, `medical-history-snapshot.schema.json`, and `immune-governed-transplant-receipt.schema.json` — healthcare simulation, history, and immune-recovery contracts.
 - `docs/POC_AND_EXPERIMENTS.md` — research sequence and experiments.
 - `docs/DECISIONS_AND_GLOSSARY.md` — confirmed decisions and terms.
@@ -101,7 +102,8 @@ Do not create a second master blueprint, a second immune specification, or a dup
 - `src/nexvita_immune/memory.py`: synthetic threat/defense records, validation, integrity, and in-memory defense inheritance.
 - `src/nexvita_immune/ledger.py`: local append-only GDM event ledger, generation lineage, and generation-scoped active defense projection with revocation filtering.
 - `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, allowlisted GitHub commit-actor verification, and GitHub PR review attestation verification.
-- `src/nexvita_immune/experiment.py`: seeded synthetic cohorts and repeated experiment summaries.
+- `src/nexvita_immune/experiment.py`: seeded synthetic cohorts, repeated experiment summaries, and deterministic synthetic vaccine challenge batches.
+- `src/nexvita_immune/maturity.py`: risk-tiered, non-executing capability readiness assessment bound to a verified GDM generation snapshot.
 - `src/nexvita_healthcare/simulation.py`: synthetic health diagnostics, snapshot-bound recovery, and organ-replacement simulation; no live side effects.
 - `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.
 - `src/nexvita_healthcare/immune_recovery.py`: integration adapter gating the existing transplant simulator on canonical GDM record verification and linking its receipt into the existing history owner.
