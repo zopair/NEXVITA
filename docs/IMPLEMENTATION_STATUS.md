@@ -346,11 +346,12 @@ Branch: `poc/module-contract-validator`.
 - Updated direct and GDM-governed transplant regression tests and expanded CI path coverage.
 
 
-## Staged organ replacement — isolated PR pending CI
+## Staged organ replacement — merged into main
 
-Branch: `poc/staged-organ-transplant`.
-
+- **PR:** [#24](https://github.com/zopair/NEXVITA/pull/24)
+- **Merge commit:** `f2d884a2308a65a0ce53ae0d3de8641e321d7191`
+- **CI:** [Run #173](https://github.com/zopair/NEXVITA/actions/runs/46590976896) — successful.
 - Adds ordered preflight, compatibility, shadow, canary, partial-cutover, and full-cutover stages.
 - Stops on the first failed stage; aborts before partial cutover and rolls back after cutover begins.
 - Requires rollback readiness before canary and cutover stages, and binds stage evidence references into the receipt digest.
-- Synthetic simulation only; no live state transfer or rollback. CI pending.
+- Synthetic simulation only; no live state transfer or rollback.
