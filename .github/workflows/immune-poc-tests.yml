@@ -4,12 +4,15 @@ on:
   pull_request:
     paths:
       - "src/nexvita_immune/**"
+      - "src/nexvita_healthcare/**"
+      - "src/nexvita_governance/**"
       - "tests/**"
       - "pyproject.toml"
       - ".github/workflows/immune-poc-tests.yml"
   push:
     branches:
       - "poc/digital-resilience-lab"
+      - "fix/recovery-trust-revocation-mainline"
     paths:
       - "src/nexvita_immune/**"
       - "tests/**"
