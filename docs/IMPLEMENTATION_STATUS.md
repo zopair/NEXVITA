@@ -408,3 +408,12 @@ Branch: `poc/module-contract-validator`.
 - Distinguishes multiple declared source groups, contested claims, same-group conflicts, and single-source evidence.
 - Requires content digests, source metadata, license labels, and bounded confidence weights; confidence is not probability.
 - No web crawling, source authentication, or automatic truth claims.
+
+
+## Self-Discovery Lab — isolated PR pending CI
+
+Branch: `poc/self-discovery-lab`.
+
+- Adds capability inventory classification, coverage summaries, missing-capability detection, and limitation preservation.
+- Verified implementation requires passed tests, validated/approved/active lifecycle state, integrity verification, and an artifact digest.
+- Uses caller-supplied inventory only; no repository scanning, imports, runtime inspection, or code execution. CI pending.

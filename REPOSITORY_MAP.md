@@ -60,7 +60,7 @@ NEXVITA/
 
 | Section | Responsibility | Canonical reference | Current state |
 |---|---|---|---|
-| Intelligence & Creativity | World exploration, self-discovery, knowledge fusion, imagination, innovation, capability discovery | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/MASTER_BLUEPRINT.md` | Partial; provenance-preserving evidence fusion implemented, other organs remain planned |
+| Intelligence & Creativity | World exploration, self-discovery, knowledge fusion, imagination, innovation, capability discovery | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/MASTER_BLUEPRINT.md` | Partial; evidence fusion and explicit-inventory self-discovery implemented; other organs remain planned |
 | Digital Immune System | Immune core, threat detection, vaccine factory, GDM, immune maturity, IIBE | `docs/IMMUNE_SYSTEM.md`; PoC specification in `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` | Partial; rule-based GDM, maturity gate, and review-only IIBE assessment |
 | Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history, staged organ replacement | `docs/HEALTHCARE_AND_REGENERATION.md` | Partial; synthetic diagnostics, GDM-governed recovery, hash-chained history, and staged transplant simulation |
 | Evolution & Governance | Capability lifecycle, generation management, evidence, approvals, audit, rollback | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/ARCHITECTURE.md` | Partial: proposal factory, NMC validation, successor inheritance planning, and review-only promotion authorization; runtime activation not implemented |

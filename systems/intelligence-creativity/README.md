@@ -1,6 +1,6 @@
 # Intelligence & Creativity System
 
-**Status:** Partial; a provenance-preserving Knowledge Fusion Engine is implemented; remaining organs are planned.
+**Status:** Partial; a provenance-preserving Knowledge Fusion Engine and explicit-inventory Self-Discovery Lab are implemented; remaining organs are planned.
 
 ## Purpose
 Provide the entity's ability to explore permitted information, understand itself and its limits, combine knowledge across disciplines, generate hypotheses, innovate, and discover missing capabilities.
@@ -28,3 +28,8 @@ Future implementation belongs in a dedicated package only after interfaces and b
 ## Current PoC implementation — Knowledge Fusion
 
 `src/nexvita_intelligence/fusion.py` groups caller-supplied evidence by stable claim ID, preserves supporting/contradicting evidence, and distinguishes independent source groups from multiple sources within one group. It rejects duplicate source IDs per claim and malformed provenance fields. It does not browse, authenticate source identities, verify licenses, or establish truth. Confidence remains a caller-assessed weight, not a probability.
+
+
+## Current PoC implementation — Self-Discovery Lab
+
+`src/nexvita_intelligence/self_discovery.py` classifies caller-supplied component inventory, aggregates declared capability coverage, identifies desired capabilities missing from that inventory, and preserves known limitations. A verified classification requires a valid artifact digest, passed tests, an integrity-verified flag, and an eligible lifecycle state. It does not scan code or runtime state and cannot independently prove inventory completeness.
