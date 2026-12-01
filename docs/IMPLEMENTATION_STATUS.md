@@ -216,3 +216,14 @@ Branch: `poc/ledger-backed-immune-recovery`.
 - The ledger remains local, unsigned, and single-writer. Hashes do not authenticate event authors, prove event truth, or provide trusted timestamps.
 
 **Current main verification:** PR #8 CI run #145 passed 136 tests; PR #9 CI run #146 passed 141 tests. No open PRs were present after PR #9 merged.
+
+
+## Semantic GDM ledger verification — merged into main
+
+- **PR:** [#11](https://github.com/zopair/NEXVITA/pull/11)
+- **Merge commit:** `8ada77ae386c45edc959a125f1ad71403d018e88`
+- **CI:** [Run #148](https://github.com/zopair/NEXVITA/actions/runs/46560879807) — **144 passed**.
+- Ledger verification now checks exact event/payload shapes, known event types, generation parent references, defense acquisition identity and digest, and valid revocation references.
+- Generation manifests are replay-checked against the parent's actual active defense IDs and state digest; sibling-only defense injection is rejected even if the outer event hash chain is recomputed.
+- This strengthens semantic consistency checks but does not authenticate the writer or prevent a malicious actor from forging an entirely consistent new ledger with recomputed defense and event hashes.
+
