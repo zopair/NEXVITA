@@ -108,3 +108,10 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 The canonical GDM ledger exposes `active_defenses_for_generation(generation)`. It verifies the hash chain, replays only the selected generation's inherited/acquired defense IDs, applies global revocations, and rechecks each active record's validation flag and content digest. This projection is the preferred source for healthcare recovery readiness; a caller-provided defense list is a lower-level interface with a caller-completeness limitation.
 
 This does not turn the local JSONL ledger into an authenticated audit system. It remains unsigned and single-writer, and SHA-256 does not prove who authored an event.
+
+
+## Semantic ledger verification
+
+The GDM ledger verifies both its event hash chain and event meaning. It accepts only the known generation/acquisition/revocation event types with exact payload shapes, validates defense records and source generations, checks that revocations refer to active acquired records, and recomputes each generation's inherited defense set and parent-state digest. A manifest cannot add a sibling-only defense without failing replay, even if the event chain is recomputed.
+
+This is semantic consistency and tamper detection, not writer authentication. A fully rewritten, internally consistent ledger can still be forged without an independent authenticated anchor.
