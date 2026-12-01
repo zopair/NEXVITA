@@ -74,12 +74,23 @@ def authorize_capability_promotion(
     """
     if not _verify_maturity_report(maturity_report):
         raise PromotionAuthorizationError("Capability maturity report integrity is invalid")
+    coverage = maturity_report.get("coverage")
+    permission_check = maturity_report.get("permission_check")
+    required_families = maturity_report.get("required_threat_families")
     if (
         maturity_report.get("classification") != "SIMULATION_ONLY"
         or maturity_report.get("readiness") != "ready"
         or maturity_report.get("promotion_eligible") is not True
         or maturity_report.get("approval_required") is not True
         or maturity_report.get("execution_permitted") is not False
+        or not isinstance(coverage, dict)
+        or not coverage
+        or not isinstance(required_families, list)
+        or set(required_families) != set(coverage)
+        or any(not isinstance(item, dict) or item.get("passed") is not True for item in coverage.values())
+        or not isinstance(permission_check, dict)
+        or permission_check.get("passed") is not True
+        or permission_check.get("exceeded_permissions") != []
     ):
         raise PromotionAuthorizationError("Capability is not promotion eligible")
 
