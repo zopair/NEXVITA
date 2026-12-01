@@ -388,11 +388,12 @@ Branch: `poc/module-contract-validator`.
 - No ancestor inference, permission inheritance, activation, or execution.
 
 
-## Unified Orchestrator — isolated PR pending CI
+## Unified Orchestrator — merged into main
 
-Branch: `poc/unified-orchestrator-planner`.
-
+- **PR:** [#28](https://github.com/zopair/NEXVITA/pull/28)
+- **Merge commit:** `512ab1b6db37b1a1bf4d3aef410ad2e686489670`
+- **CI:** [Run #177](https://github.com/zopair/NEXVITA/actions/runs/46591871842) — **223 passed**.
 - Adds deterministic routing for research, experiments, capability changes, and recovery.
-- Requires the task-specific sandbox, synthetic-data, immune, evidence, history, NMC, IIBE, independent-review, and promotion-review gates.
+- Requires task-specific sandbox, synthetic-data, immune, evidence, history, NMC, IIBE, independent-review, and promotion-review gates.
 - Missing or failed gates block the plan; successful protected gates produce review readiness only.
-- No scheduling, runtime execution, permission changes, or activation. Gate digests are caller-supplied references. CI pending.
+- No scheduling, runtime execution, permission changes, or activation. Gate digests are caller-supplied references.
