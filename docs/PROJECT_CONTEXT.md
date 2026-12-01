@@ -244,3 +244,13 @@ This remains a local unsigned single-writer PoC. SHA-256 is integrity/tamper evi
 PR #11 is merged into `main` as `8ada77ae386c45edc959a125f1ad71403d018e88`. GitHub Actions run #148 passed 144 tests: https://github.com/zopair/NEXVITA/actions/runs/46560879807.
 
 The canonical GDM ledger now validates event semantics as well as hash-chain integrity: event and payload shapes, recognized event types, generation parent links, defense acquisition identity/digest, and valid revocation references. During replay it recomputes the parent's active defense set and state digest, rejecting sibling-defense injection and inconsistent lineage even if an attacker recomputes the outer event hashes. This still does not authenticate the writer or prevent a fully forged but internally consistent replacement ledger.
+
+
+## Immune maturity readiness gate — pending branch
+
+The isolated branch `poc/immune-maturity-gate` adds an advisory capability-readiness assessment over a verified GDM generation snapshot. Fixed evidence thresholds rise with risk tier; every required threat family must have an active validated defense, and requested permissions must remain within a separately supplied ceiling. The report binds to the ledger head. It never authorizes execution and always requires separate approval. CI/PR review is pending.
+
+
+## Immune maturity readiness gate — pending branch
+
+The isolated branch `poc/immune-maturity-gate` adds an advisory capability-readiness assessment over a verified GDM generation snapshot. Fixed evidence thresholds rise with risk tier; every required threat family must have an active validated defense, and requested permissions must remain within a separately supplied ceiling. The report binds to the ledger head. It never authorizes execution and always requires separate approval. CI/PR review is pending.

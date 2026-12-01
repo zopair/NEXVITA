@@ -122,3 +122,10 @@ This is semantic consistency and tamper detection, not writer authentication. A 
 The isolated PoC adds `build_synthetic_vaccine_batch(seed, threat_family)` to the existing experiment owner. It generates deterministic, synthetic-only training and evaluation cases: malicious positives, same-family benign hard negatives, ordinary benign controls, simple mutations, and an unseen family. The batch includes a reproducible SHA-256 manifest.
 
 The factory has no admission authority. A separate validation gate evaluates the candidate against the batch. The current substring detector is expected to fail the hard-negative gate when benign examples contain the same indicator; rejection is the intended safe result, not a factory defect. No malware, live attack, external target, or production system is involved.
+
+
+## Immune maturity gate — synthetic PoC
+
+The new `assess_capability_readiness(...)` function evaluates a proposed capability against a named GDM generation. It applies fixed evidence thresholds by risk tier (low, medium, high, critical), requires a validated active defense for every declared threat family, and blocks permission requests outside a supplied permission ceiling. The report binds the selected generation and verified ledger-head digest.
+
+A `ready` result means only that the synthetic PoC's configured checks passed. It is not authorization: `approval_required` is always true and `execution_permitted` is always false. The permission ceiling must come from a separately governed source; the assessment cannot authenticate that source. The report contract is `contracts/immune-maturity-report.schema.json`.

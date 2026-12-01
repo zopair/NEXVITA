@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zopair.github.io/NEXVITA/contracts/immune-maturity-report.schema.json",
+  "title": "NEXVITA Immune Maturity Assessment Report",
+  "description": "Synthetic-only capability readiness report. It is advisory and never authorizes execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "classification",
+    "capability_id",
+    "generation",
+    "risk_tier",
+    "required_threat_families",
+    "evidence_thresholds",
+    "coverage",
+    "permission_check",
+    "ledger_head_sha256",
+    "readiness",
+    "promotion_eligible",
+    "approval_required",
+    "execution_permitted",
+    "report_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "classification": {
+      "const": "SIMULATION_ONLY"
+    },
+    "capability_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "risk_tier": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "required_threat_families": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "evidence_thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_threat_cases",
+        "minimum_benign_cases",
+        "maximum_false_positive_rate"
+      ],
+      "properties": {
+        "minimum_threat_cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minimum_benign_cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maximum_false_positive_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passed",
+          "eligible_defense_ids",
+          "observed_threat_cases",
+          "observed_benign_cases",
+          "observed_false_positive_rate",
+          "minimum_threat_cases",
+          "minimum_benign_cases",
+          "maximum_false_positive_rate"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "eligible_defense_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "observed_threat_cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed_benign_cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed_false_positive_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minimum_threat_cases": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minimum_benign_cases": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maximum_false_positive_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "permission_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "requested_permissions",
+        "permission_ceiling",
+        "exceeded_permissions"
+      ],
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "requested_permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "permission_ceiling": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "exceeded_permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "ledger_head_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "readiness": {
+      "enum": [
+        "ready",
+        "blocked"
+      ]
+    },
+    "promotion_eligible": {
+      "type": "boolean"
+    },
+    "approval_required": {
+      "const": true
+    },
+    "execution_permitted": {
+      "const": false
+    },
+    "report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

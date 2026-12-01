@@ -10,6 +10,7 @@ from .experiment import (
     run_repeated_experiment,
 )
 from .memory import DefenseMemory, DefenseRecord, ThreatCase, validate_and_acquire
+from .maturity import assess_capability_readiness
 
 __all__ = [
     "AppendOnlyDefenseLedger",
@@ -17,6 +18,7 @@ __all__ = [
     "DefenseRecord",
     "LedgerIntegrityError",
     "ThreatCase",
+    "assess_capability_readiness",
     "build_synthetic_vaccine_batch",
     "run_generation_experiment",
     "run_repeated_experiment",

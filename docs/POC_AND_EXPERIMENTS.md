@@ -177,3 +177,8 @@ The new isolated branch `poc/synthetic-immune-vaccine-factory` adds a determinis
 - malicious examples from an unseen family.
 
 The factory records a reproducible manifest digest and has no authority to validate or admit defenses. The current substring detector should fail a zero-false-positive admission gate when hard negatives contain the same indicator; the test confirms that the rejected candidate is not added to memory. All generated cases are synthetic and local.
+
+
+## Immune maturity gate — pending PR
+
+The isolated `poc/immune-maturity-gate` increment adds an advisory readiness assessment for proposed capabilities. It evaluates risk-tiered evidence thresholds, required active GDM families, and permission ceilings against a verified generation snapshot. Its report is content-addressed to the ledger head. A passing result is only `promotion_eligible` for a separate governance review; approval remains required and execution is never enabled by this module.

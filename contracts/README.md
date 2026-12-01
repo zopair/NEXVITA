@@ -20,3 +20,5 @@ Identity, purpose, version, compatibility, schema-defined inputs/outputs, permis
 - `medical-history-snapshot.schema.json` defines an immutable synthetic healthcare timeline with per-event hash chaining and previous-snapshot linkage.
 
 Future JSON Schemas and validators belong here. Do not create alternate contract definitions inside individual systems; subsystem-specific extensions must reference the shared contract.
+
+- `immune-maturity-report.schema.json`: evidence-based, non-executing capability readiness report contract.
