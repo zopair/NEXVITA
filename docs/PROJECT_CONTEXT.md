@@ -229,3 +229,11 @@ The next refinement, isolated on `poc/ledger-backed-immune-recovery`, obtains ac
 ## Ledger-backed GDM recovery refinement — pending branch
 
 The isolated branch `poc/ledger-backed-immune-recovery` adds a generation-scoped active-defense projection to the existing ledger, excludes globally revoked defenses, checks sibling-generation isolation, and revalidates active record digests. The healthcare adapter now has a ledger-backed entry point that obtains this projection directly. Its transplant receipt binds the selected generation and verified ledger-head digest, and the medical-history event references that receipt. This refinement is awaiting CI and PR review; it is not yet part of `main`.
+
+## Latest main update — ledger-backed GDM recovery
+
+PR #9 is merged into `main` as `1be06be8a422cf9c9b98ea077159719350aa04b0`. GitHub Actions run #146 passed 141 tests: https://github.com/zopair/NEXVITA/actions/runs/46560424916.
+
+The canonical ledger now provides `active_defense_snapshot_for_generation(generation)`, which reads and verifies one exact ledger event list, replays the requested generation's active defenses, excludes globally revoked records and sibling-only defenses, and returns the ledger-head digest from the same read. The healthcare entry point `simulate_immune_governed_transplant_from_ledger(...)` uses this snapshot. The transplant receipt binds the selected generation and ledger-head digest, and the immutable medical-history event references the receipt.
+
+This remains a local unsigned single-writer PoC. SHA-256 is integrity/tamper evidence, not authentication, trusted time, or proof of event truth. All scenarios remain synthetic; no real patient data or live remediation is used.
