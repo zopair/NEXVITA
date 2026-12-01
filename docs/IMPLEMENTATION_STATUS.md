@@ -241,7 +241,7 @@ Branch: `poc/synthetic-immune-vaccine-factory`.
 - CI and PR review pending.
 
 
-## Immune maturity readiness gate — isolated branch pending CI
+## Immune maturity readiness gate — merged into main
 
 Branch: `poc/immune-maturity-gate`.
 
@@ -252,3 +252,21 @@ Branch: `poc/immune-maturity-gate`.
 - Always requires separate approval and always sets `execution_permitted=false`.
 - Added `contracts/immune-maturity-report.schema.json` and tests for readiness, missing/revoked defense, risk-tier thresholds, permission expansion, report binding, and tampered ledgers.
 - CI and PR review pending.
+
+
+## Synthetic immune vaccine factory — merged into main
+
+- **PR:** [#13](https://github.com/zopair/NEXVITA/pull/13)
+- **CI:** [Run #149](https://github.com/zopair/NEXVITA/actions/runs/46561260922) — **148 passed**.
+- Deterministic challenge batches include malicious positives, same-family benign hard negatives, ordinary benign controls, mutations, and unseen-family cases.
+- The factory generates evidence only; the separate validation gate decides admission. The tested substring candidate is rejected by hard negatives and remains absent from GDM.
+
+## Immune maturity readiness gate — merged into main
+
+- **PR:** [#14](https://github.com/zopair/NEXVITA/pull/14)
+- **Merge commit:** `7481ebe4ad623564f155947756632eb1eb7dd59e`
+- **CI:** [Run #150](https://github.com/zopair/NEXVITA/actions/runs/46561693385) — **155 passed**.
+- Risk-tiered evidence thresholds, required-family coverage, and permission-ceiling checks are evaluated against the verified GDM generation snapshot.
+- The report binds to the selected generation and ledger head.
+- A passing report is advisory only: approval remains required and execution remains disabled.
+

@@ -246,7 +246,7 @@ PR #11 is merged into `main` as `8ada77ae386c45edc959a125f1ad71403d018e88`. GitH
 The canonical GDM ledger now validates event semantics as well as hash-chain integrity: event and payload shapes, recognized event types, generation parent links, defense acquisition identity/digest, and valid revocation references. During replay it recomputes the parent's active defense set and state digest, rejecting sibling-defense injection and inconsistent lineage even if an attacker recomputes the outer event hashes. This still does not authenticate the writer or prevent a fully forged but internally consistent replacement ledger.
 
 
-## Immune maturity readiness gate — pending branch
+## Immune maturity readiness gate — merged into main
 
 The isolated branch `poc/immune-maturity-gate` adds an advisory capability-readiness assessment over a verified GDM generation snapshot. Fixed evidence thresholds rise with risk tier; every required threat family must have an active validated defense, and requested permissions must remain within a separately supplied ceiling. The report binds to the ledger head. It never authorizes execution and always requires separate approval. CI/PR review is pending.
 
@@ -254,3 +254,10 @@ The isolated branch `poc/immune-maturity-gate` adds an advisory capability-readi
 ## Immune maturity readiness gate — pending branch
 
 The isolated branch `poc/immune-maturity-gate` adds an advisory capability-readiness assessment over a verified GDM generation snapshot. Fixed evidence thresholds rise with risk tier; every required threat family must have an active validated defense, and requested permissions must remain within a separately supplied ceiling. The report binds to the ledger head. It never authorizes execution and always requires separate approval. CI/PR review is pending.
+
+
+## Immune vaccine factory and maturity gate — latest main state
+
+The synthetic vaccine challenge factory is merged through PR #13; CI run #149 passed 148 tests. It creates deterministic synthetic challenge batches with hard negatives, variants, and unseen-family cases but cannot approve or admit defenses.
+
+The Immune Maturity Engine is merged through PR #14 as `7481ebe4ad623564f155947756632eb1eb7dd59e`; CI run #150 passed 155 tests. It assesses risk-tiered evidence coverage and permission ceilings against a verified GDM generation snapshot. It always requires separate approval and never authorizes execution. The permission ceiling remains externally governed input and is not authenticated by the PoC.

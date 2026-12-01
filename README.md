@@ -242,37 +242,11 @@ Before claiming novelty or patentability, conduct prior-art, publication, and pa
  
 ## 14. Repository map
 
-```text
-NEXVITA/
-├── README.md
-├── AGENTS.md
-├── docs/
-│   ├── PROJECT_CONTEXT.md
-│   ├── MASTER_BLUEPRINT.md
-│   ├── ARCHITECTURE.md
-│   ├── IMMUNE_SYSTEM.md
-│   ├── HEALTHCARE_AND_REGENERATION.md
-│   ├── INTELLIGENCE_AND_EVOLUTION.md
-│   ├── POC_AND_EXPERIMENTS.md
-│   ├── MODULE_CONTRACT.md
-│   ├── DECISIONS_AND_GLOSSARY.md
-│   └── INTELLECTUAL_PROPERTY.md
-└── .github/
-    └── (bounded research workflows to be added after the first PoC is specified)
-```
+The current directory structure, canonical ownership, and implementation status are maintained in [REPOSITORY_MAP.md](REPOSITORY_MAP.md). This map is authoritative; avoid duplicating subsystem code or specifications.
 
 The documents are the durable project memory. Update them when a decision changes; do not rely on chat history as the only record.
 
 ---
-
-## Proof of Concept & Enterprise Customization Readiness
-
-**Current state:** Architecture and research blueprint only. No operational capability is claimed until implemented and tested.
-
-**Readiness path:** documented vision → reproducible PoC → measured validation → independent review → sponsor-backed expansion.
-
-**Changelog**
-- 2026-11-30 — Initial NEXVITA vision and cross-disciplinary architecture documented.
 
 ## Preliminary name-clearance flag
 
@@ -287,14 +261,18 @@ This notice records the stated authorship and project direction. It is not a cla
 
 ## 15. Current executable research slice
 
-The first runnable research slice is being developed on the isolated branch [poc/digital-resilience-lab](https://github.com/zopair/NEXVITA/tree/poc/digital-resilience-lab) and reviewed in [Draft PR #1](https://github.com/zopair/NEXVITA/pull/1). It is not merged into main.
+The current synthetic PoC is merged into `main` and includes:
 
-Current demonstrator scope:
-- Evidence-gated acquisition of synthetic defensive records.
-- SHA-256 record integrity checks and inheritance.
-- Seeded cohort evaluation across known patterns, benign lookalikes, mutations, and unseen families, with SHA-256 scenario manifests and bounded repeated trials.
-- Local append-only JSONL memory events for acquisition, revocation, and parent-specific generation lineage.
+- Evidence-gated GDM acquisition with same-family benign controls.
+- Append-only local GDM ledger with hash-chain and semantic event validation, generation lineage, revocation, and sibling isolation.
+- Evidence provenance, checkpoint verification, and externally governed reviewer/actor allowlists.
+- Synthetic vaccine challenge generation with hard negatives, mutations, and unseen-family cases; the factory does not approve defenses.
+- Synthetic healthcare diagnostics, bounded recovery, organ replacement simulation, and immutable medical-history snapshots.
+- Immune-governed transplant recovery using a verified generation-scoped GDM snapshot.
+- Risk-tiered Immune Maturity Engine checking evidence coverage and permission ceilings. Passing is advisory only; approval is required and execution remains disabled.
 
-**Validation:** 18 unit tests passed in the [GitHub Actions run](https://github.com/zopair/NEXVITA/actions/runs/46447250824). This validates the prototype's specified behavior only. The detector is a simple rule-based simulator; it currently exposes false positives on benign lookalikes and does not generalize to mutated or unseen threats.
+**Latest validation:** 155 tests passed in [GitHub Actions run #150](https://github.com/zopair/NEXVITA/actions/runs/46561693385). Earlier consolidated baseline run #145 passed 136 tests; subsequent runs validated the ledger-backed recovery, semantic ledger checks, and maturity gate.
 
-See [the technical specification](docs/DIGITAL_RESILIENCE_LAB_SPEC.md), [quick start](POC_QUICKSTART.md), and [implementation status](docs/IMPLEMENTATION_STATUS.md) for exact scope and limitations.
+**Limitations:** All cases and outcomes are synthetic. The detector is rule-based, not ML. The ledger is local, unsigned, and single-writer; hashes do not authenticate the writer or prove event truth. Healthcare functionality is not clinical diagnosis or real repair. The maturity gate is not an authorization system and cannot authenticate its externally supplied permission ceiling. No live external systems are accessed or modified.
+
+See [the technical specification](docs/DIGITAL_RESILIENCE_LAB_SPEC.md), [healthcare specification](docs/HEALTHCARE_AND_REGENERATION.md), [immune specification](docs/IMMUNE_SYSTEM.md), and [implementation status](docs/IMPLEMENTATION_STATUS.md) for exact scope and limitations.
