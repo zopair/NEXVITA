@@ -38,7 +38,8 @@ NEXVITA/
 │   ├── README.md
 │   ├── nexvita_immune/        # Canonical immune/GDM PoC
 │   │   └── README.md
-│   └── nexvita_healthcare/    # Synthetic diagnostics, recovery, history, immune integration
+│   ├── nexvita_healthcare/    # Synthetic diagnostics, recovery, history, immune integration
+│   └── nexvita_governance/    # Review-backed, non-executing promotion authorization
 ├── tests/                      # Automated tests; mirror implementation boundaries
 │   └── README.md
 ├── examples/                   # Runnable, bounded demonstrations
@@ -130,10 +131,9 @@ Prefer incremental organization. Do not create speculative code packages for eve
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
 
-- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger, generation lineage, revocation-aware active defense projections, atomic generation snapshots, and verified ledger-head digests.
-- `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
-
 - `src/nexvita_immune/ledger.py`: local append-only GDM event ledger with semantic event validation, generation lineage verification, revocation-aware atomic snapshots, and ledger-head digests.
+- `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
+- `src/nexvita_governance/promotion.py`: promotion-only authorization requiring content-addressed maturity evidence and an allowlisted GitHub review of the exact commit.
 
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts, repeated experiment summaries, and deterministic synthetic vaccine challenge batches.
 - `src/nexvita_immune/maturity.py`: risk-tiered, non-executing capability readiness assessment bound to a verified GDM generation snapshot.
