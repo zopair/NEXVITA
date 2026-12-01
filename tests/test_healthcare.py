@@ -269,6 +269,8 @@ def test_transplant_success_revokes_old_trust_and_preserves_evidence():
     assert result["old_component_trust"] == "revoked"
     assert result["replacement_active"] is True
     assert result["evidence_preserved"] is True
+    assert result["rollback_performed"] is False
+    assert result["side_effects_performed"] is False
 
 
 def test_transplant_failed_cutover_keeps_failed_component_quarantined():
