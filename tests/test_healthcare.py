@@ -471,7 +471,7 @@ def test_staged_transplant_rolls_back_after_partial_cutover_failure():
 
 
 def test_staged_transplant_rejects_cutover_without_rollback_readiness():
-    with pytest.raises(HealthcareSimulationError, match="rollback readiness"):
+    with pytest.raises(HealthcareSimulationError, match="[Rr]ollback readiness"):
         simulate_staged_organ_transplant(
             _failed_component(), _replacement(),
             isolated=True, evidence_preserved=True,
