@@ -203,3 +203,16 @@ Branch: `poc/ledger-backed-immune-recovery`.
 - Added `simulate_immune_governed_transplant_from_ledger(...)` as the preferred canonical recovery entry point; it fails closed on ledger corruption, unknown generations, and missing required defense families.
 - Added tests for generation isolation, revocation, ledger tampering, and receipt provenance.
 - GitHub Actions verification and PR review are pending. This branch is not merged into `main`.
+
+## Ledger-backed generation-scoped recovery — merged into main
+
+- **PR:** [#9](https://github.com/zopair/NEXVITA/pull/9)
+- **Merge commit:** `1be06be8a422cf9c9b98ea077159719350aa04b0`
+- **CI:** [Run #146](https://github.com/zopair/NEXVITA/actions/runs/46560424916) — **141 passed**.
+- `AppendOnlyDefenseLedger.active_defense_snapshot_for_generation(generation)` reads the ledger once, verifies the event chain, and returns the selected generation, active records, and ledger-head digest from that same verified snapshot.
+- Generation replay filters global revocations, prevents sibling-generation leakage, and revalidates active defense record integrity.
+- `simulate_immune_governed_transplant_from_ledger(...)` uses that atomic projection and fails closed on invalid ledgers, unknown generations, or missing required threat families.
+- The transplant receipt binds the selected GDM generation and verified ledger-head digest; the medical-history event references the receipt digest.
+- The ledger remains local, unsigned, and single-writer. Hashes do not authenticate event authors, prove event truth, or provide trusted timestamps.
+
+**Current main verification:** PR #8 CI run #145 passed 136 tests; PR #9 CI run #146 passed 141 tests. No open PRs were present after PR #9 merged.
