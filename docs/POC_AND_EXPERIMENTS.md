@@ -136,3 +136,22 @@ The isolated healthcare history package adds deterministic, synthetic event snap
 - tamper, truncation/count, duplicate, malformed digest, and out-of-order rejection.
 
 Run #131 passed with 129 tests. This validates the PoC's deterministic integrity logic only. It does not authenticate event authors, validate the truth of events, provide a durable database, or constitute a trusted audit archive.
+
+
+## Current consolidated PoC status — 2026-12-01
+
+The immune evidence, provenance, trust-authorization, healthcare diagnostics/recovery, organ-replacement, medical-history, and immune-governed transplant integration stack was promoted to `main` through PR #8. The combined GitHub Actions run #145 passed 136 tests. This is a synthetic software PoC, not production security or healthcare functionality.
+
+### Next experiment — Revocation-aware generational recovery
+
+The next isolated increment, `poc/ledger-backed-immune-recovery`, extends the existing GDM ledger with a generation-scoped active-defense projection. It verifies the ledger chain and active record digests, applies global revocations, and excludes sibling-generation defenses. The healthcare adapter can consume this canonical projection directly, failing closed if a required defense family is missing or the ledger is invalid.
+
+Required tests:
+- inherited defenses are available to descendants;
+- sibling-only defenses never leak across generation branches;
+- a globally revoked defense is excluded from every generation;
+- a generation missing a required defense family cannot pass the immune gate;
+- a tampered ledger or active record fails closed before transplant simulation;
+- successful and failed cutover continue to preserve the defense snapshot and immutable medical history.
+
+This experiment does not make the local unsigned single-writer ledger an authenticated audit system. SHA-256 remains an integrity/tamper-evidence mechanism, not identity authentication or proof of event truth.
