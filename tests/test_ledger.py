@@ -184,3 +184,73 @@ def test_generation_snapshot_binds_active_records_to_verified_ledger_head(tmp_pa
     ]
     assert snapshot["ledger_head_sha256"] == ledger.head_event_sha256
     assert len(snapshot["ledger_head_sha256"]) == 64
+
+
+def _rewrite_chain_after_test_mutation(path):
+    events = [json.loads(line) for line in path.read_text().splitlines()]
+    previous_hash = "0" * 64
+    for event in events:
+        event["previous_event_sha256"] = previous_hash
+        event["event_sha256"] = AppendOnlyDefenseLedger._event_digest(event)
+        previous_hash = event["event_sha256"]
+    path.write_text("\\n".join(json.dumps(event) for event in events) + "\\n")
+
+
+def test_ledger_rejects_unknown_event_type_even_with_recomputed_chain(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    ledger = AppendOnlyDefenseLedger(path)
+    ledger.create_generation("A", parent_generation=None)
+
+    event = json.loads(path.read_text().splitlines()[0])
+    event["event_type"] = "unrecognized_event"
+    path.write_text(json.dumps(event) + "\\n")
+    _rewrite_chain_after_test_mutation(path)
+
+    with pytest.raises(LedgerIntegrityError, match="event type"):
+        AppendOnlyDefenseLedger(path)
+
+
+def test_ledger_rejects_modified_defense_record_even_with_recomputed_chain(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    ledger = AppendOnlyDefenseLedger(path)
+    ledger.create_generation("A", parent_generation=None)
+    ledger.acquire(_validated_record())
+
+    events = [json.loads(line) for line in path.read_text().splitlines()]
+    events[1]["payload"]["record"]["indicator"] = "rewritten-indicator"
+    path.write_text("\\n".join(json.dumps(event) for event in events) + "\\n")
+    _rewrite_chain_after_test_mutation(path)
+
+    with pytest.raises(LedgerIntegrityError, match="defense record"):
+        AppendOnlyDefenseLedger(path)
+
+
+def test_ledger_rejects_sibling_defense_injected_into_generation_manifest(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    ledger = AppendOnlyDefenseLedger(path)
+    ledger.create_generation("A", parent_generation=None)
+    ledger.acquire(_validated_record())
+    ledger.create_generation("B", parent_generation="A")
+    sibling_defense = validate_and_acquire(
+        memory=DefenseMemory(generation="B"),
+        defense_id="LEDGER-SIBLING-ONLY",
+        threat_family="tool-tampering",
+        indicator="schema-drift",
+        evidence_cases=[
+            ThreatCase("s-attack-1", "tool-tampering", "malicious", "schema-drift"),
+            ThreatCase("s-attack-2", "tool-tampering", "malicious", "schema-drift"),
+            ThreatCase("s-benign-1", "tool-tampering", "benign", "documented-call"),
+            ThreatCase("s-benign-2", "tool-tampering", "benign", "stable-call"),
+        ],
+    )
+    ledger.acquire(sibling_defense)
+    sibling = ledger.create_generation("C", parent_generation="A")
+
+    events = [json.loads(line) for line in path.read_text().splitlines()]
+    sibling_event = events[-1]
+    sibling_event["payload"]["inherited_defense_ids"].append("LEDGER-SIBLING-ONLY")
+    path.write_text("\\n".join(json.dumps(event) for event in events) + "\\n")
+    _rewrite_chain_after_test_mutation(path)
+
+    with pytest.raises(LedgerIntegrityError, match="generation inheritance"):
+        AppendOnlyDefenseLedger(path)
