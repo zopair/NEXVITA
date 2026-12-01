@@ -103,7 +103,8 @@ Do not create a second master blueprint, a second immune specification, or a dup
 - `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, allowlisted GitHub commit-actor verification, and GitHub PR review attestation verification.
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts and repeated experiment summaries.
 - `src/nexvita_healthcare/simulation.py`: synthetic health diagnostics, snapshot-bound recovery, and organ-replacement simulation; no live side effects.
-- `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.\n- `src/nexvita_healthcare/immune_recovery.py`: integration adapter gating the existing transplant simulator on canonical GDM record verification and linking its receipt into the existing history owner.
+- `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.
+- `src/nexvita_healthcare/immune_recovery.py`: integration adapter gating the existing transplant simulator on canonical GDM record verification and linking its receipt into the existing history owner.
 - `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, `tests/test_provenance.py`, `tests/test_healthcare.py`, `tests/test_healthcare_history.py`, and `tests/test_immune_recovery.py`: tests for the corresponding code and trust boundaries.
 - `examples/run_generation_demo.py`: runnable experiment entry point.
 - `.github/workflows/immune-poc-tests.yml`: bounded CI test workflow.
