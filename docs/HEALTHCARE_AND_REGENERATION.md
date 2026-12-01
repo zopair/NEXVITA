@@ -155,3 +155,5 @@ The lower-level record-list adapter remains for tests and controlled integration
 
 
 The ledger-backed receipt also records the selected generation identifier and the verified GDM ledger-head digest, so the medical-history event points to a receipt that identifies the precise ledger state used for the immune gate. This remains a hash-based integrity reference, not authentication or trusted time.
+
+The ledger-backed path is now merged into `main` through PR #9. It consumes one atomic generation snapshot containing the active defense records and the verified ledger-head digest, and records both generation and digest in the transplant receipt. The existing record-list entry point remains available for controlled tests but does not independently prove revocation completeness.

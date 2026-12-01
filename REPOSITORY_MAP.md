@@ -127,3 +127,6 @@ Prefer incremental organization. Do not create speculative code packages for eve
 ## 7. Authorship
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger, generation lineage, revocation-aware active defense projections, atomic generation snapshots, and verified ledger-head digests.
+- `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.

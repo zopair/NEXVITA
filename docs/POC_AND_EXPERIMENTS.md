@@ -155,3 +155,9 @@ Required tests:
 - successful and failed cutover continue to preserve the defense snapshot and immutable medical history.
 
 This experiment does not make the local unsigned single-writer ledger an authenticated audit system. SHA-256 remains an integrity/tamper-evidence mechanism, not identity authentication or proof of event truth.
+
+## Revocation-aware generational recovery — merged
+
+The ledger-backed recovery refinement is now in `main` through PR #9. The ledger exposes an atomic generation snapshot that binds active defenses and the verified ledger head from one read. It applies global revocations, preserves sibling-generation isolation, and revalidates active defense digests. Healthcare recovery consumes this snapshot and records the selected generation and ledger-head digest in the transplant receipt.
+
+GitHub Actions run #146 passed 141 tests. This verifies deterministic PoC behavior only; the local ledger remains unsigned and single-writer, and the results are not production security evidence.
