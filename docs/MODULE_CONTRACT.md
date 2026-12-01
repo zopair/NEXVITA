@@ -139,3 +139,8 @@ The validator is static: it does not import, execute, install, or deploy modules
 ## 9. Implementation status
 
 The initial static NMC schema and validator are merged into `main` through PR #18. CI run #154 passed 175 tests. Runtime contract enforcement, dynamic compatibility negotiation, signed artifact provenance, and actual module activation remain future work. The current validator is static and non-executing.
+
+
+## 10. Promotion integration
+
+PR #20 adds `authorize_module_promotion(...)` in the governance package. It composes NMC validation, maturity readiness, actual artifact digest verification, content-addressed evidence provenance, and allowlisted GitHub review. The reviewer must be distinct from the collector and approve the exact commit. The authorization binds the manifest digest, artifact digest, and maturity report digest. It authorizes promotion review only and does not activate or execute a module. CI run #156 passed 182 tests.
