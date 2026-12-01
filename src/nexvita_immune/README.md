@@ -24,3 +24,6 @@ The ledger also exposes a verified `head_event_sha256` property. The healthcare 
 
 
 For callers that need both data and provenance from the same read, use `active_defense_snapshot_for_generation(generation)`. It reads the ledger once, verifies that exact event list, and returns the generation, active records, and ledger-head digest derived from the same snapshot. The simpler `active_defenses_for_generation` method returns only the active records.
+
+
+- `experiment.py` also provides `build_synthetic_vaccine_batch(seed, threat_family)`: deterministic synthetic challenge generation with malicious positives, same-family benign hard negatives, ordinary benign controls, mutated variants, and unseen-family cases. It creates evidence inputs only; it does not validate or admit a defense.
