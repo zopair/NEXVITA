@@ -372,7 +372,8 @@ def simulate_organ_transplant(
         "failed_component_id": failed_id,
         "replacement_component_id": replacement_id,
         "status": status,
-        "old_component_trust": "revoked",
+        # Keep the failed component quarantined until replacement cutover succeeds.
+        "old_component_trust": "revoked" if status == "completed" else "quarantined",
         "replacement_active": replacement_active,
         "state_migrated": state_migration_compatible and cutover_passes,
         "service_state": service_state,
