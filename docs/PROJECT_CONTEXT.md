@@ -263,6 +263,13 @@ The synthetic vaccine challenge factory is merged through PR #13; CI run #149 pa
 The Immune Maturity Engine is merged through PR #14 as `7481ebe4ad623564f155947756632eb1eb7dd59e`; CI run #150 passed 155 tests. It assesses risk-tiered evidence coverage and permission ceilings against a verified GDM generation snapshot. It always requires separate approval and never authorizes execution. The permission ceiling remains externally governed input and is not authenticated by the PoC.
 
 
-## GitHub-reviewed promotion gate — pending branch
+## GitHub-reviewed promotion gate — merged into main
 
 The isolated `poc/github-reviewed-promotion-gate` branch adds a narrow Evidence & Governance Center slice. It binds a ready maturity report to its provenance digest and an allowlisted GitHub PR approval on the exact commit. The reviewer must be distinct from the collector. A successful attestation authorizes promotion review only; it never permits execution or deployment. GitHub account attribution does not prove legal identity or organizational independence. CI/PR review is pending.
+
+
+## Evidence & Governance Center — promotion review gate merged
+
+PR #16 is merged into `main` as `77c894ea1d0c9ee217af3b438d8f3cb00e5b51c6`. GitHub Actions run #152 passed 163 tests: https://github.com/zopair/NEXVITA/actions/runs/46562347880.
+
+The new `src/nexvita_governance/promotion.py` composes the canonical maturity report, evidence provenance, and GitHub review verifier. It requires an accepted evidence record bound to the exact maturity report digest and an allowlisted reviewer distinct from the collector, with approval attached to the exact repository, PR, and commit. The result authorizes promotion review only; it never executes or deploys a capability. GitHub account attribution does not prove legal identity or organizational independence.
