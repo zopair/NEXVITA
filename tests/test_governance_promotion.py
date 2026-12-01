@@ -161,3 +161,15 @@ def test_evidence_must_bind_exact_maturity_report_digest(tmp_path):
 
     with pytest.raises(PromotionAuthorizationError, match="evidence provenance"):
         _authorize(report, evidence=evidence)
+
+
+def test_forged_ready_flag_cannot_override_failed_coverage(tmp_path):
+    report = _ready_report(tmp_path)
+    report["coverage"]["tool-tampering"]["passed"] = False
+    payload = {key: value for key, value in report.items() if key != "report_sha256"}
+    report["report_sha256"] = sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+
+    with pytest.raises(PromotionAuthorizationError, match="not promotion eligible"):
+        _authorize(report)
