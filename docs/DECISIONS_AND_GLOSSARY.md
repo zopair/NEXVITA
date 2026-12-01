@@ -21,13 +21,15 @@
 | D-016 | First PoC GDM persistence | Single-writer local JSONL append-only event ledger with SHA-256 chaining, acquisition, revocation, and parent-specific generation snapshots; unsigned and not a distributed audit system | PoC implementation |
 | D-017 | Reproducible synthetic evaluation | Seeded scenario manifests and bounded repeated cohorts; these diversify synthetic inputs but are not independent real-world evidence or confidence intervals | PoC implementation |
 | D-018 | Repository section ownership | Organize the full four-system architecture into named sections with a charter per section; preserve existing canonical code and documents, and prohibit parallel duplicate implementations | Confirmed |
-| D-019 | Evidence provenance and checkpoint trust boundary | Evidence records use source/content/collector/reviewer metadata and SHA-256; GDM checkpoints bind exact ledger bytes and event head; GitHub anchoring is accepted only with GitHub-reported valid commit signature and exact committed manifest. SHA-256 alone does not authenticate source or reviewer identity. | Implemented in isolated PoC branch; CI pending |
+| D-019 | Evidence provenance and checkpoint trust boundary | Evidence records use source/content/collector/reviewer metadata and SHA-256; GDM checkpoints bind exact ledger bytes and event head; GitHub anchoring is accepted only with GitHub-reported valid commit signature and exact committed manifest. SHA-256 alone does not authenticate source or reviewer identity. | Implemented in isolated PR #3; CI passed |
+
+| D-020 | External trust authorization policy | Checkpoint commit actors and evidence reviewers must be matched by stable numeric GitHub account IDs against externally governed, repository-scoped allowlists. The protected system cannot modify its own trust policy; collector/reviewer separation is enforced for GitHub review receipts. GitHub API account attribution is not legal identity or proof of organizational independence. | Implemented as a PoC policy contract/helper on isolated PR #4; CI passed |
 
 ## 2. Open decisions
 - Exact threat and capability risk tiers.
 - Quantitative pass thresholds for each experiment.
 - NMC JSON Schema and compatibility policy.
-- Independent evidence signing, signer identity, trusted timestamps, and external anchoring (the local JSONL ledger is implemented only as an unsigned PoC).
+- Cryptographic key-to-account ownership proof, independent trusted timestamps, external anchoring beyond GitHub, and operational governance/rotation of allowlists (the local JSONL ledger remains unsigned).
 - Which organs require redundancy in the first prototype.
 - Human approval thresholds and emergency authority.
 - Local model adoption, if any, after license and hardware review.
@@ -53,7 +55,7 @@
 - **Scenario Manifest:** canonical digest of a seeded synthetic cohort set used to identify reproducible experiment inputs.
 - **Evidence Provenance Record:** content-addressed metadata describing evidence source, collection, and review state; it does not authenticate identity by itself.
 - **GDM Checkpoint:** content-addressed snapshot of a verified local ledger's bytes, event count, and event-chain head.
-- **GitHub Signed-Commit Anchor:** a checkpoint file committed in a GitHub commit whose signature GitHub reports as valid; signer authorization remains separate.
+- **GitHub Signed-Commit Anchor:** a checkpoint file committed in a GitHub commit whose signature GitHub reports as valid and whose GitHub-associated author/committer account is allowlisted; this does not prove legal identity or key ownership.\n- **Trust Authorization Policy:** externally governed, repository-scoped allowlists of numeric GitHub account IDs for checkpoint commit actors and evidence reviewers.\n- **GitHub Review Attestation:** a GitHub-attributed PR review bound to an allowlisted reviewer account, exact PR, commit SHA, review state, and evidence reviewer_id.
 - **Generation:** versioned successor inheriting approved artifacts and validated defensive memory.
 
 ## 4. Terminology discipline

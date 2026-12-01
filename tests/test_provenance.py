@@ -12,6 +12,7 @@ from nexvita_immune.provenance import (
     verify_checkpoint_manifest,
     verify_evidence_provenance,
     verify_github_signed_checkpoint_anchor,
+    verify_github_review_attestation,
 )
 
 
@@ -51,6 +52,8 @@ def _github_commit(manifest, path="artifacts/checkpoints/checkpoint.json"):
     return {
         "sha": commit_sha,
         "html_url": f"https://github.com/zopair/NEXVITA/commit/{commit_sha}",
+        "author": {"id": 501, "login": "trusted-maintainer"},
+        "committer": {"id": 501, "login": "trusted-maintainer"},
         "commit": {"verification": {"verified": True, "reason": "valid"}},
         "files": [{"filename": path}],
     }
@@ -224,7 +227,8 @@ def test_github_anchor_requires_a_github_verified_signature(tmp_path):
     receipt = verify_github_signed_checkpoint_anchor(
         manifest,
         repository_full_name="zopair/NEXVITA",
-        checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+        authorized_signer_account_ids=[501],
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
         checkpoint_file_content=content,
         commit_payload=_github_commit(manifest),
     )
@@ -243,6 +247,7 @@ def test_github_anchor_rejects_unsigned_commit(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -259,6 +264,7 @@ def test_github_anchor_rejects_commit_from_another_repository(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -275,6 +281,7 @@ def test_github_anchor_rejects_commit_without_checkpoint_file(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -290,6 +297,7 @@ def test_github_anchor_rejects_changed_checkpoint_content(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(changed),
             commit_payload=_github_commit(manifest),
@@ -308,6 +316,7 @@ def test_github_anchor_rejects_unsafe_checkpoint_paths(tmp_path, unsafe_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path=unsafe_path,
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
@@ -323,6 +332,7 @@ def test_github_anchor_rejects_invalid_manifest_digest(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
@@ -391,6 +401,7 @@ def test_github_anchor_rejects_malformed_commit_sha(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -407,6 +418,7 @@ def test_github_anchor_rejects_missing_signature_metadata(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=payload,
@@ -422,6 +434,7 @@ def test_github_anchor_rejects_non_integer_event_count(tmp_path):
         verify_github_signed_checkpoint_anchor(
             manifest,
             repository_full_name="zopair/NEXVITA",
+            authorized_signer_account_ids=[501],
             checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
             checkpoint_file_content=json.dumps(manifest),
             commit_payload=_github_commit(manifest),
@@ -436,8 +449,290 @@ def test_json_schemas_are_valid_and_closed_objects():
     checkpoint = json.loads(
         (root / "contracts" / "gdm-checkpoint.schema.json").read_text()
     )
+    trust_policy = json.loads(
+        (root / "contracts" / "trust-authorization-policy.schema.json").read_text()
+    )
 
     assert evidence["additionalProperties"] is False
     assert checkpoint["additionalProperties"] is False
+    assert trust_policy["additionalProperties"] is False
+    assert trust_policy["properties"]["authorized_reviewer_account_ids"]["minItems"] == 1
     assert "record_sha256" in evidence["required"]
     assert "checkpoint_sha256" in checkpoint["required"]
+
+
+
+def _github_review(
+    *,
+    reviewer_id=101,
+    reviewer_login="independent-reviewer",
+    state="APPROVED",
+    pull_number=7,
+    review_id=9001,
+):
+    return {
+        "id": review_id,
+        "user": {"id": reviewer_id, "login": reviewer_login},
+        "state": state,
+        "submitted_at": TIMESTAMP,
+        "commit_id": "b" * 40,
+        "html_url": (
+            f"https://github.com/zopair/NEXVITA/pull/{pull_number}"
+            f"#pullrequestreview-{review_id}"
+        ),
+        "pull_request_url": (
+            f"https://api.github.com/repos/zopair/NEXVITA/pulls/{pull_number}"
+        ),
+    }
+
+
+
+def _review_evidence(
+    *,
+    reviewer_id="independent-reviewer",
+    review_status="accepted",
+    collector_account_id=303,
+):
+    return _evidence(
+        collector_id=f"github:{collector_account_id}",
+        review_status=review_status,
+        reviewer_id=reviewer_id,
+        reviewed_at_utc=TIMESTAMP,
+    )
+
+
+def test_github_review_attestation_accepts_an_authorized_independent_approver():
+    receipt = verify_github_review_attestation(
+        repository_full_name="zopair/NEXVITA",
+        pull_request_number=7,
+        allowed_reviewer_account_ids=[101, 202],
+        collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
+        expected_commit_sha="b" * 40,
+        review_payload=_github_review(),
+    )
+
+    assert receipt["reviewer_account_id"] == 101
+    assert receipt["reviewer_login"] == "independent-reviewer"
+    assert receipt["review_status"] == "accepted"
+    assert receipt["commit_sha"] == "b" * 40
+
+
+def test_github_review_attestation_accepts_authorized_rejection():
+    receipt = verify_github_review_attestation(
+        repository_full_name="zopair/NEXVITA",
+        pull_request_number=7,
+        allowed_reviewer_account_ids=[101],
+        collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="rejected", collector_account_id=303),
+        expected_commit_sha="b" * 40,
+        review_payload=_github_review(state="CHANGES_REQUESTED"),
+    )
+
+    assert receipt["review_status"] == "rejected"
+
+
+def test_github_review_attestation_rejects_an_unauthorized_account():
+    with pytest.raises(ProvenanceError, match="not authorized"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[202],
+            collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
+            expected_commit_sha="b" * 40,
+            review_payload=_github_review(),
+        )
+
+
+def test_github_review_attestation_rejects_self_review():
+    with pytest.raises(ProvenanceError, match="collector cannot review"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=101,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=101),
+            expected_commit_sha="b" * 40,
+            review_payload=_github_review(),
+        )
+
+
+def test_github_review_attestation_rejects_wrong_review_state():
+    with pytest.raises(ProvenanceError, match="does not match"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
+            expected_commit_sha="b" * 40,
+            review_payload=_github_review(state="COMMENTED"),
+        )
+
+
+def test_github_review_attestation_rejects_wrong_pull_request():
+    with pytest.raises(ProvenanceError, match="pull request URL"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
+            expected_commit_sha="b" * 40,
+            review_payload=_github_review(pull_number=8),
+        )
+
+
+def test_github_review_attestation_rejects_malformed_commit_sha():
+    payload = _github_review()
+    payload["commit_id"] = "not-a-commit"
+
+    with pytest.raises(ProvenanceError, match="commit SHA"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
+            expected_commit_sha="b" * 40,
+            review_payload=payload,
+        )
+
+
+def test_github_review_attestation_rejects_missing_account_identity():
+    payload = _github_review()
+    payload["user"] = {"login": "independent-reviewer"}
+
+    with pytest.raises(ProvenanceError, match="numeric account ID"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
+            expected_commit_sha="b" * 40,
+            review_payload=payload,
+        )
+
+
+
+def test_github_anchor_requires_an_allowlisted_commit_actor(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    with pytest.raises(ProvenanceError, match="not authorized"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=_github_commit(manifest),
+            authorized_signer_account_ids=[999],
+        )
+
+
+def test_github_anchor_rejects_author_committer_identity_mismatch(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    payload = _github_commit(manifest)
+    payload["committer"]["id"] = 999
+
+    with pytest.raises(ProvenanceError, match="must match"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=payload,
+            authorized_signer_account_ids=[501, 999],
+        )
+
+
+def test_github_anchor_rejects_empty_signer_policy(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+
+    with pytest.raises(ProvenanceError, match="allowlist"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=_github_commit(manifest),
+            authorized_signer_account_ids=[],
+        )
+
+
+def test_github_anchor_rejects_missing_commit_actor_identity(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    manifest = _checkpoint(path)
+    payload = _github_commit(manifest)
+    payload["author"] = None
+
+    with pytest.raises(ProvenanceError, match="numeric author"):
+        verify_github_signed_checkpoint_anchor(
+            manifest,
+            repository_full_name="zopair/NEXVITA",
+            checkpoint_file_path="artifacts/checkpoints/checkpoint.json",
+            checkpoint_file_content=json.dumps(manifest),
+            commit_payload=payload,
+            authorized_signer_account_ids=[501],
+        )
+
+
+
+def test_github_review_attestation_must_match_evidence_reviewer_id():
+    with pytest.raises(ProvenanceError, match="does not match the evidence reviewer_id"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="different-reviewer", review_status="accepted", collector_account_id=303),
+            expected_commit_sha="b" * 40,
+            review_payload=_github_review(),
+        )
+
+
+
+def test_github_review_attestation_rejects_a_different_commit():
+    with pytest.raises(ProvenanceError, match="expected commit SHA"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            evidence_record=_review_evidence(reviewer_id="independent-reviewer", review_status="accepted", collector_account_id=303),
+            expected_commit_sha="c" * 40,
+            review_payload=_github_review(),
+        )
+
+
+
+def test_github_review_attestation_rejects_invalid_evidence_record():
+    record = _review_evidence()
+    record["reviewer_id"] = "tampered-reviewer"
+
+    with pytest.raises(ProvenanceError, match="Evidence provenance record is invalid"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=303,
+            evidence_record=record,
+            expected_commit_sha="b" * 40,
+            review_payload=_github_review(),
+        )
+
+
+def test_github_review_attestation_rejects_collector_record_mismatch():
+    with pytest.raises(ProvenanceError, match="recorded collector_id"):
+        verify_github_review_attestation(
+            repository_full_name="zopair/NEXVITA",
+            pull_request_number=7,
+            allowed_reviewer_account_ids=[101],
+            collector_account_id=999,
+            evidence_record=_review_evidence(),
+            expected_commit_sha="b" * 40,
+            review_payload=_github_review(),
+        )

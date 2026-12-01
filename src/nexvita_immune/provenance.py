@@ -256,6 +256,7 @@ def verify_github_signed_checkpoint_anchor(
     checkpoint_file_path: str,
     checkpoint_file_content: str,
     commit_payload: dict[str, Any],
+    authorized_signer_account_ids: list[int],
 ) -> dict[str, Any]:
     """Verify GitHub's signed-commit attestation and the exact committed manifest.
 
@@ -301,6 +302,35 @@ def verify_github_signed_checkpoint_anchor(
         raise ProvenanceError("GitHub commit SHA is invalid")
     if commit_payload.get("html_url") != f"https://github.com/{repo}/commit/{commit_sha}":
         raise ProvenanceError("GitHub commit URL does not match the requested repository")
+    if (
+        not isinstance(authorized_signer_account_ids, list)
+        or not authorized_signer_account_ids
+        or any(
+            not isinstance(account_id, int)
+            or isinstance(account_id, bool)
+            or account_id <= 0
+            for account_id in authorized_signer_account_ids
+        )
+        or len(set(authorized_signer_account_ids)) != len(authorized_signer_account_ids)
+    ):
+        raise ProvenanceError("Authorized signer allowlist must contain unique positive GitHub account IDs")
+    author = commit_payload.get("author")
+    committer = commit_payload.get("committer")
+    author_id = author.get("id") if isinstance(author, dict) else None
+    committer_id = committer.get("id") if isinstance(committer, dict) else None
+    if (
+        not isinstance(author_id, int)
+        or isinstance(author_id, bool)
+        or author_id <= 0
+        or not isinstance(committer_id, int)
+        or isinstance(committer_id, bool)
+        or committer_id <= 0
+    ):
+        raise ProvenanceError("GitHub commit must identify numeric author and committer account IDs")
+    if author_id != committer_id:
+        raise ProvenanceError("GitHub commit author and committer accounts must match")
+    if author_id not in authorized_signer_account_ids:
+        raise ProvenanceError("GitHub commit actor is not authorized by the signer policy")
     commit = commit_payload.get("commit")
     verification = commit.get("verification") if isinstance(commit, dict) else None
     if not isinstance(verification, dict) or verification.get("verified") is not True:
@@ -323,5 +353,127 @@ def verify_github_signed_checkpoint_anchor(
         "checkpoint_file_path": path,
         "checkpoint_sha256": manifest["checkpoint_sha256"],
         "signature_verified_by_github": True,
-        "identity_scope": "GitHub-verified commit signer; reviewer authorization remains separate",
+        "authorized_github_account_id": author_id,
+        "identity_scope": (
+            "GitHub-associated commit author/committer account matched an explicit allowlist; "
+            "this is not proof of legal identity or organizational independence"
+        ),
+    }
+
+
+
+def verify_github_review_attestation(
+    *,
+    repository_full_name: str,
+    pull_request_number: int,
+    allowed_reviewer_account_ids: list[int],
+    collector_account_id: int,
+    evidence_record: dict[str, Any],
+    expected_commit_sha: str,
+    review_payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Verify a GitHub PR review against an externally governed reviewer allowlist.
+
+    The GitHub API response is checked against the complete content-addressed
+    evidence record, an externally governed reviewer allowlist, and the exact
+    expected commit. It does not establish legal identity, organizational
+    independence, or a separate cryptographic reviewer signature.
+    """
+    repo = _require_text(repository_full_name, "repository_full_name")
+    if "/" not in repo or repo.startswith("/") or repo.endswith("/"):
+        raise ProvenanceError("repository_full_name must use owner/name form")
+    if (
+        not isinstance(pull_request_number, int)
+        or isinstance(pull_request_number, bool)
+        or pull_request_number <= 0
+    ):
+        raise ProvenanceError("pull_request_number must be a positive integer")
+    if (
+        not isinstance(allowed_reviewer_account_ids, list)
+        or not allowed_reviewer_account_ids
+        or any(
+            not isinstance(account_id, int)
+            or isinstance(account_id, bool)
+            or account_id <= 0
+            for account_id in allowed_reviewer_account_ids
+        )
+        or len(set(allowed_reviewer_account_ids)) != len(allowed_reviewer_account_ids)
+    ):
+        raise ProvenanceError("Reviewer policy must contain unique positive GitHub account IDs")
+    if (
+        not isinstance(collector_account_id, int)
+        or isinstance(collector_account_id, bool)
+        or collector_account_id <= 0
+    ):
+        raise ProvenanceError("collector_account_id must be a positive GitHub account ID")
+    if not verify_evidence_provenance(evidence_record):
+        raise ProvenanceError("Evidence provenance record is invalid")
+    expected_reviewer = _require_text(evidence_record.get("reviewer_id"), "evidence reviewer_id")
+    expected_review_status = evidence_record.get("review_status")
+    if expected_review_status not in {"accepted", "rejected"}:
+        raise ProvenanceError("Evidence record must be accepted or rejected before review attestation")
+    if evidence_record.get("collector_id") != f"github:{collector_account_id}":
+        raise ProvenanceError("Evidence collector account does not match the recorded collector_id")
+    if not isinstance(expected_commit_sha, str) or not _HEX_40.fullmatch(expected_commit_sha):
+        raise ProvenanceError("expected_commit_sha must be a valid commit SHA")
+    if not isinstance(review_payload, dict):
+        raise ProvenanceError("GitHub review response must be an object")
+
+    review_id = review_payload.get("id")
+    if not isinstance(review_id, int) or isinstance(review_id, bool) or review_id <= 0:
+        raise ProvenanceError("GitHub review ID must be a positive integer")
+    user = review_payload.get("user")
+    reviewer_id = user.get("id") if isinstance(user, dict) else None
+    reviewer_login = user.get("login") if isinstance(user, dict) else None
+    if (
+        not isinstance(reviewer_id, int)
+        or isinstance(reviewer_id, bool)
+        or reviewer_id <= 0
+    ):
+        raise ProvenanceError("GitHub review must identify a numeric account ID")
+    reviewer_login = _require_text(reviewer_login, "reviewer login")
+    if reviewer_login != expected_reviewer:
+        raise ProvenanceError("GitHub reviewer account does not match the evidence reviewer_id")
+    if reviewer_id == collector_account_id:
+        raise ProvenanceError("Evidence collector cannot review their own evidence")
+    if reviewer_id not in allowed_reviewer_account_ids:
+        raise ProvenanceError("GitHub reviewer account is not authorized by the reviewer policy")
+
+    expected_state = "APPROVED" if expected_review_status == "accepted" else "CHANGES_REQUESTED"
+    if review_payload.get("state") != expected_state:
+        raise ProvenanceError("GitHub review state does not match the requested evidence decision")
+
+    commit_sha = review_payload.get("commit_id")
+    if not isinstance(commit_sha, str) or not _HEX_40.fullmatch(commit_sha):
+        raise ProvenanceError("GitHub review commit SHA is invalid")
+    if commit_sha != expected_commit_sha:
+        raise ProvenanceError("GitHub review is not attached to the expected commit SHA")
+    submitted_at = _require_utc_timestamp(review_payload.get("submitted_at"), "submitted_at")
+    expected_api_url = (
+        f"https://api.github.com/repos/{repo}/pulls/{pull_request_number}"
+    )
+    expected_html_url = (
+        f"https://github.com/{repo}/pull/{pull_request_number}"
+        f"#pullrequestreview-{review_id}"
+    )
+    if review_payload.get("pull_request_url") != expected_api_url:
+        raise ProvenanceError("GitHub review pull request URL does not match the requested PR")
+    if review_payload.get("html_url") != expected_html_url:
+        raise ProvenanceError("GitHub review HTML URL does not match the requested PR")
+
+    return {
+        "attestation_type": "github_pull_request_review",
+        "repository": repo,
+        "pull_request_number": pull_request_number,
+        "review_id": review_id,
+        "reviewer_account_id": reviewer_id,
+        "reviewer_login": reviewer_login,
+        "review_status": expected_review_status,
+        "review_state": expected_state,
+        "commit_sha": commit_sha,
+        "submitted_at_utc": submitted_at,
+        "identity_scope": (
+            "GitHub-attributed reviewer account matched an externally governed allowlist; "
+            "not proof of legal identity or organizational independence"
+        ),
     }

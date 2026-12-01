@@ -5,7 +5,7 @@
 ## Module ownership
 - `memory.py`: threat cases, defense records, candidate validation, hashes, in-memory inheritance.
 - `ledger.py`: append-only local JSONL GDM event log, revocation, generation lineage, replay integrity.
-- `provenance.py`: content-addressed evidence provenance, local checkpoint snapshots, and GitHub signed-commit anchor verification.
+- `provenance.py`: content-addressed evidence provenance, local checkpoint snapshots, allowlisted GitHub checkpoint commit actors, and GitHub PR review attestations.
 - `experiment.py`: seeded synthetic cohorts and bounded repeated summaries.
 - `__init__.py`: public package exports.
 

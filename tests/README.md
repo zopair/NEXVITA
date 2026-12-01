@@ -6,7 +6,7 @@
 - `test_immune_memory.py` tests candidate validation, integrity, and memory behavior.
 - `test_ledger.py` tests append-only history, replay integrity, revocation, and generation lineage.
 - `test_experiment.py` tests seeded cohorts, controls, known limitations, and repeated summaries.
-- `test_provenance.py` tests evidence provenance, GDM checkpoint integrity, and GitHub anchor rejection/acceptance boundaries.
+- `test_provenance.py` tests evidence provenance, GDM checkpoint integrity, allowlisted checkpoint commit actors, and GitHub PR review attestation boundaries.
 
 ## Rules
 - Add or extend tests in the existing suite that owns the behavior; do not create a duplicate test file for the same contract.

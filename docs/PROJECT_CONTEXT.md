@@ -153,3 +153,21 @@ The work is not yet validated until its GitHub Actions run completes. The helper
 ## Completed 50-task engineering batch (2026-11-30)
 
 The evidence provenance and GDM checkpoint foundation has a recorded 50-task execution ledger: [EXECUTION_BATCH_50.md](EXECUTION_BATCH_50.md). PR #3 is draft and targets `poc/evidence-quality-gates`; it is not merged. The latest code/test revision passed the bounded pytest workflow in run #78: https://github.com/zopair/NEXVITA/actions/runs/46465206701. The later task-ledger commit is documentation-only. `main` remains unchanged.
+
+
+
+## Trusted reviewer and checkpoint actor authorization (2026-11-30)
+
+The next isolated increment is `poc/trusted-reviewer-authorization`, Draft PR #4 targeting `poc/evidence-provenance-checkpoints`:
+https://github.com/zopair/NEXVITA/pull/4
+
+It extends the canonical provenance module with:
+- an externally governed, repository-scoped allowlist of numeric GitHub account IDs for checkpoint commit actors;
+- a requirement that GitHub report a valid commit signature and that the API-associated author and committer account IDs match and be allowlisted;
+- GitHub PR review attestation verification bound to the complete verified evidence record, reviewer account allowlist, collector account binding, exact PR, record-derived review state, and exact expected commit SHA;
+- `contracts/trust-authorization-policy.schema.json`.
+
+GitHub Actions run #104 passed with 86 tests on code/test revision `38761faf6bc5cc7407503de38d7c1be36d9ada2f`:
+https://github.com/zopair/NEXVITA/actions/runs/46468292983
+
+These controls do not establish legal identity, organizational independence, or cryptographic key ownership. The trust allowlists must be governed outside the protected system. The helpers perform no network access; callers must supply genuine GitHub API responses obtained over HTTPS. The local ledger remains unsigned and single-writer. PR #4 is unmerged; `main` is unchanged.
