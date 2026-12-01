@@ -17,7 +17,7 @@
 - Sponsor and impact strategy documenting public funded-program precedents and evaluation lessons.
 - Technical specification and local quick-start guide.
 - Synthetic threat-case and defensive-record data models.
-- Evidence-gated candidate validation with minimum sample and false-positive thresholds.
+- Evidence-gated candidate validation with minimum malicious samples, minimum same-family benign controls, and family-specific false-positive thresholds.
 - Canonical SHA-256 integrity verification for defense records.
 - In-memory inheritance of validated and integrity-verified defenses.
 - Seeded synthetic cohorts with SHA-256 scenario-manifest digests for known patterns, benign lookalikes, mutations, and unseen families.
@@ -56,10 +56,18 @@ These deterministic synthetic results expose limitations rather than proving rea
 - No live health monitoring, containment, repair, or organ replacement is implemented.
 - No external systems, network targets, malware, credentials, or production data are used.
 
+## Current evidence-quality refinement
+
+- Candidate admission requires a configurable minimum of benign controls from the same threat family as the proposed defense.
+- False-positive rate is calculated against those same-family controls; unrelated benign cases cannot dilute the denominator.
+- Missing same-family controls fail closed rather than being treated as a zero false-positive rate.
+- The detector remains substring-based and still produces false positives on quoted/lookalike inputs; this change strengthens admission evidence, not detector accuracy.
+- Defense records now use schema version 1.1 and include the same-family benign-control count.
+
 ## Next milestone
 
-1. Improve lookalike resistance and evidence quality without hiding the current detector's limitations.
-2. Add independently verifiable evidence provenance and external anchoring for ledger checkpoints.
+1. Verify the evidence-quality gate in CI and expand scenario diversity.
+2. Design independently verifiable evidence provenance and external checkpoint anchoring; SHA-256 alone is not authentication.
 3. Add bounded healthcare diagnosis and recovery simulations only after the memory and experiment foundations are stable.
 
 ---

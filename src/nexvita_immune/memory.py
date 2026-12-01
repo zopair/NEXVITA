@@ -26,6 +26,7 @@ class DefenseRecord:
     indicator: str
     evidence_case_ids: tuple[str, ...]
     threat_cases: int
+    benign_cases: int
     false_positive_rate: float
     validated: bool
     source_generation: str
@@ -95,6 +96,7 @@ def validate_and_acquire(
     evidence_cases: Iterable[ThreatCase],
     minimum_threat_cases: int = 2,
     maximum_false_positive_rate: float = 0.0,
+    minimum_benign_cases: int = 2,
 ) -> DefenseRecord:
     """Validate a candidate against supplied synthetic cases before admission.
 
@@ -102,8 +104,10 @@ def validate_and_acquire(
     false positives among benign cases. It is deliberately conservative.
     """
     cases = tuple(evidence_cases)
-    if minimum_threat_cases < 1:
-        raise ValueError("minimum_threat_cases must be at least 1")
+    if isinstance(minimum_threat_cases, bool) or not isinstance(minimum_threat_cases, int) or minimum_threat_cases < 1:
+        raise ValueError("minimum_threat_cases must be a positive integer")
+    if isinstance(minimum_benign_cases, bool) or not isinstance(minimum_benign_cases, int) or minimum_benign_cases < 1:
+        raise ValueError("minimum_benign_cases must be a positive integer")
     if not 0.0 <= maximum_false_positive_rate <= 1.0:
         raise ValueError("maximum_false_positive_rate must be between 0 and 1")
     if not defense_id.strip() or not threat_family.strip() or not indicator:
@@ -115,15 +119,16 @@ def validate_and_acquire(
         case for case in cases
         if case.label == "malicious" and case.family == threat_family
     ]
-    benign = [case for case in cases if case.label == "benign"]
+    benign = [case for case in cases if case.label == "benign" and case.family == threat_family]
     if any(case.label not in {"malicious", "benign"} for case in cases):
         raise ValueError("Case labels must be malicious or benign")
 
     true_matches = sum(indicator in case.signal for case in malicious)
     false_matches = sum(indicator in case.signal for case in benign)
-    false_positive_rate = false_matches / len(benign) if benign else 0.0
+    false_positive_rate = false_matches / len(benign) if benign else 1.0
     validated = (
         len(malicious) >= minimum_threat_cases
+        and len(benign) >= minimum_benign_cases
         and true_matches == len(malicious)
         and false_positive_rate <= maximum_false_positive_rate
     )
@@ -134,10 +139,11 @@ def validate_and_acquire(
         "indicator": indicator,
         "evidence_case_ids": tuple(case.case_id for case in cases),
         "threat_cases": len(malicious),
+        "benign_cases": len(benign),
         "false_positive_rate": false_positive_rate,
         "validated": validated,
         "source_generation": memory.generation,
-        "schema_version": "1.0",
+        "schema_version": "1.1",
     }
     canonical = json.dumps(
         payload, sort_keys=True, separators=(",", ":")

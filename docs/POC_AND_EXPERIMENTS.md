@@ -29,7 +29,11 @@ Connect the organs using NMC and the orchestrator. Test governance and failure a
 
 The first branch-level demonstrator includes evidence-gated synthetic defense records, in-memory inheritance, cohort evaluation, a local JSONL append-only ledger, revocation events, parent-specific generation snapshots, seeded scenario manifests, and bounded repeated runs. It remains a rule-based simulator.
 
-The current cohorts expose known false positives on benign same-family lookalikes and no generalization to the tested mutations or unseen families. The ledger is unsigned and single-writer. See the technical specification and implementation status for exact test and verification records.
+The current cohorts expose known false positives on benign same-family lookalikes and no generalization to the tested mutations or unseen families. Defense admission now additionally requires a minimum same-family benign control cohort; unrelated benign cases cannot stand in for those controls. This is an evidence-quality gate, not a detector accuracy improvement. The ledger is unsigned and single-writer. See the technical specification and implementation status for exact test and verification records.
+
+### Evidence admission gate
+
+A candidate defense must be evaluated against both malicious examples and a configurable minimum number of benign examples from the same threat family. The false-positive denominator uses only those same-family benign controls. Missing controls fail closed; unrelated benign samples do not dilute the measured rate. The current detector remains substring-based, so passing this admission gate does not establish semantic understanding or eliminate lookalike false positives.
 
 ## 3. Experiment A — Immune Generational Memory Test
 **Hypothesis:** inheriting validated defensive memory reduces rediscovery effort and improves response to previously validated threat families without unacceptable false positives.
