@@ -1,6 +1,7 @@
 """NEXVITA evidence-based governance PoC."""
 
 from .module_contract import validate_module_manifest
+from .generation_manager import GenerationPlanError, build_successor_generation_plan
 from .capability_factory import (
     CapabilityFactoryError,
     finalize_capability_manifest,
@@ -13,6 +14,8 @@ from .promotion import (
 )
 
 __all__ = [
+    "GenerationPlanError",
+    "build_successor_generation_plan",
     "CapabilityFactoryError",
     "generate_capability_scaffold",
     "finalize_capability_manifest",
