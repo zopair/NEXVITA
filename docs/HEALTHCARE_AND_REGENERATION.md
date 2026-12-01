@@ -145,3 +145,13 @@ Draft PR #7 adds `src/nexvita_healthcare/immune_recovery.py` as a narrow adapter
 - A failed cutover remains in safe degraded isolation; the compromised component's trust remains revoked.
 
 The adapter does not own, duplicate, or persist GDM. Callers must supply active records from the canonical GDM owner (for example, the existing ledger's active-defense projection). It verifies record integrity and declared family coverage but cannot independently prove that a caller omitted no revoked records or authenticate the caller. SHA-256 is integrity evidence, not authentication. All behavior remains synthetic and reports no live side effects.
+
+
+## 15. Ledger-backed immune readiness (2026-12-01)
+
+The ledger-backed entry point `simulate_immune_governed_transplant_from_ledger(...)` now obtains the defense snapshot from `AppendOnlyDefenseLedger.active_defenses_for_generation(generation)` rather than trusting a caller-assembled list. The ledger verifies its hash chain, replays the requested generation lineage, excludes globally revoked defenses, and rechecks the validated flag and digest of each active record. The transplant gate then checks the required threat-family coverage before simulation.
+
+The lower-level record-list adapter remains for tests and controlled integrations. It cannot prove caller completeness; use the ledger-backed entry point for the canonical local PoC path. The ledger remains unsigned, single-writer, and local: hashes provide tamper evidence, not identity authentication, non-repudiation, trusted timestamps, or proof of event truth. All behavior remains synthetic.
+
+
+The ledger-backed receipt also records the selected generation identifier and the verified GDM ledger-head digest, so the medical-history event points to a receipt that identifies the precise ledger state used for the immune gate. This remains a hash-based integrity reference, not authentication or trusted time.

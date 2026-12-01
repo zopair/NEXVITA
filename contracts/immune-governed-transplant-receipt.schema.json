@@ -169,6 +169,16 @@
     "receipt_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "gdm_generation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Named GDM generation whose active defense projection passed the immune gate."
+    },
+    "gdm_ledger_head_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Verified hash-chain head of the local GDM ledger at snapshot time; integrity reference only, not authentication."
     }
   }
 }

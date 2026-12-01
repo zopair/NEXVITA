@@ -127,3 +127,60 @@ def test_sibling_generations_do_not_inherit_each_others_defenses(tmp_path):
         "LEDGER-DEF-001",
         "LEDGER-DEF-B",
     ]
+
+
+def test_generation_scoped_active_defenses_exclude_sibling_and_revoked_records(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    defense_a = _validated_record()
+    ledger.acquire(defense_a)
+    ledger.create_generation("B", parent_generation="A")
+
+    defense_b = validate_and_acquire(
+        memory=DefenseMemory(generation="B"),
+        defense_id="LEDGER-DEF-B",
+        threat_family="tool-tampering",
+        indicator="schema-drift",
+        evidence_cases=[
+            ThreatCase("b2-attack-1", "tool-tampering", "malicious", "schema-drift"),
+            ThreatCase("b2-attack-2", "tool-tampering", "malicious", "schema-drift"),
+            ThreatCase("b2-benign-1", "tool-tampering", "benign", "documented-tool-call"),
+            ThreatCase("b2-benign-2", "tool-tampering", "benign", "stable-schema"),
+        ],
+    )
+    ledger.acquire(defense_b)
+    ledger.create_generation("C", parent_generation="A")
+
+    assert [item["defense_id"] for item in ledger.active_defenses_for_generation("A")] == [
+        "LEDGER-DEF-001"
+    ]
+    assert [item["defense_id"] for item in ledger.active_defenses_for_generation("B")] == [
+        "LEDGER-DEF-001",
+        "LEDGER-DEF-B",
+    ]
+    assert [item["defense_id"] for item in ledger.active_defenses_for_generation("C")] == [
+        "LEDGER-DEF-001"
+    ]
+
+    ledger.revoke("LEDGER-DEF-001", "Revoked after a false-positive review")
+
+    assert [item["defense_id"] for item in ledger.active_defenses_for_generation("A")] == []
+    assert [item["defense_id"] for item in ledger.active_defenses_for_generation("B")] == [
+        "LEDGER-DEF-B"
+    ]
+    assert [item["defense_id"] for item in ledger.active_defenses_for_generation("C")] == []
+
+
+def test_generation_snapshot_binds_active_records_to_verified_ledger_head(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    ledger.acquire(_validated_record())
+
+    snapshot = ledger.active_defense_snapshot_for_generation("A")
+
+    assert snapshot["generation"] == "A"
+    assert [item["defense_id"] for item in snapshot["active_defenses"]] == [
+        "LEDGER-DEF-001"
+    ]
+    assert snapshot["ledger_head_sha256"] == ledger.head_event_sha256
+    assert len(snapshot["ledger_head_sha256"]) == 64

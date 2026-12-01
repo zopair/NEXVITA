@@ -1,9 +1,8 @@
 # NEXVITA Implementation Status
 
-**Updated:** 2026-11-30  
-**Working branch:** poc/healthcare-medical-history  
-**Pull request:** https://github.com/zopair/NEXVITA/pull/6 (stacked on PR #5 → #4 → #3 → #2 → #1)  
-**Current milestone:** Digital Immune Memory PoC v0.4 — repeated seeded experiments
+**Updated:** 2026-12-01  
+**Current branch:** `main` (consolidated through [PR #8](https://github.com/zopair/NEXVITA/pull/8))  
+**Current milestone:** Digital Resilience PoC v0.5 — healthcare recovery integrated with GDM evidence and provenance
 
 ## Repository structure and process controls
 
@@ -114,7 +113,7 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 
 **Trust boundary:** GitHub-attributed account IDs plus a GitHub-reported valid signature do not prove legal identity, organizational independence, or beneficial ownership of the signing key. Review API attribution is not a separate cryptographic reviewer signature. Allowlists must be governed outside the protected system. The helper does not fetch the network; callers must obtain API responses directly from GitHub over HTTPS. The local JSONL ledger remains unsigned and single-writer.
 
-PR #4 is Draft and targets `poc/evidence-provenance-checkpoints`. No PR was merged and `main` remains unchanged. CI run #104: https://github.com/zopair/NEXVITA/actions/runs/46468292983.
+Historical note: PR #4 was merged into its parent feature branch during staged integration. The complete stack was subsequently promoted to `main` by PR #8.
 
 
 
@@ -135,13 +134,13 @@ https://github.com/zopair/NEXVITA/actions/runs/46470369618
 
 Tested code/test revision: `5fa9db44e708cbd6fbfaf46731bb8f7f09be7e53`. Subsequent changes are documentation-only.
 
-PR #5 is Draft and targets PR #4's trust-authorization branch. No PR was merged and `main` remains unchanged.
+Historical note: PR #5 was merged into the stacked healthcare branch and promoted to `main` by PR #8.
 
 
 
 ## Medical history and recovery memory — PR #6
 
-**Status:** Partial synthetic history snapshots on isolated branch `poc/healthcare-medical-history`. GitHub Actions run #131 passed with 129 tests:
+**Status:** Partial synthetic history snapshots, now included in `main` through PR #8. GitHub Actions run #131 passed with 129 tests:
 https://github.com/zopair/NEXVITA/actions/runs/46471018993
 
 - Added `src/nexvita_healthcare/history.py` as the canonical healthcare history owner.
@@ -153,12 +152,12 @@ https://github.com/zopair/NEXVITA/actions/runs/46471018993
 
 **Trust boundary:** This is a synthetic metadata timeline, not a secure database, authenticated audit log, patient record system, or trusted external archive. SHA-256 provides integrity checks only; it does not authenticate event authors or prove recorded outcomes. Persistence, signatures, access controls, retention, and trusted timestamps remain open work.
 
-PR #6 is Draft and targets PR #5's healthcare simulation branch. No PR was merged and `main` remains unchanged.
+Historical note: PR #6 was merged into the stacked healthcare branch and promoted to `main` by PR #8.
 
 
 ## Immune-governed organ recovery integration — PR #7
 
-**Status:** Implemented on isolated branch `poc/immune-governed-organ-recovery`; CI verification pending.
+**Status:** Implemented and merged into `main` through PR #8; its CI run passed 136 tests.
 
 - Added `src/nexvita_healthcare/immune_recovery.py` to compose existing canonical owners without duplicating them.
 - Added a fail-closed immune readiness gate requiring valid, validated, unique GDM records covering all declared threat families.
@@ -169,4 +168,38 @@ PR #6 is Draft and targets PR #5's healthcare simulation branch. No PR was merge
 
 **Trust boundary:** The adapter trusts the canonical GDM owner to supply the active record set; it verifies record shape, validated state, digest, uniqueness, and family coverage, but cannot prove revocation completeness or caller identity. The receipt/history hashes provide integrity, not authentication or proof of event truth. Synthetic-only; no live component changes, persistence, medical data, network access, or real remediation.
 
-PR #1 has been merged into `main`; PRs #2–#6 are merged sequentially into their respective parent feature branches. This PR remains unmerged; no healthcare integration code has been merged into `main`.
+PR #1–#7 were merged sequentially through their feature stack; PR #8 promoted the complete stack into `main`. Consolidation commit: `6ed6203032880cdbcd3d14c3528af1fbe6f568d6`. CI run #145 passed 136 tests. No open PRs remained after consolidation.
+
+
+## Consolidated main-branch status — 2026-12-01
+
+**Current branch:** `main`  
+**Promotion:** [PR #8](https://github.com/zopair/NEXVITA/pull/8) merged as `6ed6203032880cdbcd3d14c3528af1fbe6f568d6`.  
+**CI:** [Run #145](https://github.com/zopair/NEXVITA/actions/runs/46559486935) passed — 136 tests.  
+**Open PRs at consolidation:** none.
+
+The main branch now contains the first immune PoC plus the evidence-quality gates, evidence provenance/checkpoint verification, trusted reviewer/actor authorization, synthetic healthcare diagnostics and recovery, organ replacement simulation, immutable medical history, and immune-governed recovery integration.
+
+The current healthcare integration remains a deterministic synthetic PoC. PR #7's original integration gate accepted a validated record list and therefore could not independently prove that callers had excluded revoked records. The next isolated branch adds a canonical ledger-backed entry point and generation-scoped replay, with revocation and sibling-isolation tests. That refinement is not yet merged into `main`.
+
+No real patient data, live component mutation, external target access, or production remediation is involved. The local ledger is unsigned and single-writer; hashes do not authenticate actors or prove recorded events.
+
+
+## Current main verification
+
+- Main consolidation PR: [#8](https://github.com/zopair/NEXVITA/pull/8), merge commit `6ed6203032880cdbcd3d14c3528af1fbe6f568d6`.
+- Combined GitHub Actions run #145: https://github.com/zopair/NEXVITA/actions/runs/46559486935 — **136 passed**.
+- Canonical healthcare integration is present in `src/nexvita_healthcare/immune_recovery.py`.
+- Next refinement is ledger-backed generation-scoped defense selection, currently isolated in branch `poc/ledger-backed-immune-recovery`; it is not yet part of main.
+
+
+## Ledger-backed immune recovery refinement — isolated PR pending
+
+Branch: `poc/ledger-backed-immune-recovery`.
+
+- Added `AppendOnlyDefenseLedger.active_defenses_for_generation(generation)` to verify the ledger chain and replay only the selected generation's active defenses.
+- Generation replay applies global revocations, excludes sibling-only defenses, and rechecks each active defense's validated flag and content digest.
+- Added `head_event_sha256` so the healthcare adapter can bind the selected generation and exact ledger head into the transplant receipt.
+- Added `simulate_immune_governed_transplant_from_ledger(...)` as the preferred canonical recovery entry point; it fails closed on ledger corruption, unknown generations, and missing required defense families.
+- Added tests for generation isolation, revocation, ledger tampering, and receipt provenance.
+- GitHub Actions verification and PR review are pending. This branch is not merged into `main`.

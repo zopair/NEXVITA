@@ -15,6 +15,7 @@ from nexvita_healthcare.history import (
     verify_history_snapshot,
 )
 from nexvita_healthcare.simulation import simulate_organ_transplant
+from nexvita_immune.ledger import AppendOnlyDefenseLedger, LedgerIntegrityError
 from nexvita_immune.memory import DefenseMemory
 
 
@@ -114,6 +115,8 @@ def simulate_immune_governed_transplant(
     evidence_preserved: bool,
     state_migration_compatible: bool,
     cutover_passes: bool,
+    gdm_generation: str | None = None,
+    gdm_ledger_head_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Simulate transplant only after GDM readiness, then append its history event.
 
@@ -122,6 +125,16 @@ def simulate_immune_governed_transplant(
     verifies shape, validated flag, digest, uniqueness, and family coverage. It
     cannot independently establish revocation status or authenticate the caller.
     """
+    if (gdm_generation is None) != (gdm_ledger_head_sha256 is None):
+        raise ImmuneRecoveryError("GDM generation and ledger head digest must be supplied together")
+    if gdm_generation is not None and (
+        not gdm_generation.strip()
+        or not isinstance(gdm_ledger_head_sha256, str)
+        or len(gdm_ledger_head_sha256) != 64
+        or any(char not in "0123456789abcdef" for char in gdm_ledger_head_sha256)
+    ):
+        raise ImmuneRecoveryError("GDM ledger provenance metadata is invalid")
+
     if not verify_history_snapshot(history_snapshot):
         raise ImmuneRecoveryError("A valid prior medical history snapshot is required")
 
@@ -157,6 +170,10 @@ def simulate_immune_governed_transplant(
         "rollback_performed": transplant["rollback_performed"],
         "side_effects_performed": False,
     }
+    if gdm_generation is not None:
+        receipt_payload["gdm_generation"] = gdm_generation
+        receipt_payload["gdm_ledger_head_sha256"] = gdm_ledger_head_sha256
+
     receipt = dict(receipt_payload)
     receipt["receipt_sha256"] = _canonical_digest(receipt_payload)
 
@@ -183,3 +200,53 @@ def simulate_immune_governed_transplant(
         "transplant_receipt": receipt,
         "history_snapshot": next_history,
     }
+
+
+def simulate_immune_governed_transplant_from_ledger(
+    ledger: AppendOnlyDefenseLedger,
+    generation: str,
+    failed_component: dict[str, Any],
+    replacement: dict[str, Any],
+    required_threat_families: list[str],
+    history_snapshot: dict[str, Any],
+    *,
+    event_id: str,
+    occurred_at_utc: str,
+    isolated: bool,
+    evidence_preserved: bool,
+    state_migration_compatible: bool,
+    cutover_passes: bool,
+) -> dict[str, Any]:
+    """Run the transplant gate from a verified, generation-scoped GDM ledger view.
+
+    Unlike the record-list adapter, this entry point derives its defense set
+    from the canonical append-only ledger. Ledger integrity failures and
+    unknown generations fail closed before any transplant simulation begins.
+    Revoked defenses are excluded by the ledger's replay logic.
+    """
+    if not isinstance(ledger, AppendOnlyDefenseLedger):
+        raise ImmuneRecoveryError("A canonical AppendOnlyDefenseLedger is required")
+    try:
+        snapshot = ledger.active_defense_snapshot_for_generation(generation)
+        active_records = list(snapshot["active_defenses"])
+        ledger_head_sha256 = snapshot["ledger_head_sha256"]
+    except (LedgerIntegrityError, ValueError) as exc:
+        raise ImmuneRecoveryError(
+            f"Unable to obtain verified active GDM generation snapshot: {exc}"
+        ) from exc
+
+    return simulate_immune_governed_transplant(
+        failed_component,
+        replacement,
+        active_records,
+        required_threat_families,
+        history_snapshot,
+        event_id=event_id,
+        occurred_at_utc=occurred_at_utc,
+        isolated=isolated,
+        evidence_preserved=evidence_preserved,
+        state_migration_compatible=state_migration_compatible,
+        cutover_passes=cutover_passes,
+        gdm_generation=generation,
+        gdm_ledger_head_sha256=ledger_head_sha256,
+    )

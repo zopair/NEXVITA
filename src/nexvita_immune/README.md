@@ -13,3 +13,14 @@
 Extend the existing owner for related behavior. Do not create alternate memory, ledger, or experiment implementations in another package. Add tests to the matching suite in `tests/` and update `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` and `docs/IMPLEMENTATION_STATUS.md` when behavior or maturity changes.
 
 The parent system charter is `systems/digital-immune/README.md`; the detailed specification is `docs/DIGITAL_RESILIENCE_LAB_SPEC.md`.
+
+
+## Generation-scoped active defense projection
+
+`AppendOnlyDefenseLedger.active_defenses_for_generation(generation)` verifies the complete ledger chain and returns only that generation's inherited/acquired defenses after applying global revocations. Replay also rechecks each active record's validated flag and defense digest. Sibling-generation defenses remain isolated. This remains a local, single-writer, unsigned PoC ledger; a recomputed full chain is not cryptographic authentication.
+
+
+The ledger also exposes a verified `head_event_sha256` property. The healthcare receipt records this digest together with the selected generation, binding the inherited-defense snapshot to the exact local ledger head observed by the adapter. This is a content-integrity reference, not an authenticated timestamp or signer identity.
+
+
+For callers that need both data and provenance from the same read, use `active_defense_snapshot_for_generation(generation)`. It reads the ledger once, verifies that exact event list, and returns the generation, active records, and ledger-head digest derived from the same snapshot. The simpler `active_defenses_for_generation` method returns only the active records.

@@ -1,13 +1,17 @@
 from dataclasses import asdict
+import json
 
 import pytest
 
 from nexvita_healthcare.history import build_history_snapshot, verify_history_snapshot
+from nexvita_immune.ledger import AppendOnlyDefenseLedger
+
 from nexvita_healthcare.immune_recovery import (
     ImmuneRecoveryError,
     simulate_immune_governed_transplant,
+    simulate_immune_governed_transplant_from_ledger,
 )
-from nexvita_immune.memory import DefenseMemory, ThreatCase, validate_and_acquire
+from nexvita_immune.memory import DefenseMemory, DefenseRecord, ThreatCase, validate_and_acquire
 
 
 TIMESTAMP = "2026-12-01T00:00:00Z"
@@ -166,3 +170,89 @@ def test_transplant_is_not_attempted_with_invalid_prior_history():
 
     with pytest.raises(ImmuneRecoveryError, match="history snapshot"):
         _run(history_snapshot=snapshot)
+
+
+def test_ledger_backed_transplant_uses_only_active_defenses_for_generation(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    prompt_defense = _defense("prompt_injection", "DEF-PI-LEDGER")
+    tool_defense = _defense("tool_tampering", "DEF-TT-LEDGER")
+    ledger.acquire(DefenseRecord(**prompt_defense))
+    ledger.acquire(DefenseRecord(**tool_defense))
+
+    result = simulate_immune_governed_transplant_from_ledger(
+        ledger,
+        "A",
+        _failed_component(),
+        _replacement(),
+        ["prompt_injection", "tool_tampering"],
+        _history(),
+        event_id="HIST-LEDGER-001",
+        occurred_at_utc="2026-12-01T00:10:00Z",
+        isolated=True,
+        evidence_preserved=True,
+        state_migration_compatible=True,
+        cutover_passes=True,
+    )
+
+    assert result["transplant_receipt"]["inherited_defense_ids"] == [
+        "DEF-PI-LEDGER",
+        "DEF-TT-LEDGER",
+    ]
+    assert result["transplant_receipt"]["gdm_generation"] == "A"
+    assert result["transplant_receipt"]["gdm_ledger_head_sha256"] == ledger.head_event_sha256
+
+
+def test_ledger_backed_transplant_fails_closed_when_required_defense_is_revoked(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    prompt_defense = _defense("prompt_injection", "DEF-PI-REVOKE")
+    tool_defense = _defense("tool_tampering", "DEF-TT-REVOKE")
+    ledger.acquire(DefenseRecord(**prompt_defense))
+    ledger.acquire(DefenseRecord(**tool_defense))
+    ledger.revoke("DEF-TT-REVOKE", "Synthetic regression discovered")
+
+    with pytest.raises(ImmuneRecoveryError, match="missing required threat families"):
+        simulate_immune_governed_transplant_from_ledger(
+            ledger,
+            "A",
+            _failed_component(),
+            _replacement(),
+            ["prompt_injection", "tool_tampering"],
+            _history(),
+            event_id="HIST-LEDGER-002",
+            occurred_at_utc="2026-12-01T00:15:00Z",
+            isolated=True,
+            evidence_preserved=True,
+            state_migration_compatible=True,
+            cutover_passes=True,
+        )
+
+
+def test_ledger_backed_transplant_rejects_tampered_ledger(tmp_path):
+    path = tmp_path / "gdm.jsonl"
+    ledger = AppendOnlyDefenseLedger(path)
+    ledger.create_generation("A", parent_generation=None)
+    ledger.acquire(DefenseRecord(**_defense("prompt_injection", "DEF-PI-TAMPER")))
+    ledger.acquire(DefenseRecord(**_defense("tool_tampering", "DEF-TT-TAMPER")))
+    lines = path.read_text().splitlines()
+    event = json.loads(lines[-1])
+    event["payload"]["record"]["indicator"] = "tampered"
+    lines[-1] = json.dumps(event)
+    path.write_text(chr(10).join(lines) + chr(10))
+
+    with pytest.raises(ImmuneRecoveryError, match="verified active GDM"):
+        simulate_immune_governed_transplant_from_ledger(
+            ledger,
+            "A",
+            _failed_component(),
+            _replacement(),
+            ["prompt_injection", "tool_tampering"],
+            _history(),
+            event_id="HIST-LEDGER-003",
+            occurred_at_utc="2026-12-01T00:20:00Z",
+            isolated=True,
+            evidence_preserved=True,
+            state_migration_compatible=True,
+            cutover_passes=True,
+        )

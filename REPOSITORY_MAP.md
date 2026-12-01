@@ -36,8 +36,9 @@ NEXVITA/
 ├── interfaces/                 # Future UI/API adapters; not system logic
 ├── src/
 │   ├── README.md
-│   └── nexvita_immune/        # Current executable immune PoC (existing canonical code)
-│       └── README.md
+│   ├── nexvita_immune/        # Canonical immune/GDM PoC
+│   │   └── README.md
+│   └── nexvita_healthcare/    # Synthetic diagnostics, recovery, history, immune integration
 ├── tests/                      # Automated tests; mirror implementation boundaries
 │   └── README.md
 ├── examples/                   # Runnable, bounded demonstrations
@@ -60,7 +61,7 @@ NEXVITA/
 |---|---|---|---|
 | Intelligence & Creativity | World exploration, self-discovery, knowledge fusion, imagination, innovation, capability discovery | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/MASTER_BLUEPRINT.md` | Planned / research |
 | Digital Immune System | Immune core, threat detection, vaccine factory, GDM, immune maturity | `docs/IMMUNE_SYSTEM.md`; PoC specification in `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` | Partial; executable rule-based PoC in `src/nexvita_immune/` |
-| Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history | `docs/HEALTHCARE_AND_REGENERATION.md` | Partial; synthetic diagnostics/recovery/transplant and hash-chained history snapshots on PR #5/#6 |
+| Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history | `docs/HEALTHCARE_AND_REGENERATION.md` | Partial; synthetic diagnostics/recovery/transplant, hash-chained history, and GDM-governed recovery integration |
 | Evolution & Governance | Capability lifecycle, generation management, evidence, approvals, audit, rollback | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/ARCHITECTURE.md` | Design only |
 | Unified Orchestrator | Coordinate the four systems without bypassing immune or governance gates | `docs/ARCHITECTURE.md` | Not implemented |
 | Contracts | Module identity, schemas, permissions, dependencies, evidence, compatibility, recovery | `docs/MODULE_CONTRACT.md` | Partial: evidence provenance, GDM checkpoint, and trust-authorization policy schemas exist; full NMC schema pending |
@@ -98,12 +99,13 @@ Do not create a second master blueprint, a second immune specification, or a dup
 ## 5. Current code ownership
 
 - `src/nexvita_immune/memory.py`: synthetic threat/defense records, validation, integrity, and in-memory defense inheritance.
-- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger and generation lineage.
+- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger, generation lineage, and generation-scoped active defense projection with revocation filtering.
 - `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, allowlisted GitHub commit-actor verification, and GitHub PR review attestation verification.
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts and repeated experiment summaries.
 - `src/nexvita_healthcare/simulation.py`: synthetic health diagnostics, snapshot-bound recovery, and organ-replacement simulation; no live side effects.
-- `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.\n- `src/nexvita_healthcare/immune_recovery.py`: integration adapter gating the existing transplant simulator on canonical GDM record verification and linking its receipt into the existing history owner.
-- `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, and `tests/test_provenance.py`: tests for the corresponding current code and trust boundaries.
+- `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.
+- `src/nexvita_healthcare/immune_recovery.py`: integration adapter gating the existing transplant simulator on canonical GDM record verification and linking its receipt into the existing history owner.
+- `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, `tests/test_provenance.py`, `tests/test_healthcare.py`, `tests/test_healthcare_history.py`, and `tests/test_immune_recovery.py`: tests for the corresponding code and trust boundaries.
 - `examples/run_generation_demo.py`: runnable experiment entry point.
 - `.github/workflows/immune-poc-tests.yml`: bounded CI test workflow.
 
