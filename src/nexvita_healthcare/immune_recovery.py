@@ -115,6 +115,8 @@ def simulate_immune_governed_transplant(
     evidence_preserved: bool,
     state_migration_compatible: bool,
     cutover_passes: bool,
+    gdm_generation: str | None = None,
+    gdm_ledger_head_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Simulate transplant only after GDM readiness, then append its history event.
 
@@ -123,6 +125,16 @@ def simulate_immune_governed_transplant(
     verifies shape, validated flag, digest, uniqueness, and family coverage. It
     cannot independently establish revocation status or authenticate the caller.
     """
+    if (gdm_generation is None) != (gdm_ledger_head_sha256 is None):
+        raise ImmuneRecoveryError("GDM generation and ledger head digest must be supplied together")
+    if gdm_generation is not None and (
+        not gdm_generation.strip()
+        or not isinstance(gdm_ledger_head_sha256, str)
+        or len(gdm_ledger_head_sha256) != 64
+        or any(char not in "0123456789abcdef" for char in gdm_ledger_head_sha256)
+    ):
+        raise ImmuneRecoveryError("GDM ledger provenance metadata is invalid")
+
     if not verify_history_snapshot(history_snapshot):
         raise ImmuneRecoveryError("A valid prior medical history snapshot is required")
 
@@ -137,6 +149,8 @@ def simulate_immune_governed_transplant(
         evidence_preserved=evidence_preserved,
         state_migration_compatible=state_migration_compatible,
         cutover_passes=cutover_passes,
+        gdm_generation=generation,
+        gdm_ledger_head_sha256=ledger_head_sha256,
     )
 
     receipt_payload = {
@@ -158,6 +172,10 @@ def simulate_immune_governed_transplant(
         "rollback_performed": transplant["rollback_performed"],
         "side_effects_performed": False,
     }
+    if gdm_generation is not None:
+        receipt_payload["gdm_generation"] = gdm_generation
+        receipt_payload["gdm_ledger_head_sha256"] = gdm_ledger_head_sha256
+
     receipt = dict(receipt_payload)
     receipt["receipt_sha256"] = _canonical_digest(receipt_payload)
 
@@ -212,6 +230,7 @@ def simulate_immune_governed_transplant_from_ledger(
         raise ImmuneRecoveryError("A canonical AppendOnlyDefenseLedger is required")
     try:
         active_records = list(ledger.active_defenses_for_generation(generation))
+        ledger_head_sha256 = ledger.head_event_sha256
     except (LedgerIntegrityError, ValueError) as exc:
         raise ImmuneRecoveryError(
             f"Unable to obtain verified active GDM generation snapshot: {exc}"
