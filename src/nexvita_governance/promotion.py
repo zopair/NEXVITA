@@ -9,6 +9,8 @@ from hashlib import sha256
 import json
 from typing import Any
 
+from .module_contract import validate_module_manifest
+
 from nexvita_immune.provenance import (
     ProvenanceError,
     verify_github_review_attestation,
@@ -55,6 +57,29 @@ def _verify_maturity_report(report: dict[str, Any]) -> bool:
     return sha256(encoded).hexdigest() == supplied
 
 
+
+def _is_ready_maturity_report(report: dict[str, Any]) -> bool:
+    if not _verify_maturity_report(report):
+        return False
+    coverage = report.get("coverage")
+    permission_check = report.get("permission_check")
+    required_families = report.get("required_threat_families")
+    return (
+        report.get("classification") == "SIMULATION_ONLY"
+        and report.get("readiness") == "ready"
+        and report.get("promotion_eligible") is True
+        and report.get("approval_required") is True
+        and report.get("execution_permitted") is False
+        and isinstance(coverage, dict)
+        and bool(coverage)
+        and isinstance(required_families, list)
+        and set(required_families) == set(coverage)
+        and all(isinstance(item, dict) and item.get("passed") is True for item in coverage.values())
+        and isinstance(permission_check, dict)
+        and permission_check.get("passed") is True
+        and permission_check.get("exceeded_permissions") == []
+    )
+
 def authorize_capability_promotion(
     maturity_report: dict[str, Any],
     *,
@@ -74,24 +99,7 @@ def authorize_capability_promotion(
     """
     if not _verify_maturity_report(maturity_report):
         raise PromotionAuthorizationError("Capability maturity report integrity is invalid")
-    coverage = maturity_report.get("coverage")
-    permission_check = maturity_report.get("permission_check")
-    required_families = maturity_report.get("required_threat_families")
-    if (
-        maturity_report.get("classification") != "SIMULATION_ONLY"
-        or maturity_report.get("readiness") != "ready"
-        or maturity_report.get("promotion_eligible") is not True
-        or maturity_report.get("approval_required") is not True
-        or maturity_report.get("execution_permitted") is not False
-        or not isinstance(coverage, dict)
-        or not coverage
-        or not isinstance(required_families, list)
-        or set(required_families) != set(coverage)
-        or any(not isinstance(item, dict) or item.get("passed") is not True for item in coverage.values())
-        or not isinstance(permission_check, dict)
-        or permission_check.get("passed") is not True
-        or permission_check.get("exceeded_permissions") != []
-    ):
+    if not _is_ready_maturity_report(maturity_report):
         raise PromotionAuthorizationError("Capability is not promotion eligible")
 
     if (
