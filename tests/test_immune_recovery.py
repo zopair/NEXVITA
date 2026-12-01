@@ -1,4 +1,5 @@
 from dataclasses import asdict
+import json
 
 import pytest
 
@@ -234,9 +235,9 @@ def test_ledger_backed_transplant_rejects_tampered_ledger(tmp_path):
     ledger.acquire(DefenseRecord(**_defense("prompt_injection", "DEF-PI-TAMPER")))
     ledger.acquire(DefenseRecord(**_defense("tool_tampering", "DEF-TT-TAMPER")))
     lines = path.read_text().splitlines()
-    event = __import__("json").loads(lines[-1])
+    event = json.loads(lines[-1])
     event["payload"]["record"]["indicator"] = "tampered"
-    lines[-1] = __import__("json").dumps(event)
+    lines[-1] = json.dumps(event)
     path.write_text("\\n".join(lines) + "\\n")
 
     with pytest.raises(ImmuneRecoveryError, match="verified active GDM"):
