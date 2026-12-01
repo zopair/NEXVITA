@@ -169,4 +169,4 @@ PR #6 is Draft and targets PR #5's healthcare simulation branch. No PR was merge
 
 **Trust boundary:** The adapter trusts the canonical GDM owner to supply the active record set; it verifies record shape, validated state, digest, uniqueness, and family coverage, but cannot prove revocation completeness or caller identity. The receipt/history hashes provide integrity, not authentication or proof of event truth. Synthetic-only; no live component changes, persistence, medical data, network access, or real remediation.
 
-No PR merged; `main` remains unchanged.
+PR #1 has been merged into `main`; PRs #2–#6 are merged sequentially into their respective parent feature branches. This PR remains unmerged; no healthcare integration code has been merged into `main`.
