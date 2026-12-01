@@ -357,10 +357,11 @@ Branch: `poc/module-contract-validator`.
 - Synthetic simulation only; no live state transfer or rollback.
 
 
-## Capability Factory — isolated PR pending CI
+## Capability Factory — merged into main
 
-Branch: `poc/capability-factory-scaffold`.
-
+- **PR:** [#25](https://github.com/zopair/NEXVITA/pull/25)
+- **Merge commit:** `f28ef6f376ec1386618cb9adcaa8915ec6a4443f`
+- **CI:** [Run #174](https://github.com/zopair/NEXVITA/actions/runs/46591247741) — **204 passed**.
 - Generates a deterministic proposal bundle and incomplete NMC manifest template from an explicit capability brief.
 - Includes requested permissions, risk tier, I/O, failure modes, recovery strategy, and a test plan.
-- Emits no executable code and does not write repository files or authorize adoption. CI pending.
+- Emits no executable code, performs no repository writes, and does not authorize adoption.
