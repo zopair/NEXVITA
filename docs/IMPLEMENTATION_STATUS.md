@@ -377,11 +377,12 @@ Branch: `poc/module-contract-validator`.
 - Execution remains disabled.
 
 
-## Generation Manager — isolated PR pending CI
+## Generation Manager — merged into main
 
-Branch: `poc/successor-generation-manager`.
-
+- **PR:** [#27](https://github.com/zopair/NEXVITA/pull/27)
+- **Merge commit:** `0ca2e7ed08e79d03359ff85e3e034171e18d852f`
+- **CI:** [Run #176](https://github.com/zopair/NEXVITA/actions/runs/46591635359) — **214 passed**.
 - Adds deterministic successor planning from an exact parent generation.
 - Inherits only validated/approved, compatible, integrity-verified, non-revoked artifacts; records exclusions and reasons.
 - Requires artifact/evidence digests and binds the plan into SHA-256.
-- No ancestor inference, permission inheritance, activation, or execution. CI pending.
+- No ancestor inference, permission inheritance, activation, or execution.
