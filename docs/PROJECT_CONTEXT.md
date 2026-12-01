@@ -208,3 +208,12 @@ Draft PR #7, branch `poc/immune-governed-organ-recovery`, adds a small compositi
 Before transplant simulation, the adapter requires a non-empty active-defense snapshot with valid canonical records, `validated=true`, intact SHA-256 digests, unique defense IDs, and coverage for each explicitly required threat family. It binds the defense snapshot digest and inherited defense IDs to a transplant receipt, then appends a transplant event referencing that receipt into a new history snapshot. The previous snapshot remains unchanged. Failed cutover retains the inherited defense snapshot and history while leaving the compromised component untrusted and service safely degraded.
 
 Trust limitation: the adapter verifies the records supplied by its caller but cannot prove that the caller supplied the complete active set or excluded revoked records. It does not authenticate the caller. This remains a deterministic synthetic PoC with no live side effects. CI verification is pending; PR #1 is merged into `main`; this integration remains unmerged and no healthcare integration code has reached `main`.
+
+
+## Main-branch consolidation and next refinement (2026-12-01)
+
+PR #8 has been merged into `main` as `6ed6203032880cdbcd3d14c3528af1fbe6f568d6`. It promotes the tested evidence-quality, provenance, trust-authorization, synthetic healthcare/recovery, organ-replacement, medical-history, and immune-governed recovery stack. CI run #145 passed 136 tests: https://github.com/zopair/NEXVITA/actions/runs/46559486935.
+
+The next refinement is in isolated branch `poc/ledger-backed-immune-recovery`: the healthcare adapter will obtain active defenses directly from the canonical GDM ledger, scoped to a named generation, instead of relying only on a caller-supplied record list. The ledger projection verifies the event chain and record digests, excludes globally revoked defenses, and preserves sibling-generation isolation. This new refinement is pending its own CI and PR review.
+
+All implementations remain synthetic research PoCs. The ledger is local, unsigned, and single-writer; SHA-256 is not authentication or proof of event truth. No real patient data or live remediation is used.
