@@ -179,6 +179,11 @@ The new isolated branch `poc/synthetic-immune-vaccine-factory` adds a determinis
 The factory records a reproducible manifest digest and has no authority to validate or admit defenses. The current substring detector should fail a zero-false-positive admission gate when hard negatives contain the same indicator; the test confirms that the rejected candidate is not added to memory. All generated cases are synthetic and local.
 
 
-## Immune maturity gate — pending PR
+## Immune maturity gate — merged into main
 
 The isolated `poc/immune-maturity-gate` increment adds an advisory readiness assessment for proposed capabilities. It evaluates risk-tiered evidence thresholds, required active GDM families, and permission ceilings against a verified generation snapshot. Its report is content-addressed to the ledger head. A passing result is only `promotion_eligible` for a separate governance review; approval remains required and execution is never enabled by this module.
+
+
+## Vaccine factory and immune maturity — merged
+
+PR #13 adds deterministic synthetic vaccine challenge batches; CI run #149 passed 148 tests. PR #14 adds a non-executing, risk-tiered Immune Maturity Engine; CI run #150 passed 155 tests. The maturity report is bound to the selected GDM generation and ledger head, checks required threat-family evidence and permission ceilings, and always requires a separate approval step. These are synthetic PoC results, not production security evidence.
