@@ -113,6 +113,19 @@ class AppendOnlyDefenseLedger:
                 active.pop(payload["defense_id"], None)
         return tuple(active[key] for key in sorted(active))
 
+    def active_defenses_for_generation(
+        self, generation: str
+    ) -> tuple[dict[str, Any], ...]:
+        """Return only validated, non-revoked defenses inherited by a generation.
+
+        The complete ledger hash chain is verified before replay. Revocation is
+        global: once a defense is revoked, no generation can inherit it.
+        """
+        if not isinstance(generation, str) or not generation.strip():
+            raise ValueError("generation is required")
+        self.verify()
+        return self._generation_defenses(generation)
+
     def acquire(self, record: DefenseRecord) -> dict[str, Any]:
         record_data = asdict(record)
         if not record.validated:
