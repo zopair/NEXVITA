@@ -355,3 +355,12 @@ Branch: `poc/module-contract-validator`.
 - Stops on the first failed stage; aborts before partial cutover and rolls back after cutover begins.
 - Requires rollback readiness before canary and cutover stages, and binds stage evidence references into the receipt digest.
 - Synthetic simulation only; no live state transfer or rollback.
+
+
+## Capability Factory — isolated PR pending CI
+
+Branch: `poc/capability-factory-scaffold`.
+
+- Generates a deterministic proposal bundle and incomplete NMC manifest template from an explicit capability brief.
+- Includes requested permissions, risk tier, I/O, failure modes, recovery strategy, and a test plan.
+- Emits no executable code and does not write repository files or authorize adoption. CI pending.
