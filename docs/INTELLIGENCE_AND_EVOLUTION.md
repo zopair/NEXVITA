@@ -97,3 +97,13 @@ The authorization records promotion approval only. It does not activate the modu
 ## Capability Factory — NMC finalization gate
 
 `finalize_capability_manifest(...)` replaces the scaffold's PENDING artifact digest with a supplied SHA-256 and calls the canonical NMC static validator. It returns the candidate manifest and validation report without changing the lifecycle state from `proposed`. A valid NMC result is only structural/compatibility/permission-contract evidence; maturity, provenance, independent approval, and promotion authorization remain separate gates. Execution remains disabled.
+
+
+## Generation Manager — successor inheritance plan PoC
+
+`build_successor_generation_plan(...)` constructs a deterministic successor plan from artifacts explicitly supplied for the exact parent generation. Only validated/approved, compatible, integrity-verified, non-revoked artifacts are inherited. Experimental, proposed, deprecated, revoked, incompatible, unverified, and non-parent artifacts are recorded as excluded with reasons.
+
+- Artifact and evidence SHA-256 references are required.
+- Ancestor traversal is not inferred; artifacts must identify the exact parent generation.
+- The plan binds inherited/excluded decisions into a SHA-256 digest.
+- The plan grants no permissions and cannot activate or execute a generation. Caller-supplied artifact status and evidence provenance remain trust limitations.
