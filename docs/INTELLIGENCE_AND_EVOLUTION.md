@@ -67,3 +67,10 @@ Measure factual grounding, source traceability, hypothesis usefulness, idea dive
 
 ---
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+## Evidence & Governance Center — promotion review slice
+
+The new governance PoC consumes the canonical maturity report, its content-addressed evidence provenance record, and a GitHub pull-request review response. It verifies the exact report digest, requires an accepted evidence record, checks that the reviewer is on an externally governed numeric account allowlist and is distinct from the collector, and binds the review to the exact repository, PR, and commit SHA.
+
+A successful result records approval for promotion review only. It does not merge code, deploy a capability, grant runtime permissions, or authorize execution. GitHub account IDs and review attribution do not prove legal identity, organizational independence, or signing-key ownership. The helper performs no network access; the caller must supply the genuine GitHub API response.

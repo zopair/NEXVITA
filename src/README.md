@@ -14,3 +14,5 @@
 - Keep modules small and independently testable.
 - Avoid speculative packages for systems that have no approved implementation yet. The healthcare package is a narrow simulation slice, not a production healthcare or remediation system.
 - Keep tests in `tests/`; examples in `examples/`.
+
+- `nexvita_governance/`: synthetic, review-backed capability promotion authorization; never authorizes execution.

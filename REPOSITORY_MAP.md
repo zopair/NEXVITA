@@ -38,7 +38,8 @@ NEXVITA/
 │   ├── README.md
 │   ├── nexvita_immune/        # Canonical immune/GDM PoC
 │   │   └── README.md
-│   └── nexvita_healthcare/    # Synthetic diagnostics, recovery, history, immune integration
+│   ├── nexvita_healthcare/    # Synthetic diagnostics, recovery, history, immune integration
+│   └── nexvita_governance/    # Review-backed, non-executing promotion authorization
 ├── tests/                      # Automated tests; mirror implementation boundaries
 │   └── README.md
 ├── examples/                   # Runnable, bounded demonstrations
@@ -100,14 +101,15 @@ Do not create a second master blueprint, a second immune specification, or a dup
 ## 5. Current code ownership
 
 - `src/nexvita_immune/memory.py`: synthetic threat/defense records, validation, integrity, and in-memory defense inheritance.
-- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger, generation lineage, and generation-scoped active defense projection with revocation filtering.
+- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger with semantic event validation, generation lineage verification, revocation-aware atomic snapshots, and ledger-head digests.
 - `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, allowlisted GitHub commit-actor verification, and GitHub PR review attestation verification.
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts, repeated experiment summaries, and deterministic synthetic vaccine challenge batches.
 - `src/nexvita_immune/maturity.py`: risk-tiered, non-executing capability readiness assessment bound to a verified GDM generation snapshot.
 - `src/nexvita_healthcare/simulation.py`: synthetic health diagnostics, snapshot-bound recovery, and organ-replacement simulation; no live side effects.
 - `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.
-- `src/nexvita_healthcare/immune_recovery.py`: integration adapter gating the existing transplant simulator on canonical GDM record verification and linking its receipt into the existing history owner.
-- `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, `tests/test_provenance.py`, `tests/test_healthcare.py`, `tests/test_healthcare_history.py`, and `tests/test_immune_recovery.py`: tests for the corresponding code and trust boundaries.
+- `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
+- `src/nexvita_governance/promotion.py`: promotion-only authorization requiring content-addressed maturity evidence and an allowlisted GitHub review of the exact commit.
+- `tests/test_immune_memory.py`, `tests/test_ledger.py`, `tests/test_experiment.py`, `tests/test_provenance.py`, `tests/test_healthcare.py`, `tests/test_healthcare_history.py`, `tests/test_immune_recovery.py`, `tests/test_maturity.py`, and `tests/test_governance_promotion.py`: tests for the corresponding code and trust boundaries.
 - `examples/run_generation_demo.py`: runnable experiment entry point.
 - `.github/workflows/immune-poc-tests.yml`: bounded CI test workflow.
 
@@ -130,10 +132,9 @@ Prefer incremental organization. Do not create speculative code packages for eve
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
 
-- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger, generation lineage, revocation-aware active defense projections, atomic generation snapshots, and verified ledger-head digests.
-- `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
-
 - `src/nexvita_immune/ledger.py`: local append-only GDM event ledger with semantic event validation, generation lineage verification, revocation-aware atomic snapshots, and ledger-head digests.
+- `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
+- `src/nexvita_governance/promotion.py`: promotion-only authorization requiring content-addressed maturity evidence and an allowlisted GitHub review of the exact commit.
 
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts, repeated experiment summaries, and deterministic synthetic vaccine challenge batches.
 - `src/nexvita_immune/maturity.py`: risk-tiered, non-executing capability readiness assessment bound to a verified GDM generation snapshot.

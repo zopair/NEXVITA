@@ -261,3 +261,8 @@ The isolated branch `poc/immune-maturity-gate` adds an advisory capability-readi
 The synthetic vaccine challenge factory is merged through PR #13; CI run #149 passed 148 tests. It creates deterministic synthetic challenge batches with hard negatives, variants, and unseen-family cases but cannot approve or admit defenses.
 
 The Immune Maturity Engine is merged through PR #14 as `7481ebe4ad623564f155947756632eb1eb7dd59e`; CI run #150 passed 155 tests. It assesses risk-tiered evidence coverage and permission ceilings against a verified GDM generation snapshot. It always requires separate approval and never authorizes execution. The permission ceiling remains externally governed input and is not authenticated by the PoC.
+
+
+## GitHub-reviewed promotion gate — pending branch
+
+The isolated `poc/github-reviewed-promotion-gate` branch adds a narrow Evidence & Governance Center slice. It binds a ready maturity report to its provenance digest and an allowlisted GitHub PR approval on the exact commit. The reviewer must be distinct from the collector. A successful attestation authorizes promotion review only; it never permits execution or deployment. GitHub account attribution does not prove legal identity or organizational independence. CI/PR review is pending.

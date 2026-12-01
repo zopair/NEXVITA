@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zopair.github.io/NEXVITA/contracts/capability-promotion-authorization.schema.json",
+  "title": "NEXVITA Capability Promotion Authorization",
+  "description": "Synthetic-only authorization record proving that a promotion-eligible maturity report received an allowlisted GitHub pull request approval. It never authorizes execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "classification",
+    "promotion_approved",
+    "capability_id",
+    "generation",
+    "maturity_report_sha256",
+    "review_attestation",
+    "authorization_scope",
+    "execution_permitted",
+    "authorization_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "classification": {
+      "const": "SIMULATION_ONLY"
+    },
+    "promotion_approved": {
+      "const": true
+    },
+    "capability_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "maturity_report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "review_attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attestation_type",
+        "repository",
+        "pull_request_number",
+        "review_id",
+        "reviewer_account_id",
+        "reviewer_login",
+        "review_status",
+        "review_state",
+        "commit_sha",
+        "submitted_at_utc",
+        "identity_scope"
+      ],
+      "properties": {
+        "attestation_type": {
+          "const": "github_pull_request_review"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/]+/[^/]+$"
+        },
+        "pull_request_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reviewer_account_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reviewer_login": {
+          "type": "string",
+          "minLength": 1
+        },
+        "review_status": {
+          "const": "accepted"
+        },
+        "review_state": {
+          "const": "APPROVED"
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "submitted_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "identity_scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "authorization_scope": {
+      "const": "promotion_review_only"
+    },
+    "execution_permitted": {
+      "const": false
+    },
+    "authorization_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

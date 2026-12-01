@@ -22,3 +22,5 @@ Identity, purpose, version, compatibility, schema-defined inputs/outputs, permis
 Future JSON Schemas and validators belong here. Do not create alternate contract definitions inside individual systems; subsystem-specific extensions must reference the shared contract.
 
 - `immune-maturity-report.schema.json`: evidence-based, non-executing capability readiness report contract.
+
+- `capability-promotion-authorization.schema.json`: promotion-only authorization bound to an accepted maturity report and allowlisted GitHub PR review.

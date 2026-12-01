@@ -104,3 +104,12 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 **Rationale:** The receipt should identify not only which defense records were inherited but also the generation and exact ledger state from which the projection was derived.
 
 **Boundary:** The head digest is not a trusted timestamp, signature, or authenticated identity. The ledger remains local, unsigned, and single-writer.
+
+
+## D-024 — Capability promotion requires independent review evidence (2026-12-01)
+
+**Decision:** A maturity-ready capability cannot receive a promotion-review authorization without an accepted content-addressed evidence record and an allowlisted GitHub pull-request approval bound to the exact report digest, repository, PR, and commit SHA. The reviewer must be distinct from the evidence collector.
+
+**Rationale:** Readiness is a technical assessment, not a governance approval. Separate the maturity calculation from independent human review and preserve a verifiable link between the report and the reviewed code revision.
+
+**Boundary:** The result authorizes promotion review only, never execution. GitHub account attribution and external allowlists do not prove legal identity, organizational independence, or key ownership. The helper does not fetch network data; callers must supply genuine GitHub API responses.

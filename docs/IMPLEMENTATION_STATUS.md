@@ -270,3 +270,15 @@ Branch: `poc/immune-maturity-gate`.
 - The report binds to the selected generation and ledger head.
 - A passing report is advisory only: approval remains required and execution remains disabled.
 
+
+
+## GitHub-reviewed capability promotion gate — isolated PR pending CI
+
+Branch: `poc/github-reviewed-promotion-gate`.
+
+- Added `src/nexvita_governance/promotion.py` to compose the canonical maturity report with existing evidence provenance and GitHub review verification.
+- Requires the exact maturity report digest in an accepted provenance record.
+- Requires an allowlisted reviewer distinct from the evidence collector, with approval attached to the exact repository, PR, and commit SHA.
+- Issues promotion-review authorization only; execution remains explicitly disabled.
+- Added `contracts/capability-promotion-authorization.schema.json`, package ownership documentation, and adversarial tests.
+- CI and PR review pending.
