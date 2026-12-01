@@ -5,14 +5,13 @@ import pytest
 
 from nexvita_healthcare.history import build_history_snapshot, verify_history_snapshot
 from nexvita_immune.ledger import AppendOnlyDefenseLedger
-from nexvita_immune.memory import DefenseRecord
 
 from nexvita_healthcare.immune_recovery import (
     ImmuneRecoveryError,
     simulate_immune_governed_transplant,
     simulate_immune_governed_transplant_from_ledger,
 )
-from nexvita_immune.memory import DefenseMemory, ThreatCase, validate_and_acquire
+from nexvita_immune.memory import DefenseMemory, DefenseRecord, ThreatCase, validate_and_acquire
 
 
 TIMESTAMP = "2026-12-01T00:00:00Z"
@@ -238,7 +237,7 @@ def test_ledger_backed_transplant_rejects_tampered_ledger(tmp_path):
     event = json.loads(lines[-1])
     event["payload"]["record"]["indicator"] = "tampered"
     lines[-1] = json.dumps(event)
-    path.write_text("\\n".join(lines) + "\\n")
+    path.write_text(chr(10).join(lines) + chr(10))
 
     with pytest.raises(ImmuneRecoveryError, match="verified active GDM"):
         simulate_immune_governed_transplant_from_ledger(
