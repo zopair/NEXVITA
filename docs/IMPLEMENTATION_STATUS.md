@@ -386,3 +386,13 @@ Branch: `poc/module-contract-validator`.
 - Inherits only validated/approved, compatible, integrity-verified, non-revoked artifacts; records exclusions and reasons.
 - Requires artifact/evidence digests and binds the plan into SHA-256.
 - No ancestor inference, permission inheritance, activation, or execution.
+
+
+## Unified Orchestrator — isolated PR pending CI
+
+Branch: `poc/unified-orchestrator-planner`.
+
+- Adds deterministic routing for research, experiments, capability changes, and recovery.
+- Requires the task-specific sandbox, synthetic-data, immune, evidence, history, NMC, IIBE, independent-review, and promotion-review gates.
+- Missing or failed gates block the plan; successful protected gates produce review readiness only.
+- No scheduling, runtime execution, permission changes, or activation. Gate digests are caller-supplied references. CI pending.
