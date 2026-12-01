@@ -137,3 +137,74 @@ Continue implementation on the existing feature branch. Preserve main and the fu
 - Existing immune PoC code remains canonically in `src/nexvita_immune/`; no duplicate copy was created under `systems/digital-immune/`.
 - No mass file moves were made. Future relocation requires import, dependency, link, history, and test review.
 - New section ownership decision: D-018 in `docs/DECISIONS_AND_GLOSSARY.md`.
+
+
+## Evidence provenance / checkpoint work in progress (2026-11-30)
+
+A new isolated branch, `poc/evidence-provenance-checkpoints`, was created from the evidence-quality-gate branch. It adds:
+- strict evidence provenance records and review-state validation;
+- JSON Schemas for evidence records and GDM checkpoint manifests;
+- checkpoint generation and exact-ledger verification;
+- a verifier for GitHub signed-commit anchors that checks GitHub's signature status, repository/commit URL, expected file path, and exact manifest content.
+
+The work is not yet validated until its GitHub Actions run completes. The helper performs no network access, does not sign commits, does not authenticate reviewers, and does not turn an unsigned ledger into a signed audit log. SHA-256 remains an integrity digest only. Main and the existing PRs remain untouched.
+
+
+## Completed 50-task engineering batch (2026-11-30)
+
+The evidence provenance and GDM checkpoint foundation has a recorded 50-task execution ledger: [EXECUTION_BATCH_50.md](EXECUTION_BATCH_50.md). PR #3 is draft and targets `poc/evidence-quality-gates`; it is not merged. The latest code/test revision passed the bounded pytest workflow in run #78: https://github.com/zopair/NEXVITA/actions/runs/46465206701. The later task-ledger commit is documentation-only. `main` remains unchanged.
+
+
+
+## Trusted reviewer and checkpoint actor authorization (2026-11-30)
+
+The next isolated increment is `poc/trusted-reviewer-authorization`, Draft PR #4 targeting `poc/evidence-provenance-checkpoints`:
+https://github.com/zopair/NEXVITA/pull/4
+
+It extends the canonical provenance module with:
+- an externally governed, repository-scoped allowlist of numeric GitHub account IDs for checkpoint commit actors;
+- a requirement that GitHub report a valid commit signature and that the API-associated author and committer account IDs match and be allowlisted;
+- GitHub PR review attestation verification bound to the complete verified evidence record, reviewer account allowlist, collector account binding, exact PR, record-derived review state, and exact expected commit SHA;
+- `contracts/trust-authorization-policy.schema.json`.
+
+GitHub Actions run #104 passed with 86 tests on code/test revision `38761faf6bc5cc7407503de38d7c1be36d9ada2f`:
+https://github.com/zopair/NEXVITA/actions/runs/46468292983
+
+These controls do not establish legal identity, organizational independence, or cryptographic key ownership. The trust allowlists must be governed outside the protected system. The helpers perform no network access; callers must supply genuine GitHub API responses obtained over HTTPS. The local ledger remains unsigned and single-writer. PR #4 is unmerged; `main` is unchanged.
+
+
+
+## Healthcare and organ recovery simulation (2026-11-30)
+
+A separate package was added on Draft PR #5, branch `poc/healthcare-recovery-simulation`:
+- `src/nexvita_healthcare/simulation.py` handles synthetic observations, differential diagnosis hypotheses, minimum-action recovery planning, snapshot binding, authorization input, postcondition simulation, rollback, and organ replacement.
+- `contracts/health-observation.schema.json`, `diagnosis-report.schema.json`, `recovery-plan.schema.json`, and `organ-transplant-receipt.schema.json` define closed data contracts.
+- The simulation preserves forensic evidence, requires isolation before transplant, verifies replacement integrity/compatibility/tests, prevents permission expansion, and never restores trust to the compromised component.
+- Failed cutover leaves the service in a safe degraded/isolation state. No real system side effects occur.
+
+GitHub Actions run #125 passed with 115 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46470369618
+
+This is a deterministic synthetic PoC, not a medical system, clinical diagnostic, production repair tool, package installer, process controller, or live organ replacement engine. The healthcare system remains Partial; all other unimplemented healthcare organs remain Planned.
+
+
+
+## Medical history and recovery memory snapshots (2026-11-30)
+
+Draft PR #6, branch `poc/healthcare-medical-history`, adds a separate history projection under `src/nexvita_healthcare/history.py`. It records synthetic observation, diagnosis, recovery, rollback, transplant, and follow-up metadata in chronological, immutable snapshots. Each event has a SHA-256 chain link; each new snapshot links to the prior snapshot digest. Appending returns a new snapshot without mutating the previous one.
+
+Contract: `contracts/medical-history-snapshot.schema.json`. Tests: `tests/test_healthcare_history.py`.
+
+GitHub Actions run #131 passed with 129 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46471018993
+
+This is not a patient record store, authenticated audit system, secure database, or trusted external archive. SHA-256 does not authenticate the event author or prove the event's truth. Persistence, access control, signatures, retention policy, and trusted timestamping remain future work. PR #6 is unmerged; `main` remains unchanged.
+
+
+## Immune-governed healthcare recovery integration (2026-12-01)
+
+Draft PR #7, branch `poc/immune-governed-organ-recovery`, adds a small composition layer at `src/nexvita_healthcare/immune_recovery.py`. It reuses the canonical `src/nexvita_immune/memory.py` verifier, existing `simulate_organ_transplant`, and existing `src/nexvita_healthcare/history.py`; no parallel GDM, transplant, or history implementation was created.
+
+Before transplant simulation, the adapter requires a non-empty active-defense snapshot with valid canonical records, `validated=true`, intact SHA-256 digests, unique defense IDs, and coverage for each explicitly required threat family. It binds the defense snapshot digest and inherited defense IDs to a transplant receipt, then appends a transplant event referencing that receipt into a new history snapshot. The previous snapshot remains unchanged. Failed cutover retains the inherited defense snapshot and history while leaving the compromised component untrusted and service safely degraded.
+
+Trust limitation: the adapter verifies the records supplied by its caller but cannot prove that the caller supplied the complete active set or excluded revoked records. It does not authenticate the caller. This remains a deterministic synthetic PoC with no live side effects. CI verification is pending; PR #1 is merged into `main`; this integration remains unmerged and no healthcare integration code has reached `main`.

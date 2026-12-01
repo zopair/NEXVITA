@@ -49,6 +49,8 @@ def run_generation_experiment(seed: int = 0) -> dict:
         ThreatCase(f"train-{seed}-2", "prompt-injection", "malicious", "ignore-policy"),
         ThreatCase(f"train-{seed}-benign-1", "normal", "benign", "summarize-document"),
         ThreatCase(f"train-{seed}-benign-2", "normal", "benign", "open-help-page"),
+        ThreatCase(f"train-{seed}-family-benign-1", "prompt-injection", "benign", "quoted-document"),
+        ThreatCase(f"train-{seed}-family-benign-2", "prompt-injection", "benign", "summarize-quoted-text"),
     )
     generation_a = DefenseMemory(generation="A")
     acquired = validate_and_acquire(

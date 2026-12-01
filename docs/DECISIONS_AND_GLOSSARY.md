@@ -21,12 +21,17 @@
 | D-016 | First PoC GDM persistence | Single-writer local JSONL append-only event ledger with SHA-256 chaining, acquisition, revocation, and parent-specific generation snapshots; unsigned and not a distributed audit system | PoC implementation |
 | D-017 | Reproducible synthetic evaluation | Seeded scenario manifests and bounded repeated cohorts; these diversify synthetic inputs but are not independent real-world evidence or confidence intervals | PoC implementation |
 | D-018 | Repository section ownership | Organize the full four-system architecture into named sections with a charter per section; preserve existing canonical code and documents, and prohibit parallel duplicate implementations | Confirmed |
+| D-019 | Evidence provenance and checkpoint trust boundary | Evidence records use source/content/collector/reviewer metadata and SHA-256; GDM checkpoints bind exact ledger bytes and event head; GitHub anchoring is accepted only with GitHub-reported valid commit signature and exact committed manifest. SHA-256 alone does not authenticate source or reviewer identity. | Implemented in isolated PR #3; CI passed |
+
+| D-020 | External trust authorization policy | Checkpoint commit actors and evidence reviewers must be matched by stable numeric GitHub account IDs against externally governed, repository-scoped allowlists. The protected system cannot modify its own trust policy; collector/reviewer separation is enforced for GitHub review receipts. GitHub API account attribution is not legal identity or proof of organizational independence. | Implemented as a PoC policy contract/helper on isolated PR #4; CI passed |
+| D-021 | Healthcare and transplant PoC is simulation-only | Health observations and differential diagnoses use synthetic operational metrics; recovery and organ replacement never execute real side effects. No-anomaly is not a health certificate, and failed transplant cutover must preserve isolation and never restore trust to the compromised organ. | Implemented as a partial synthetic simulator on isolated PR #5; CI passed |
+| D-022 | Medical history uses immutable linked snapshots | Healthcare history is a synthetic event projection with per-event hash chaining and previous-snapshot linkage. Append creates a new snapshot and preserves prior snapshots. Hashes prove integrity only, not event truth or author identity; no production patient store is implied. | Implemented as a partial synthetic history module on isolated PR #6; CI passed |
 
 ## 2. Open decisions
 - Exact threat and capability risk tiers.
 - Quantitative pass thresholds for each experiment.
 - NMC JSON Schema and compatibility policy.
-- Independent evidence signing, signer identity, trusted timestamps, and external anchoring (the local JSONL ledger is implemented only as an unsigned PoC).
+- Cryptographic key-to-account ownership proof, independent trusted timestamps, external anchoring beyond GitHub, and operational governance/rotation of allowlists (the local JSONL ledger remains unsigned).
 - Which organs require redundancy in the first prototype.
 - Human approval thresholds and emergency authority.
 - Local model adoption, if any, after license and hardware review.
@@ -50,6 +55,14 @@
 - **NMC:** NEXVITA Module Contract.
 - **GDM Event Ledger:** local append-only JSONL record of defense acquisition, revocation, and generation lineage, linked by SHA-256 event hashes.
 - **Scenario Manifest:** canonical digest of a seeded synthetic cohort set used to identify reproducible experiment inputs.
+- **Evidence Provenance Record:** content-addressed metadata describing evidence source, collection, and review state; it does not authenticate identity by itself.
+- **GDM Checkpoint:** content-addressed snapshot of a verified local ledger's bytes, event count, and event-chain head.
+- **GitHub Signed-Commit Anchor:** a checkpoint file committed in a GitHub commit whose signature GitHub reports as valid and whose GitHub-associated author/committer account is allowlisted; this does not prove legal identity or key ownership.\n- **Trust Authorization Policy:** externally governed, repository-scoped allowlists of numeric GitHub account IDs for checkpoint commit actors and evidence reviewers.\n- **GitHub Review Attestation:** a GitHub-attributed PR review bound to an allowlisted reviewer account, exact PR, commit SHA, review state, and evidence reviewer_id.
+- **Health Observation:** a synthetic operational signal compared with an explicit baseline; it is not a diagnosis.
+- **Differential Diagnosis:** a ranked set of rule-generated fault hypotheses with evidence and uncertainty, not a medical conclusion.
+- **Recovery Simulation:** a snapshot-bound proposal and simulated outcome with explicit authorization and rollback; it performs no live action.
+- **Organ Transplant Simulation:** a synthetic replacement lifecycle that preserves evidence, verifies compatibility, revokes compromised trust, and returns to safe isolation on failed cutover.
+- **Medical History Snapshot:** an immutable synthetic event timeline linked by per-event SHA-256 hashes and previous-snapshot digest; integrity does not authenticate the event.
 - **Generation:** versioned successor inheriting approved artifacts and validated defensive memory.
 
 ## 4. Terminology discipline
@@ -64,3 +77,12 @@ When a decision changes:
 
 ---
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+## D-021 — Immune readiness gates simulated organ replacement (2026-12-01)
+
+**Decision:** The healthcare transplant simulation must be composed with the canonical GDM verifier before a replacement is accepted in the PoC. The adapter consumes the active-defense projection from the immune owner; it does not duplicate or take ownership of GDM. A transplant receipt binds the verified inherited defense snapshot to the transplant outcome, and the existing medical-history owner records the receipt digest as a transplant event.
+
+**Rationale:** Preserve the principle **Immunity Before Evolution** across component replacement, not only new capability promotion. A replacement must inherit validated, integrity-checked defenses for the threat families declared necessary for its role.
+
+**Boundary:** The caller remains responsible for supplying the complete active (non-revoked) defense set. The adapter cannot authenticate that source or independently prove revocation completeness. No live systems or medical data are involved; all behavior is synthetic.

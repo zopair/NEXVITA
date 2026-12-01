@@ -29,7 +29,23 @@ Connect the organs using NMC and the orchestrator. Test governance and failure a
 
 The first branch-level demonstrator includes evidence-gated synthetic defense records, in-memory inheritance, cohort evaluation, a local JSONL append-only ledger, revocation events, parent-specific generation snapshots, seeded scenario manifests, and bounded repeated runs. It remains a rule-based simulator.
 
-The current cohorts expose known false positives on benign same-family lookalikes and no generalization to the tested mutations or unseen families. The ledger is unsigned and single-writer. See the technical specification and implementation status for exact test and verification records.
+The current cohorts expose known false positives on benign same-family lookalikes and no generalization to the tested mutations or unseen families. Defense admission now additionally requires a minimum same-family benign control cohort; unrelated benign cases cannot stand in for those controls. This is an evidence-quality gate, not a detector accuracy improvement. The ledger is unsigned and single-writer. See the technical specification and implementation status for exact test and verification records.
+
+### Evidence admission gate
+
+A candidate defense must be evaluated against both malicious examples and a configurable minimum number of benign examples from the same threat family. The false-positive denominator uses only those same-family benign controls. Missing controls fail closed; unrelated benign samples do not dilute the measured rate. The current detector remains substring-based, so passing this admission gate does not establish semantic understanding or eliminate lookalike false positives.
+
+### Evidence provenance and checkpoint verification slice
+
+The isolated branch `poc/evidence-provenance-checkpoints` adds a standard-library-only provenance helper and two JSON Schemas:
+- `src/nexvita_immune/provenance.py`: evidence record creation/verification, local GDM checkpoint generation/verification, and validation of a GitHub signed-commit anchor response.
+- `contracts/evidence-provenance.schema.json`: source, content digest, collector, reviewer, and review-state shape.
+- `contracts/gdm-checkpoint.schema.json`: exact ledger snapshot and checkpoint-chain metadata.
+- `tests/test_provenance.py`: synthetic unit tests for invalid sources, credential-bearing URLs, digest tampering, reviewer-state rules, ledger mutation after checkpointing, malformed manifests, unsafe paths, unsigned commits, and mismatched GitHub commit/file content.
+
+The helper has no network calls and no third-party runtime dependencies. It does not generate keys, sign commits, authenticate a human reviewer, or create an external timestamp. A GitHub anchor is considered verified only when a caller supplies GitHub API commit metadata reporting a valid signature and the exact committed manifest content. The helper checks that evidence; it does not fetch it. The GitHub signer still requires a separate authorization policy.
+
+GitHub Actions run #99 passed for this provenance/checkpoint slice with 84 tests; see `docs/IMPLEMENTATION_STATUS.md` for the later trust-authorization increment and current status.
 
 ## 3. Experiment A — Immune Generational Memory Test
 **Hypothesis:** inheriting validated defensive memory reduces rediscovery effort and improves response to previously validated threat families without unacceptable false positives.
@@ -92,3 +108,31 @@ Separate **hypothesis**, **simulation output**, **measured result**, and **valid
 
 ---
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+
+## Healthcare and recovery simulation slice (Draft PR #5)
+
+The branch `poc/healthcare-recovery-simulation` adds a bounded, deterministic simulator:
+- baseline comparisons for integrity score, error rate, availability, and latency;
+- differential candidate hypotheses rather than a single unsupported diagnosis;
+- explicit no-anomaly status without certifying health;
+- minimum-action recovery proposals tied to the exact pre-change snapshot;
+- explicit authorization input, simulated postcondition evaluation, and rollback;
+- organ replacement after isolation and evidence preservation, with replacement integrity/compatibility/test gates and no permission expansion;
+- failed migration/cutover remains in safe isolation; compromised trust is not restored.
+
+The implementation uses no production systems, medical data, host inspection, package operations, process control, or network actions. Thresholds and confidence values are heuristics, not calibrated measures. GitHub Actions run #125 passed with 115 tests. See `docs/HEALTHCARE_AND_REGENERATION.md` and `docs/IMPLEMENTATION_STATUS.md`.
+
+
+
+## Medical history and recovery memory experiment slice (Draft PR #6)
+
+The isolated healthcare history package adds deterministic, synthetic event snapshots:
+- observation, diagnosis, recovery, rollback, transplant, and follow-up event types;
+- UTC chronology, unique event IDs, and content-addressed source references;
+- per-event SHA-256 hash chaining and previous-snapshot digest linkage;
+- append-by-new-snapshot behavior that preserves the previous snapshot;
+- tamper, truncation/count, duplicate, malformed digest, and out-of-order rejection.
+
+Run #131 passed with 129 tests. This validates the PoC's deterministic integrity logic only. It does not authenticate event authors, validate the truth of events, provide a durable database, or constitute a trusted audit archive.

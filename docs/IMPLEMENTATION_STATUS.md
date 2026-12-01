@@ -1,8 +1,8 @@
 # NEXVITA Implementation Status
 
 **Updated:** 2026-11-30  
-**Working branch:** poc/digital-resilience-lab  
-**Pull request:** https://github.com/zopair/NEXVITA/pull/1  
+**Working branch:** poc/healthcare-medical-history  
+**Pull request:** https://github.com/zopair/NEXVITA/pull/6 (stacked on PR #5 → #4 → #3 → #2 → #1)  
 **Current milestone:** Digital Immune Memory PoC v0.4 — repeated seeded experiments
 
 ## Repository structure and process controls
@@ -17,7 +17,7 @@
 - Sponsor and impact strategy documenting public funded-program precedents and evaluation lessons.
 - Technical specification and local quick-start guide.
 - Synthetic threat-case and defensive-record data models.
-- Evidence-gated candidate validation with minimum sample and false-positive thresholds.
+- Evidence-gated candidate validation with minimum malicious samples, minimum same-family benign controls, and family-specific false-positive thresholds.
 - Canonical SHA-256 integrity verification for defense records.
 - In-memory inheritance of validated and integrity-verified defenses.
 - Seeded synthetic cohorts with SHA-256 scenario-manifest digests for known patterns, benign lookalikes, mutations, and unseen families.
@@ -56,12 +56,117 @@ These deterministic synthetic results expose limitations rather than proving rea
 - No live health monitoring, containment, repair, or organ replacement is implemented.
 - No external systems, network targets, malware, credentials, or production data are used.
 
+## Current evidence-quality refinement
+
+- Candidate admission requires a configurable minimum of benign controls from the same threat family as the proposed defense.
+- False-positive rate is calculated against those same-family controls; unrelated benign cases cannot dilute the denominator.
+- Missing same-family controls fail closed rather than being treated as a zero false-positive rate.
+- The detector remains substring-based and still produces false positives on quoted/lookalike inputs; this change strengthens admission evidence, not detector accuracy.
+- Defense records now use schema version 1.1 and include the same-family benign-control count.
+
 ## Next milestone
 
-1. Improve lookalike resistance and evidence quality without hiding the current detector's limitations.
-2. Add independently verifiable evidence provenance and external anchoring for ledger checkpoints.
+1. Verify the evidence-quality gate in CI and expand scenario diversity.
+2. Design independently verifiable evidence provenance and external checkpoint anchoring; SHA-256 alone is not authentication.
 3. Add bounded healthcare diagnosis and recovery simulations only after the memory and experiment foundations are stable.
 
 ---
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+## Evidence provenance and checkpoint implementation (branch `poc/evidence-provenance-checkpoints`)
+
+**Status:** Implemented on an isolated branch; hosted CI validation pending.
+
+- Added a standard-library-only evidence provenance helper with strict source-reference, timestamp, digest, and review-state validation.
+- Added immutable content-addressed evidence records with explicit pending/accepted/rejected review states.
+- Added GDM checkpoint manifests containing ledger file SHA-256, event count, event-chain head, UTC timestamp, and optional previous-checkpoint linkage.
+- Added checkpoint verification against the exact current ledger bytes; any later ledger mutation invalidates the prior snapshot.
+- Added GitHub signed-commit anchor verification against repository URL, commit SHA, GitHub signature-verification result, committed file path, and exact manifest content.
+- Added JSON Schemas for evidence provenance and checkpoint manifests.
+- Added focused tests for tampering, invalid timestamps and sources, credential-bearing URLs, review-state requirements, malformed checkpoint fields, ledger changes, unsafe paths, unsigned commits, and mismatched commit content.
+- No external network access is performed by the module; no keys, models, or new runtime dependencies are introduced.
+
+**Trust boundary:** SHA-256 is content integrity, not source authentication. Collector/reviewer identifiers remain claims unless backed by a verified identity mechanism. GitHub anchor verification relies on the GitHub API's signature-verification response and does not itself establish that the signer is an authorized independent reviewer. The current unsigned local JSONL ledger remains unchanged.
+
+**Verification:** GitHub Actions run #78 completed successfully on commit `ca295903e2b397797459c5356b5ef076c92b791c`: https://github.com/zopair/NEXVITA/actions/runs/46465206701. The workflow ran the repository's bounded pytest suite. The subsequent commit adding the task ledger is documentation-only and does not change tested code or tests.
+
+
+## Completed execution batch
+
+- Completed and recorded 50 discrete repository, implementation, validation-design, test, and documentation tasks in [EXECUTION_BATCH_50.md](EXECUTION_BATCH_50.md).
+- PR #3 remains a draft, unmerged, and stacked on PR #2's evidence-quality branch.
+- The latest CI-verified code/test revision is `ca295903e2b397797459c5356b5ef076c92b791c`; the follow-up task-ledger commit changes documentation only.
+
+
+
+## Trusted reviewer and checkpoint actor authorization — PR #4
+
+**Status:** Implemented on isolated branch `poc/trusted-reviewer-authorization`; GitHub Actions run #104 passed.
+
+- Extended the canonical `src/nexvita_immune/provenance.py` checkpoint verifier to require an explicit non-empty allowlist of positive numeric GitHub account IDs.
+- Require GitHub's signature verification result, exact repository/commit URL, expected checkpoint path/content, and matching GitHub-associated author and committer account IDs in the allowlist.
+- Added `verify_github_review_attestation` to bind a GitHub PR review response to the complete verified evidence record, numeric reviewer account allowlist, exact repository/PR, collector account binding, reviewed commit SHA matching the caller's expected commit, and record-derived decision state.
+- Reject collector self-review, unauthorized reviewer accounts, reviewer/login mismatches, invalid evidence records, collector account mismatches, wrong PRs, wrong review states, and malformed commit identifiers.
+- Added `contracts/trust-authorization-policy.schema.json` for externally governed, repository-scoped allowlists.
+- Added focused positive and negative tests in the existing `tests/test_provenance.py`; the full bounded CI suite reports 86 passed.
+
+**Trust boundary:** GitHub-attributed account IDs plus a GitHub-reported valid signature do not prove legal identity, organizational independence, or beneficial ownership of the signing key. Review API attribution is not a separate cryptographic reviewer signature. Allowlists must be governed outside the protected system. The helper does not fetch the network; callers must obtain API responses directly from GitHub over HTTPS. The local JSONL ledger remains unsigned and single-writer.
+
+PR #4 is Draft and targets `poc/evidence-provenance-checkpoints`. No PR was merged and `main` remains unchanged. CI run #104: https://github.com/zopair/NEXVITA/actions/runs/46468292983.
+
+
+
+## Digital healthcare, recovery, and organ transplant simulation — PR #5
+
+**Status:** Partial synthetic-only implementation on isolated branch `poc/healthcare-recovery-simulation`. GitHub Actions run #125 passed with 115 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46470369618
+
+- Added the separate `src/nexvita_healthcare/` package; the immune package remains the canonical owner of immune/GDM behavior.
+- Added deterministic synthetic health observation validation and differential hypotheses for integrity, error rate, availability, and latency.
+- No-anomaly output is explicitly not a health certificate; the rules and confidence values are uncalibrated PoC heuristics.
+- Added snapshot-bound recovery proposals, explicit authorization input, postcondition simulation, and rollback receipts. No real action is executed.
+- Added synthetic organ transplant simulation with isolation, forensic evidence preservation, replacement integrity/compatibility/tests, permission non-expansion, state migration checks, gradual-cutover outcome, and safe isolation on failure.
+- Added four JSON Schemas for health observations, diagnosis reports, recovery plans, and organ-transplant receipts.
+- Added deterministic tests for invalid observations, differential candidates, minimum intervention, authorization, snapshot tampering, rollback, transplant preconditions, permission boundaries, and safe cutover failure.
+
+**Trust and safety boundary:** This is not a medical system and does not diagnose people. It does not inspect or modify a host, install packages, restart processes, fetch replacement code, or operate on production components. All recovery and transplant results are simulated and explicitly report `side_effects_performed = false`.
+
+Tested code/test revision: `5fa9db44e708cbd6fbfaf46731bb8f7f09be7e53`. Subsequent changes are documentation-only.
+
+PR #5 is Draft and targets PR #4's trust-authorization branch. No PR was merged and `main` remains unchanged.
+
+
+
+## Medical history and recovery memory — PR #6
+
+**Status:** Partial synthetic history snapshots on isolated branch `poc/healthcare-medical-history`. GitHub Actions run #131 passed with 129 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46471018993
+
+- Added `src/nexvita_healthcare/history.py` as the canonical healthcare history owner.
+- Added immutable timeline snapshots for observation, diagnosis, recovery, rollback, transplant, and follow-up event types.
+- Each event is content-addressed and chained to its predecessor; each new snapshot links to the previous snapshot digest.
+- Appending returns a new snapshot and does not mutate the prior snapshot.
+- Validation rejects tampering, duplicate event IDs, unsupported event types, invalid source digests, and non-chronological events.
+- Added `contracts/medical-history-snapshot.schema.json` and focused tests in `tests/test_healthcare_history.py`.
+
+**Trust boundary:** This is a synthetic metadata timeline, not a secure database, authenticated audit log, patient record system, or trusted external archive. SHA-256 provides integrity checks only; it does not authenticate event authors or prove recorded outcomes. Persistence, signatures, access controls, retention, and trusted timestamps remain open work.
+
+PR #6 is Draft and targets PR #5's healthcare simulation branch. No PR was merged and `main` remains unchanged.
+
+
+## Immune-governed organ recovery integration — PR #7
+
+**Status:** Implemented on isolated branch `poc/immune-governed-organ-recovery`; CI verification pending.
+
+- Added `src/nexvita_healthcare/immune_recovery.py` to compose existing canonical owners without duplicating them.
+- Added a fail-closed immune readiness gate requiring valid, validated, unique GDM records covering all declared threat families.
+- Added a content-addressed transplant receipt binding the inherited defense snapshot to the existing organ-transplant simulation result.
+- Appends a transplant event referencing that receipt into the existing immutable healthcare history snapshot; previous snapshots remain unchanged.
+- Preserves GDM snapshot and history when cutover fails; the old component remains untrusted and service remains safely degraded.
+- Added `contracts/immune-governed-transplant-receipt.schema.json` and focused integration tests in `tests/test_immune_recovery.py`.
+
+**Trust boundary:** The adapter trusts the canonical GDM owner to supply the active record set; it verifies record shape, validated state, digest, uniqueness, and family coverage, but cannot prove revocation completeness or caller identity. The receipt/history hashes provide integrity, not authentication or proof of event truth. Synthetic-only; no live component changes, persistence, medical data, network access, or real remediation.
+
+PR #1 has been merged into `main`; PRs #2–#6 are merged sequentially into their respective parent feature branches. This PR remains unmerged; no healthcare integration code has been merged into `main`.

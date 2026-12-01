@@ -1,6 +1,6 @@
 # Contracts
 
-**Status:** Specification exists; machine-readable schema and validators are pending.
+**Status:** Human-readable contract plus machine-readable evidence, checkpoint, trust-policy, and healthcare-simulation schemas; broader module-contract validation remains pending.
 
 ## Purpose
 Define stable agreements between digital organs so that each module can be independently tested, replaced, versioned, and integrated.
@@ -10,5 +10,13 @@ Identity, purpose, version, compatibility, schema-defined inputs/outputs, permis
 
 ## Canonical source
 - `docs/MODULE_CONTRACT.md` is the current human-readable source of truth.
+- `evidence-provenance.schema.json` defines evidence source, collection, and review metadata.
+- `gdm-checkpoint.schema.json` defines the local ledger checkpoint manifest.
+- `trust-authorization-policy.schema.json` defines externally governed GitHub account-ID allowlists for checkpoint commit actors and evidence reviewers.
+- `health-observation.schema.json` defines synthetic operational observations and baselines.
+- `diagnosis-report.schema.json` defines deterministic differential-hypothesis reports.
+- `recovery-plan.schema.json` defines proposed, snapshot-bound minimum recovery actions.
+- `organ-transplant-receipt.schema.json` defines synthetic replacement, trust-revocation, and rollback outcomes.
+- `medical-history-snapshot.schema.json` defines an immutable synthetic healthcare timeline with per-event hash chaining and previous-snapshot linkage.
 
 Future JSON Schemas and validators belong here. Do not create alternate contract definitions inside individual systems; subsystem-specific extensions must reference the shared contract.
