@@ -307,3 +307,14 @@ Branch: `poc/module-contract-validator`.
 - The validator never imports or executes a module and always reports `execution_permitted=false`.
 - Added tests for valid manifests, incompatible versions, missing/mismatched dependencies, unsafe schema paths, permission expansion, insufficient validation evidence, and malformed manifests.
 - CI and PR review pending.
+
+
+## NEXVITA Module Contract validator — merged into main
+
+- **PR:** [#18](https://github.com/zopair/NEXVITA/pull/18)
+- **Merge commit:** `aa4a592a3bcd4c2cbe490e1e7e1e8eb1ef113a53`
+- **CI:** [Run #154](https://github.com/zopair/NEXVITA/actions/runs/46563086130) — **175 passed**.
+- Added the machine-readable NMC manifest schema and a standard-library static validator.
+- Validates identity, version, supported contract version, runtime compatibility, safe schema references, dependency constraints/digests, evidence, artifact integrity, lineage, and permission ceilings.
+- It never imports or executes a module; a valid contract is not maturity approval or promotion authorization.
+- Compatibility syntax is limited to exact versions and `MAJOR.MINOR.x`; dependency availability is checked when the caller supplies a dependency inventory.
