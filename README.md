@@ -282,3 +282,8 @@ See [the technical specification](docs/DIGITAL_RESILIENCE_LAB_SPEC.md), [healthc
 ## 16. Evidence-based promotion governance
 
 The current PoC also includes a review-backed promotion gate. It binds a maturity-ready report to accepted evidence provenance and an allowlisted GitHub pull-request approval on the exact commit. The reviewer must be distinct from the evidence collector. The resulting authorization is for promotion review only; execution and deployment remain disabled. Latest CI run #152 passed 163 tests. See [the governance specification](docs/INTELLIGENCE_AND_EVOLUTION.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
+
+
+## 17. Module contracts
+
+The initial NEXVITA Module Contract is implemented as a shared JSON Schema and static validator. It checks module identity, versions, interface schemas, dependencies, evidence, integrity, lineage, and permission ceilings without loading or executing candidate modules. A valid manifest does not imply maturity, independent approval, or deployment authorization. See [the module contract](docs/MODULE_CONTRACT.md) and [governance implementation](src/nexvita_governance/README.md). Latest CI run #154 passed 175 tests.
