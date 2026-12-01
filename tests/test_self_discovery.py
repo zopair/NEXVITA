@@ -66,3 +66,10 @@ def test_self_discovery_rejects_invalid_digest_and_unknown_fields():
         build_capability_profile([component("bad", artifact_sha256="pending")])
     with pytest.raises(SelfDiscoveryError, match="fields"):
         build_capability_profile([{**component("unknown"), "run_code": True}])
+
+
+def test_self_discovery_rejects_unhashable_state_and_missing_artifact_digest():
+    with pytest.raises(SelfDiscoveryError, match="lifecycle_state"):
+        build_capability_profile([component("bad-state", lifecycle_state=[])])
+    with pytest.raises(SelfDiscoveryError, match="require an artifact"):
+        build_capability_profile([component("missing-digest", artifact_sha256=None)])
