@@ -95,7 +95,8 @@ def _validate_io_schemas(value: Any, path: str, errors: list[dict[str, str]]) ->
             continue
         if not _is_text(item["name"]) or item["name"] in names:
             errors.append({"code": "invalid_io_name", "path": f"{item_path}.name", "message": "Name must be non-empty and unique"})
-        names.add(item["name"])
+        if _is_text(item["name"]):
+            names.add(item["name"])
         if not _safe_schema_reference(item["schema"]):
             errors.append({"code": "invalid_schema_reference", "path": f"{item_path}.schema", "message": "Schema reference must be a safe relative path under schemas/ or contracts/"})
 
@@ -167,6 +168,8 @@ def validate_module_manifest(
         errors.append({"code": "unsupported_contract_version", "path": "contract_version", "message": "Contract version is not supported"})
 
     compatibility = manifest.get("compatibility")
+    if not isinstance(compatibility, dict) or set(compatibility) != {"nexvita"}:
+        errors.append({"code": "invalid_compatibility", "path": "compatibility", "message": "Compatibility must declare only nexvita"})
     required_runtime = compatibility.get("nexvita") if isinstance(compatibility, dict) else None
     compatibility_passed = _version_matches(nexvita_version, required_runtime)
     if not compatibility_passed:
@@ -211,10 +214,13 @@ def validate_module_manifest(
             errors.append({"code": "invalid_dependency", "path": dep_path, "message": "Dependency must contain module_id, version, and artifact_sha256"})
             continue
         dep_id = dependency["module_id"]
-        if not isinstance(dep_id, str) or not _MODULE_ID.fullmatch(dep_id) or dep_id in seen_dependencies:
+        if not isinstance(dep_id, str) or not _MODULE_ID.fullmatch(dep_id):
             errors.append({"code": "invalid_dependency_id", "path": f"{dep_path}.module_id", "message": "Dependency module_id must be valid and unique"})
-        seen_dependencies.add(dep_id)
-        if not _VERSION_CONSTRAINT.fullmatch(dependency["version"]) if isinstance(dependency["version"], str) else True:
+        elif dep_id in seen_dependencies:
+            errors.append({"code": "invalid_dependency_id", "path": f"{dep_path}.module_id", "message": "Dependency module_id must be unique"})
+        else:
+            seen_dependencies.add(dep_id)
+        if not isinstance(dependency["version"], str) or not _VERSION_CONSTRAINT.fullmatch(dependency["version"]):
             errors.append({"code": "invalid_dependency_version", "path": f"{dep_path}.version", "message": "Dependency version must be exact MAJOR.MINOR.PATCH or MAJOR.MINOR.x"})
         if not isinstance(dependency["artifact_sha256"], str) or not _HEX_64.fullmatch(dependency["artifact_sha256"]):
             errors.append({"code": "invalid_dependency_digest", "path": f"{dep_path}.artifact_sha256", "message": "Dependency artifact digest must be lowercase SHA-256"})
@@ -240,7 +246,7 @@ def validate_module_manifest(
         errors.append({"code": "invalid_evidence", "path": "evidence", "message": "Evidence must contain status and tests"})
     else:
         status = evidence.get("status")
-        if status not in {"proposed", "experimental", "validated", "approved", "active", "deprecated", "revoked"}:
+        if not isinstance(status, str) or status not in {"proposed", "experimental", "validated", "approved", "active", "deprecated", "revoked"}:
             errors.append({"code": "invalid_evidence_status", "path": "evidence.status", "message": "Unknown lifecycle state"})
         tests = evidence.get("tests")
         if not isinstance(tests, list):
@@ -252,7 +258,7 @@ def validate_module_manifest(
             if not isinstance(test, dict) or set(test) != {"name", "result", "report_sha256"}:
                 errors.append({"code": "invalid_evidence_test", "path": test_path, "message": "Test evidence must contain name, result, and report_sha256"})
                 continue
-            if not _is_text(test["name"]) or test["result"] not in {"passed", "failed", "blocked"} or not isinstance(test["report_sha256"], str) or not _HEX_64.fullmatch(test["report_sha256"]):
+            if not _is_text(test["name"]) or not isinstance(test["result"], str) or test["result"] not in {"passed", "failed", "blocked"} or not isinstance(test["report_sha256"], str) or not _HEX_64.fullmatch(test["report_sha256"]):
                 errors.append({"code": "invalid_evidence_test", "path": test_path, "message": "Test evidence fields are invalid"})
             if test["result"] == "passed":
                 passed_tests += 1
