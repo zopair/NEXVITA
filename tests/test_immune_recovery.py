@@ -117,7 +117,7 @@ def test_failed_cutover_keeps_gdm_snapshot_and_history_while_staying_isolated():
 
     assert receipt["status"] == "rolled_back_to_isolated_state"
     assert receipt["replacement_active"] is False
-    assert receipt["old_component_trust"] == "revoked"
+    assert receipt["old_component_trust"] == "quarantined"
     assert receipt["inherited_defense_ids"] == ["DEF-PI", "DEF-TT"]
     assert result["history_snapshot"]["events"][-1]["outcome"].startswith(
         "rolled_back_to_isolated_state"
