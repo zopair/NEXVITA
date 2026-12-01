@@ -1,0 +1,67 @@
+# NEXVITA Implementation Status
+
+**Updated:** 2026-11-30  
+**Working branch:** poc/digital-resilience-lab  
+**Pull request:** https://github.com/zopair/NEXVITA/pull/1  
+**Current milestone:** Digital Immune Memory PoC v0.4 — repeated seeded experiments
+
+## Repository structure and process controls
+
+- Added `REPOSITORY_MAP.md` as the authoritative directory and ownership map.
+- Added section charters for the four systems, orchestrator, contracts, research, experiments, interfaces, artifacts, documentation, source code, tests, examples, and GitHub automation.
+- Updated `AGENTS.md` with a mandatory pre-change review and no-duplicate implementation protocol.
+- No existing source files were moved or copied; the current immune implementation remains in `src/nexvita_immune/`.
+
+## Implemented
+
+- Sponsor and impact strategy documenting public funded-program precedents and evaluation lessons.
+- Technical specification and local quick-start guide.
+- Synthetic threat-case and defensive-record data models.
+- Evidence-gated candidate validation with minimum sample and false-positive thresholds.
+- Canonical SHA-256 integrity verification for defense records.
+- In-memory inheritance of validated and integrity-verified defenses.
+- Seeded synthetic cohorts with SHA-256 scenario-manifest digests for known patterns, benign lookalikes, mutations, and unseen families.
+- Bounded repeated experiments with cohort-level mean, minimum, and maximum metrics.
+- Local JSONL append-only ledger for defense acquisition, revocation, and generation creation.
+- SHA-256 event chaining, replay verification, defense-record verification, parent-manifest references, and inherited-state digests.
+- Generation-branch isolation: sibling generations do not inherit defenses acquired later in another sibling.
+- Unit tests covering validation, inheritance, lookalike false positives, mutation limits, ledger tampering, revocation, duplicate IDs, and lineage isolation.
+- Bounded GitHub Actions workflow with read-only repository permissions and a five-minute job timeout.
+
+## Latest experiment interpretation
+
+- **Known exact pattern:** inherited memory detects the supplied examples; the empty-memory control does not.
+- **Benign same-family lookalikes:** the current substring detector produces false positives.
+- **Mutated variants:** the current rule does not generalize to underscore or case mutations.
+- **Unseen families:** the current family-specific rule does not detect them.
+
+These deterministic synthetic results expose limitations rather than proving real-world security effectiveness.
+
+## Verification status
+
+- **18 unit tests passed** in GitHub Actions.
+- Workflow run: https://github.com/zopair/NEXVITA/actions/runs/46447250824 — job unit-tests, conclusion success.
+- The run checked out the branch, installed pytest, and completed the test step successfully. The tested revision includes the ledger, generation-branch isolation, seeded scenario manifests, repeated cohort summaries, and their tests.
+- No direct clone or full local checkout was available in the execution environment; hosted CI is the validation source for this revision.
+- No production security test, external system test, or independent review has been performed.
+
+## Technical boundaries
+
+- The detector is rule-based, not machine learning.
+- SHA-256 is an integrity checksum, not a digital signature or proof of origin.
+- The JSONL ledger is a single-writer local PoC. It is not a distributed database or signed audit system.
+- Seeded repeated runs diversify synthetic examples but do not constitute independent real-world evidence or confidence intervals.
+- A hash chain is tamper-evident only while a trusted chain head is retained independently; an attacker able to rewrite the whole file and recompute all hashes can forge a replacement chain.
+- Evidence provenance and reviewer identity are not independently authenticated.
+- No live health monitoring, containment, repair, or organ replacement is implemented.
+- No external systems, network targets, malware, credentials, or production data are used.
+
+## Next milestone
+
+1. Improve lookalike resistance and evidence quality without hiding the current detector's limitations.
+2. Add independently verifiable evidence provenance and external anchoring for ledger checkpoints.
+3. Add bounded healthcare diagnosis and recovery simulations only after the memory and experiment foundations are stable.
+
+---
+
+Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.

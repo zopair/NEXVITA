@@ -99,7 +99,7 @@ Classify components by criticality and recovery objective. For critical organs, 
 - Secrets must not be committed to the repository or printed in experiment logs.
 
 ## 9. Data and evidence flow
-Every artifact should be traceable to its source, version, scenario, test run, and integrity hash. Separate observations, inferences, decisions, and actions. Preserve uncertainty and negative results. Revocation must propagate to dependent trust decisions.
+Every artifact should be traceable to its source, version, scenario, test run, and integrity hash. Separate observations, inferences, decisions, and actions. Preserve uncertainty and negative results. Revocation must propagate to dependent trust decisions. The current PoC records GDM acquisition, revocation, and generation snapshots in a local single-writer JSONL event ledger with SHA-256 chaining; it does not yet provide signatures, trusted timestamps, external anchoring, or authenticated evidence provenance.
 
 ## 10. Initial deployment topology
 For the zero-budget PoC, prefer local Python simulation, JSON/SQLite records, Git versioning, and short manually triggered GitHub Actions. Do not add always-on services or paid infrastructure. A hosted demo, if later needed, should use free static hosting and contain no sensitive data.
@@ -107,7 +107,7 @@ For the zero-budget PoC, prefer local Python simulation, JSON/SQLite records, Gi
 ## 11. Architecture decisions still open
 - Monorepo versus multiple repositories (start monorepo for PoC).
 - Exact NMC JSON Schema and semantic versioning rules.
-- Append-only evidence implementation and signing approach.
+- Independent evidence signing, trusted timestamps, and external anchoring beyond the current unsigned local JSONL PoC ledger.
 - Minimum set of critical organs requiring redundancy.
 - Human approval policy by risk tier.
 - Local model selection, only after license and hardware evaluation.

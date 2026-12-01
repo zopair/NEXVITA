@@ -110,3 +110,30 @@ At the beginning of each new task:
 - [Module Contract](MODULE_CONTRACT.md)
 - [Decisions & Glossary](DECISIONS_AND_GLOSSARY.md)
 - [Intellectual Property](INTELLECTUAL_PROPERTY.md)
+
+
+## Current implementation state (2026-11-30)
+
+The first executable slice is developed only on branch poc/digital-resilience-lab; Draft PR #1 targets main and has not been merged:
+https://github.com/zopair/NEXVITA/pull/1
+
+Implemented in this branch:
+- Synthetic evidence-gated defensive memory and SHA-256 record integrity.
+- Seeded synthetic cohorts and bounded repeated experiments with SHA-256 scenario-manifest digests, known-pattern, benign-lookalike, mutation, and unseen-family groups.
+- Local JSONL append-only GDM event ledger with acquisition, revocation, event hash chain, and parent-specific generation snapshots.
+- 18 unit tests passed in GitHub Actions: https://github.com/zopair/NEXVITA/actions/runs/46447250824
+
+Important limitations: rule-based detector only; known false positives on benign lookalikes; no generalization to the supplied mutation or unseen-family cohorts; ledger is single-writer and unsigned; no external evidence provenance, real-world monitoring, automated containment, or production remediation. Do not describe the current code as an autonomous living system or a production cybersecurity product.
+
+Continue implementation on the existing feature branch. Preserve main and the full architecture blueprint. The reproducible seeded experiment manifests and controlled synthetic cohorts are implemented in the current PoC. The next technical milestone is independently verifiable evidence provenance and external checkpoint anchoring, followed by bounded healthcare/recovery simulations.
+
+
+## Repository organization and no-duplication rules (2026-11-30)
+
+- `REPOSITORY_MAP.md` is the authoritative map for directory ownership, canonical documents, and implementation status.
+- `AGENTS.md` now requires a repository-wide review before every change: inspect existing files, symbols, tests, workflows, decisions, and references; classify work as implemented/partial/specified/planned/missing; extend canonical owners rather than creating parallel duplicates.
+- Each major system and shared section has a `README.md` charter describing purpose, scope, boundaries, canonical references, and status. The docs, source, immune package, tests, examples, and GitHub workflow directories also have ownership charters.
+- The four-system vision remains intact. The section charters do not claim implementation.
+- Existing immune PoC code remains canonically in `src/nexvita_immune/`; no duplicate copy was created under `systems/digital-immune/`.
+- No mass file moves were made. Future relocation requires import, dependency, link, history, and test review.
+- New section ownership decision: D-018 in `docs/DECISIONS_AND_GLOSSARY.md`.

@@ -32,6 +32,10 @@ A defense record should include:
 3. Defense Response Library — reusable response procedures.
 4. Defense Evolution Record — lineage and audit history.
 
+### Current PoC implementation boundary
+
+The first prototype stores validated defense records in a local JSONL append-only event ledger. Acquisition and revocation are separate events; SHA-256 hashes chain events, and child generations record parent-specific inherited defense IDs and a snapshot digest. The current ledger is single-writer, unsigned, and does not authenticate evidence provenance or signer identity. It is not a production trust store or distributed audit system.
+
 ### Permanent Defense Acquisition
 A candidate lesson becomes permanent only after independent validation across varied synthetic cases, benign lookalikes, mutation variants, regression tests, and documented limitations. It must be revocable. The system must not treat its own unverified conclusions as trusted evidence.
 
@@ -84,7 +88,7 @@ For each proposed capability:
 - Test variants and benign lookalikes.
 - Store source, provenance, version, hash, and test artifacts.
 - Keep trusted baselines outside the candidate module's write authority.
-- Use append-only history where practical.
+- Use append-only history where practical. The first PoC uses a single-writer local JSONL event log with SHA-256 hash chaining; this is tamper-evident only while a trusted chain head is retained independently and is not a digital signature.
 - Separate candidate, validated, deprecated, and revoked states.
 - Provide a correction and revocation path.
 - Review inherited defenses for compatibility and stale assumptions.

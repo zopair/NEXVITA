@@ -1,0 +1,70 @@
+# NEXVITA Digital Resilience Lab — Quick Start
+
+**Current scope:** deterministic synthetic research simulator only.
+
+## Requirements
+
+- Python 3.10 or newer
+- pytest 8.x for tests
+- No runtime third-party dependencies
+- No API key, network service, GPU, or paid infrastructure
+
+## Run the tests
+
+From the repository root:
+
+    python -m pip install "pytest>=8,<9"
+    python -m pytest
+
+## Run the generation experiment
+
+    PYTHONPATH=src python examples/run_generation_demo.py
+
+The runner writes:
+- artifacts/generation-experiment.json
+- artifacts/SHA256SUMS.txt
+
+The output is explicitly marked SIMULATION_ONLY. It contains one seeded run and ten independently seeded synthetic repetitions. Each run includes a SHA-256 scenario-manifest digest and reports known-pattern detection separately from benign lookalikes, mutated variants, and unseen families so aggregate metrics cannot conceal known weaknesses.
+
+## What the experiment does
+
+1. Generation A receives synthetic training examples.
+2. A candidate defense is checked against malicious examples and benign lookalikes.
+3. Only a candidate passing the configured checks is admitted to in-memory defense memory.
+4. Generation B inherits validated, hash-verified records.
+5. Generation B and a no-memory control are evaluated against the same known-pattern cases.
+6. Separate cohorts measure benign lookalikes, simple mutations, and unseen families.
+7. The repeated runner summarizes cohort-level mean, minimum, and maximum metrics across bounded seeded runs.
+8. The result records limitations rather than claiming generalization.
+
+## Append-only GDM ledger
+
+The standard-library AppendOnlyDefenseLedger stores local JSONL events for acquisition, revocation, and generation creation. Events are linked by SHA-256 hashes; a child generation records its parent manifest hash and a digest of the defense snapshot it inherits.
+
+Example:
+
+    from nexvita_immune import AppendOnlyDefenseLedger
+
+    ledger = AppendOnlyDefenseLedger("artifacts/gdm-ledger.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    # Acquire only a DefenseRecord that passed validate_and_acquire(...)
+    # ledger.acquire(validated_record)
+    ledger.create_generation("B", parent_generation="A")
+    ledger.verify()
+
+Revocation appends a new event; it does not erase the original acquisition. Generation branches inherit the defense snapshot of their selected parent, not defenses added later to a sibling branch.
+
+The ledger is a single-writer local PoC. Its hash chain is tamper-evident only while a trusted copy of the expected chain head is retained; it is not a digital signature, trusted timestamp, or protection against an attacker who can rewrite the entire file and recompute every hash. Concurrent writers are not supported.
+
+## Important limitations
+
+- The detector is a deterministic string-rule demonstrator, not machine learning.
+- The evaluation sets are small and synthetic; repeated seeds diversify generated strings but do not create independent real-world evidence.
+- The current rule intentionally exposes false positives on same-family benign lookalikes and does not generalize to simple mutations or unseen families.
+- The ledger does not authenticate evidence provenance or signer identity.
+- It does not monitor, isolate, repair, or protect a real computer.
+- Passing unit tests proves the code's specified behavior, not real-world security effectiveness.
+
+## Authorship
+
+Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.

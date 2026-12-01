@@ -1,0 +1,15 @@
+# Tests
+
+**Status:** Automated tests cover the current synthetic immune-memory PoC.
+
+## Test ownership
+- `test_immune_memory.py` tests candidate validation, integrity, and memory behavior.
+- `test_ledger.py` tests append-only history, replay integrity, revocation, and generation lineage.
+- `test_experiment.py` tests seeded cohorts, controls, known limitations, and repeated summaries.
+
+## Rules
+- Add or extend tests in the existing suite that owns the behavior; do not create a duplicate test file for the same contract.
+- Prefer deterministic, bounded, synthetic tests.
+- Test negative cases and limitations, not only happy paths.
+- A passing unit test does not prove real-world security or medical effectiveness.
+- Run `python -m pytest` locally where possible and confirm the relevant GitHub Actions run before claiming CI success.
