@@ -418,3 +418,12 @@ Branch: `poc/module-contract-validator`.
 - Adds capability inventory classification, coverage summaries, missing-capability detection, and limitation preservation.
 - Verified implementation requires passed tests, validated/approved/active lifecycle state, integrity verification, and an artifact digest.
 - Uses caller-supplied inventory only; no repository scanning, imports, runtime inspection, or code execution.
+
+
+## Experiment Lab — isolated PR pending CI
+
+Branch: `poc/reproducible-experiment-lab`.
+
+- Adds deterministic synthetic experiment protocol generation with fixed seeds, sample bounds, primary metrics, and guardrails.
+- Produces a SHA-256 protocol digest and explicit interpretation limits.
+- Protocol-only: no execution, external data, or statistical-significance claims. CI pending.
