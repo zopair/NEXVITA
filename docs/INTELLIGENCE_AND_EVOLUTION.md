@@ -107,3 +107,13 @@ The authorization records promotion approval only. It does not activate the modu
 - Ancestor traversal is not inferred; artifacts must identify the exact parent generation.
 - The plan binds inherited/excluded decisions into a SHA-256 digest.
 - The plan grants no permissions and cannot activate or execute a generation. Caller-supplied artifact status and evidence provenance remain trust limitations.
+
+
+## Knowledge Fusion Engine — evidence synthesis PoC
+
+`fuse_evidence(evidence_records)` groups source-attributed evidence by stable claim ID and preserves supporting and contradicting positions. It distinguishes corroboration across multiple declared source groups, independent contestation, conflicts inside one source group, and single-source evidence.
+
+- Duplicate evidence IDs and repeated source IDs for the same claim are rejected.
+- Every record requires a source content SHA-256, source group, source type, license label, stance, and caller-assessed confidence weight.
+- Confidence is retained as a caller-assessed weight, not interpreted as probability. Source-group independence, source authenticity, content truth, and license claims are not independently verified.
+- The engine does not browse, scrape, or infer missing evidence; it emits a deterministic bundle digest and explicit limitations.
