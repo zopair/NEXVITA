@@ -1,6 +1,6 @@
 # Unified Intelligence Orchestrator
 
-**Status:** Planned; architecture only.
+**Status:** Partial; deterministic workflow planner implemented, execution and runtime adapters remain planned.
 
 ## Purpose
 Coordinate the four systems, route requests and evidence, manage workflow state, and enforce the required promotion sequence without becoming a privileged bypass.
@@ -18,3 +18,8 @@ Consumes module contracts, requests, health signals, experiment evidence, and po
 - `docs/ARCHITECTURE.md`
 - `docs/MODULE_CONTRACT.md`
 - `docs/MASTER_BLUEPRINT.md`
+
+
+## Current PoC implementation
+
+`src/nexvita_orchestrator/planner.py` builds review-only plans for research, synthetic experiments, capability changes, and recovery. It requires the relevant gate reports, records missing/failed gates as blockers, binds report digests into the plan, and always returns `execution_permitted=false` and `permission_changes_permitted=false`. Report digests are caller-supplied references; this planner does not authenticate their source or independently rerun the underlying validators.
