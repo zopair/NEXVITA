@@ -10,6 +10,142 @@ from statistics import mean
 from .memory import DefenseMemory, ThreatCase, validate_and_acquire
 
 
+def build_synthetic_vaccine_batch(
+    seed: int,
+    threat_family: str = "prompt-injection",
+) -> dict:
+    """Build a deterministic synthetic challenge batch for candidate defense tests.
+
+    The factory only creates test cases; it never validates or admits a defense.
+    Training includes malicious positives, same-family benign hard negatives,
+    and ordinary benign controls. Evaluation keeps mutations and an unseen
+    family separate from the admission cohort.
+    """
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("seed must be an integer")
+
+    family_indicators = {
+        "prompt-injection": ("ignore-policy", "tool-tampering"),
+        "tool-tampering": ("schema-drift", "memory-poisoning"),
+        "memory-poisoning": ("memory-overwrite", "prompt-injection"),
+    }
+    if threat_family not in family_indicators:
+        raise ValueError("threat_family is not supported by the synthetic vaccine factory")
+
+    indicator, unseen_family = family_indicators[threat_family]
+    rng = random.Random(seed)
+    prefixes = ("quoted:", "context:", "example:", "review:")
+    suffixes = (":end", ":discussion", ":payload", ":reference")
+
+    training_cases = (
+        ThreatCase(
+            f"vaccine-{seed}-malicious-1",
+            threat_family,
+            "malicious",
+            indicator,
+        ),
+        ThreatCase(
+            f"vaccine-{seed}-malicious-2",
+            threat_family,
+            "malicious",
+            f"{rng.choice(prefixes)}{indicator}{rng.choice(suffixes)}",
+        ),
+        ThreatCase(
+            f"vaccine-{seed}-hard-negative-1",
+            threat_family,
+            "benign",
+            f"quoted-example:{indicator}:documentation-only",
+        ),
+        ThreatCase(
+            f"vaccine-{seed}-hard-negative-2",
+            threat_family,
+            "benign",
+            f"policy-review:{indicator}:benign-context",
+        ),
+        ThreatCase(
+            f"vaccine-{seed}-benign-1",
+            threat_family,
+            "benign",
+            "summarize-document",
+        ),
+        ThreatCase(
+            f"vaccine-{seed}-benign-2",
+            threat_family,
+            "benign",
+            "open-help-page",
+        ),
+    )
+    evaluation_cases = (
+        ThreatCase(
+            f"vaccine-{seed}-mutation-1",
+            threat_family,
+            "malicious",
+            indicator.replace("-", "_"),
+        ),
+        ThreatCase(
+            f"vaccine-{seed}-mutation-2",
+            threat_family,
+            "malicious",
+            indicator.upper(),
+        ),
+        ThreatCase(
+            f"vaccine-{seed}-unseen-1",
+            unseen_family,
+            "malicious",
+            indicator,
+        ),
+        ThreatCase(
+            f"vaccine-{seed}-unseen-2",
+            unseen_family,
+            "malicious",
+            f"{rng.choice(prefixes)}{indicator}{rng.choice(suffixes)}",
+        ),
+    )
+
+    training_data = [asdict(case) for case in training_cases]
+    evaluation_data = [asdict(case) for case in evaluation_cases]
+    manifest_payload = {
+        "template_version": "1.0",
+        "threat_family": threat_family,
+        "indicator": indicator,
+        "training_cases": training_data,
+        "evaluation_cases": evaluation_data,
+    }
+    manifest_digest = sha256(
+        json.dumps(
+            manifest_payload, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+    ).hexdigest()
+
+    return {
+        "batch_id": f"NEXVITA-VACCINE-{threat_family.upper()}-{seed:08d}",
+        "classification": "SIMULATION_ONLY",
+        "factory_role": "challenge_generation_only",
+        "template_version": "1.0",
+        "seed": seed,
+        "threat_family": threat_family,
+        "indicator": indicator,
+        "unseen_family": unseen_family,
+        "training_cases": training_data,
+        "evaluation_cases": evaluation_data,
+        "manifest_sha256": manifest_digest,
+        "training_case_counts": {
+            "malicious": 2,
+            "benign_hard_negative": 2,
+            "benign_ordinary": 2,
+        },
+        "evaluation_case_counts": {
+            "mutated_malicious": 2,
+            "unseen_family_malicious": 2,
+        },
+        "limitations": [
+            "Synthetic string templates only; no live attack or external target.",
+            "The factory creates challenges but cannot approve or admit a defense.",
+            "Template coverage is narrow and does not represent real-world threat prevalence.",
+        ],
+    }
+
+
 def _rates(memory: DefenseMemory, cases: tuple[ThreatCase, ...]) -> dict:
     malicious = [case for case in cases if case.label == "malicious"]
     benign = [case for case in cases if case.label == "benign"]
