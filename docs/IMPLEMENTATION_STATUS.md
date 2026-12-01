@@ -170,3 +170,17 @@ PR #6 is Draft and targets PR #5's healthcare simulation branch. No PR was merge
 **Trust boundary:** The adapter trusts the canonical GDM owner to supply the active record set; it verifies record shape, validated state, digest, uniqueness, and family coverage, but cannot prove revocation completeness or caller identity. The receipt/history hashes provide integrity, not authentication or proof of event truth. Synthetic-only; no live component changes, persistence, medical data, network access, or real remediation.
 
 PR #1 has been merged into `main`; PRs #2–#6 are merged sequentially into their respective parent feature branches. This PR remains unmerged; no healthcare integration code has been merged into `main`.
+
+
+## Consolidated main-branch status — 2026-12-01
+
+**Current branch:** `main`  
+**Promotion:** [PR #8](https://github.com/zopair/NEXVITA/pull/8) merged as `6ed6203032880cdbcd3d14c3528af1fbe6f568d6`.  
+**CI:** [Run #145](https://github.com/zopair/NEXVITA/actions/runs/46559486935) passed — 136 tests.  
+**Open PRs at consolidation:** none.
+
+The main branch now contains the first immune PoC plus the evidence-quality gates, evidence provenance/checkpoint verification, trusted reviewer/actor authorization, synthetic healthcare diagnostics and recovery, organ replacement simulation, immutable medical history, and immune-governed recovery integration.
+
+The current healthcare integration remains a deterministic synthetic PoC. PR #7's original integration gate accepted a validated record list and therefore could not independently prove that callers had excluded revoked records. The next isolated branch adds a canonical ledger-backed entry point and generation-scoped replay, with revocation and sibling-isolation tests. That refinement is not yet merged into `main`.
+
+No real patient data, live component mutation, external target access, or production remediation is involved. The local ledger is unsigned and single-writer; hashes do not authenticate actors or prove recorded events.
