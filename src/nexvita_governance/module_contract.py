@@ -70,6 +70,8 @@ def _safe_schema_reference(value: Any) -> bool:
         len(parts) >= 2
         and parts[0] in {"schemas", "contracts"}
         and all(part not in {"", ".", ".."} for part in parts)
+        and "%" not in value
+        and ":" not in value
         and not value.startswith("/")
     )
 
@@ -224,7 +226,7 @@ def validate_module_manifest(
             errors.append({"code": "invalid_dependency_version", "path": f"{dep_path}.version", "message": "Dependency version must be exact MAJOR.MINOR.PATCH or MAJOR.MINOR.x"})
         if not isinstance(dependency["artifact_sha256"], str) or not _HEX_64.fullmatch(dependency["artifact_sha256"]):
             errors.append({"code": "invalid_dependency_digest", "path": f"{dep_path}.artifact_sha256", "message": "Dependency artifact digest must be lowercase SHA-256"})
-        if available_dependencies is not None:
+        if available_dependencies is not None and isinstance(dep_id, str):
             available = available_dependencies.get(dep_id)
             if not isinstance(available, dict):
                 errors.append({"code": "missing_dependency", "path": dep_path, "message": "Declared dependency is not available"})
@@ -234,8 +236,12 @@ def validate_module_manifest(
                 if available.get("artifact_sha256") != dependency["artifact_sha256"]:
                     errors.append({"code": "dependency_integrity_mismatch", "path": f"{dep_path}.artifact_sha256", "message": "Available dependency digest does not match the manifest"})
 
-    _validate_string_list(manifest.get("health_signals"), "health_signals", errors)
-    _validate_string_list(manifest.get("failure_modes"), "failure_modes", errors)
+    health_signals = _validate_string_list(manifest.get("health_signals"), "health_signals", errors)
+    failure_modes = _validate_string_list(manifest.get("failure_modes"), "failure_modes", errors)
+    if not health_signals:
+        errors.append({"code": "missing_health_signals", "path": "health_signals", "message": "At least one health signal is required"})
+    if not failure_modes:
+        errors.append({"code": "missing_failure_modes", "path": "failure_modes", "message": "At least one failure mode is required"})
 
     recovery = manifest.get("recovery")
     if not isinstance(recovery, dict) or set(recovery) != {"strategy"} or not _is_text(recovery.get("strategy")):
@@ -253,6 +259,7 @@ def validate_module_manifest(
             errors.append({"code": "invalid_evidence_tests", "path": "evidence.tests", "message": "Evidence tests must be a list"})
             tests = []
         passed_tests = 0
+        non_passing_tests = 0
         for index, test in enumerate(tests):
             test_path = f"evidence.tests[{index}]"
             if not isinstance(test, dict) or set(test) != {"name", "result", "report_sha256"}:
@@ -262,8 +269,12 @@ def validate_module_manifest(
                 errors.append({"code": "invalid_evidence_test", "path": test_path, "message": "Test evidence fields are invalid"})
             if test["result"] == "passed":
                 passed_tests += 1
+            elif isinstance(test["result"], str):
+                non_passing_tests += 1
         if status in {"validated", "approved", "active"} and passed_tests == 0:
             errors.append({"code": "missing_validation_evidence", "path": "evidence.tests", "message": "Validated or active modules require at least one passed test report"})
+        if status in {"validated", "approved", "active"} and non_passing_tests > 0:
+            errors.append({"code": "non_passing_validation_evidence", "path": "evidence.tests", "message": "Validated or active modules cannot contain failed or blocked test reports"})
         if status == "revoked":
             errors.append({"code": "revoked_module", "path": "evidence.status", "message": "Revoked modules cannot pass contract validation"})
 
