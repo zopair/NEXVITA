@@ -318,3 +318,16 @@ Branch: `poc/module-contract-validator`.
 - Validates identity, version, supported contract version, runtime compatibility, safe schema references, dependency constraints/digests, evidence, artifact integrity, lineage, and permission ceilings.
 - It never imports or executes a module; a valid contract is not maturity approval or promotion authorization.
 - Compatibility syntax is limited to exact versions and `MAJOR.MINOR.x`; dependency availability is checked when the caller supplies a dependency inventory.
+
+
+## Integrated module promotion bundle gate — isolated PR pending CI
+
+Branch: `poc/module-promotion-bundle-gate`.
+
+- Added `authorize_module_promotion(...)` to compose NMC contract validation, maturity readiness, actual artifact digest verification, evidence provenance, and allowlisted GitHub PR approval.
+- Requires the manifest module ID to match the maturity report capability ID and the manifest lifecycle status to be validated or approved.
+- Requires the actual artifact SHA-256 to match the manifest and binds the manifest digest, artifact digest, and maturity report digest into one promotion bundle.
+- Requires accepted provenance for that exact bundle and reviewer/collector separation on the exact reviewed commit.
+- Adds `contracts/module-promotion-authorization.schema.json` and tests for mismatch/failure cases.
+- Authorization remains promotion-review-only; execution is disabled.
+- CI and PR review pending.
