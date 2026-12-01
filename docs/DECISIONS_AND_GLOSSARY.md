@@ -113,3 +113,12 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 **Rationale:** Readiness is a technical assessment, not a governance approval. Separate the maturity calculation from independent human review and preserve a verifiable link between the report and the reviewed code revision.
 
 **Boundary:** The result authorizes promotion review only, never execution. GitHub account attribution and external allowlists do not prove legal identity, organizational independence, or key ownership. The helper does not fetch network data; callers must supply genuine GitHub API responses.
+
+
+## D-025 — Module contract validation is static and fail-closed (2026-12-01)
+
+**Decision:** NEXVITA modules must declare the shared NMC manifest. The initial validator accepts only exact semantic versions or `MAJOR.MINOR.x` compatibility constraints, validates schema references and dependency digests, and checks permissions against an externally supplied ceiling.
+
+**Rationale:** A shared contract makes modules independently inspectable and replaceable without importing or executing candidate code during validation.
+
+**Boundary:** The validator is static and never executes a module. Dependency inventories and permission ceilings are trusted inputs that the PoC cannot authenticate. A valid contract does not imply maturity, independent approval, or deployment authorization.
