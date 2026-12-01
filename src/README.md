@@ -1,15 +1,16 @@
 # Source Code
 
-**Status:** One partial executable subsystem exists.
+**Status:** Two partial synthetic executable subsystems exist.
 
 ## Ownership
 `src/` contains canonical Python implementation packages. Domain logic belongs to its owning subsystem package, not to UI adapters, examples, or documentation folders.
 
 ## Current package
-- `nexvita_immune/`: current synthetic digital-immune and GDM proof of concept.
+- `nexvita_immune/`: synthetic digital-immune, GDM, and evidence-provenance proof of concept.
+- `nexvita_healthcare/`: synthetic operational health diagnostics, recovery, and organ-replacement simulation.
 
 ## Rules
 - Search for existing behavior before adding a module or public API.
 - Keep modules small and independently testable.
-- Avoid speculative packages for systems that have no approved implementation yet.
+- Avoid speculative packages for systems that have no approved implementation yet. The healthcare package is a narrow simulation slice, not a production healthcare or remediation system.
 - Keep tests in `tests/`; examples in `examples/`.

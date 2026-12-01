@@ -45,7 +45,7 @@ The isolated branch `poc/evidence-provenance-checkpoints` adds a standard-librar
 
 The helper has no network calls and no third-party runtime dependencies. It does not generate keys, sign commits, authenticate a human reviewer, or create an external timestamp. A GitHub anchor is considered verified only when a caller supplies GitHub API commit metadata reporting a valid signature and the exact committed manifest content. The helper checks that evidence; it does not fetch it. The GitHub signer still requires a separate authorization policy.
 
-This is implementation pending hosted CI validation; no test result is claimed until the workflow completes.
+GitHub Actions run #99 passed for this provenance/checkpoint slice with 84 tests; see `docs/IMPLEMENTATION_STATUS.md` for the later trust-authorization increment and current status.
 
 ## 3. Experiment A — Immune Generational Memory Test
 **Hypothesis:** inheriting validated defensive memory reduces rediscovery effort and improves response to previously validated threat families without unacceptable false positives.
@@ -108,3 +108,18 @@ Separate **hypothesis**, **simulation output**, **measured result**, and **valid
 
 ---
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+
+## Healthcare and recovery simulation slice (Draft PR #5)
+
+The branch `poc/healthcare-recovery-simulation` adds a bounded, deterministic simulator:
+- baseline comparisons for integrity score, error rate, availability, and latency;
+- differential candidate hypotheses rather than a single unsupported diagnosis;
+- explicit no-anomaly status without certifying health;
+- minimum-action recovery proposals tied to the exact pre-change snapshot;
+- explicit authorization input, simulated postcondition evaluation, and rollback;
+- organ replacement after isolation and evidence preservation, with replacement integrity/compatibility/test gates and no permission expansion;
+- failed migration/cutover remains in safe isolation; compromised trust is not restored.
+
+The implementation uses no production systems, medical data, host inspection, package operations, process control, or network actions. Thresholds and confidence values are heuristics, not calibrated measures. GitHub Actions run #125 passed with 115 tests. See `docs/HEALTHCARE_AND_REGENERATION.md` and `docs/IMPLEMENTATION_STATUS.md`.

@@ -171,3 +171,18 @@ GitHub Actions run #104 passed with 86 tests on code/test revision `38761faf6bc5
 https://github.com/zopair/NEXVITA/actions/runs/46468292983
 
 These controls do not establish legal identity, organizational independence, or cryptographic key ownership. The trust allowlists must be governed outside the protected system. The helpers perform no network access; callers must supply genuine GitHub API responses obtained over HTTPS. The local ledger remains unsigned and single-writer. PR #4 is unmerged; `main` is unchanged.
+
+
+
+## Healthcare and organ recovery simulation (2026-11-30)
+
+A separate package was added on Draft PR #5, branch `poc/healthcare-recovery-simulation`:
+- `src/nexvita_healthcare/simulation.py` handles synthetic observations, differential diagnosis hypotheses, minimum-action recovery planning, snapshot binding, authorization input, postcondition simulation, rollback, and organ replacement.
+- `contracts/health-observation.schema.json`, `diagnosis-report.schema.json`, `recovery-plan.schema.json`, and `organ-transplant-receipt.schema.json` define closed data contracts.
+- The simulation preserves forensic evidence, requires isolation before transplant, verifies replacement integrity/compatibility/tests, prevents permission expansion, and never restores trust to the compromised component.
+- Failed cutover leaves the service in a safe degraded/isolation state. No real system side effects occur.
+
+GitHub Actions run #125 passed with 115 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46470369618
+
+This is a deterministic synthetic PoC, not a medical system, clinical diagnostic, production repair tool, package installer, process controller, or live organ replacement engine. The healthcare system remains Partial; all other unimplemented healthcare organs remain Planned.

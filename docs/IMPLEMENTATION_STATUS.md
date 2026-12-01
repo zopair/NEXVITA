@@ -1,8 +1,8 @@
 # NEXVITA Implementation Status
 
 **Updated:** 2026-11-30  
-**Working branch:** poc/trusted-reviewer-authorization  
-**Pull request:** https://github.com/zopair/NEXVITA/pull/4 (stacked on PR #3 → #2 → #1)  
+**Working branch:** poc/healthcare-recovery-simulation  
+**Pull request:** https://github.com/zopair/NEXVITA/pull/5 (stacked on PR #4 → #3 → #2 → #1)  
 **Current milestone:** Digital Immune Memory PoC v0.4 — repeated seeded experiments
 
 ## Repository structure and process controls
@@ -115,3 +115,24 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 **Trust boundary:** GitHub-attributed account IDs plus a GitHub-reported valid signature do not prove legal identity, organizational independence, or beneficial ownership of the signing key. Review API attribution is not a separate cryptographic reviewer signature. Allowlists must be governed outside the protected system. The helper does not fetch the network; callers must obtain API responses directly from GitHub over HTTPS. The local JSONL ledger remains unsigned and single-writer.
 
 PR #4 is Draft and targets `poc/evidence-provenance-checkpoints`. No PR was merged and `main` remains unchanged. CI run #104: https://github.com/zopair/NEXVITA/actions/runs/46468292983.
+
+
+
+## Digital healthcare, recovery, and organ transplant simulation — PR #5
+
+**Status:** Partial synthetic-only implementation on isolated branch `poc/healthcare-recovery-simulation`. GitHub Actions run #125 passed with 115 tests:
+https://github.com/zopair/NEXVITA/actions/runs/46470369618
+
+- Added the separate `src/nexvita_healthcare/` package; the immune package remains the canonical owner of immune/GDM behavior.
+- Added deterministic synthetic health observation validation and differential hypotheses for integrity, error rate, availability, and latency.
+- No-anomaly output is explicitly not a health certificate; the rules and confidence values are uncalibrated PoC heuristics.
+- Added snapshot-bound recovery proposals, explicit authorization input, postcondition simulation, and rollback receipts. No real action is executed.
+- Added synthetic organ transplant simulation with isolation, forensic evidence preservation, replacement integrity/compatibility/tests, permission non-expansion, state migration checks, gradual-cutover outcome, and safe isolation on failure.
+- Added four JSON Schemas for health observations, diagnosis reports, recovery plans, and organ-transplant receipts.
+- Added deterministic tests for invalid observations, differential candidates, minimum intervention, authorization, snapshot tampering, rollback, transplant preconditions, permission boundaries, and safe cutover failure.
+
+**Trust and safety boundary:** This is not a medical system and does not diagnose people. It does not inspect or modify a host, install packages, restart processes, fetch replacement code, or operate on production components. All recovery and transplant results are simulated and explicitly report `side_effects_performed = false`.
+
+Tested code/test revision: `5fa9db44e708cbd6fbfaf46731bb8f7f09be7e53`. Subsequent changes are documentation-only.
+
+PR #5 is Draft and targets PR #4's trust-authorization branch. No PR was merged and `main` remains unchanged.

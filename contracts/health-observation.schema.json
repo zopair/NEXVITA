@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zopair/NEXVITA/blob/main/contracts/health-observation.schema.json",
+  "title": "NEXVITA Synthetic Health Observation",
+  "description": "Synthetic operational observation. It is a signal, not a diagnosis or health certificate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observation_id",
+    "component_id",
+    "signal",
+    "value",
+    "baseline",
+    "observed_at_utc",
+    "evidence_sha256"
+  ],
+  "properties": {
+    "observation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "component_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signal": {
+      "enum": [
+        "integrity_score",
+        "error_rate",
+        "latency_ms",
+        "availability"
+      ]
+    },
+    "value": {
+      "type": "number",
+      "minimum": 0
+    },
+    "baseline": {
+      "type": "number",
+      "minimum": 0
+    },
+    "observed_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "enum": [
+              "integrity_score",
+              "availability"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "maximum": 1
+          },
+          "baseline": {
+            "maximum": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zopair/NEXVITA/blob/main/contracts/organ-transplant-receipt.schema.json",
+  "title": "NEXVITA Synthetic Organ Transplant Receipt",
+  "description": "Receipt for a synthetic replacement simulation. It does not replace or modify a real software component.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "failed_component_id",
+    "replacement_component_id",
+    "status",
+    "old_component_trust",
+    "replacement_active",
+    "state_migrated",
+    "service_state",
+    "evidence_preserved",
+    "rollback_performed",
+    "side_effects_performed",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "failed_component_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "replacement_component_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "aborted",
+        "rolled_back_to_isolated_state"
+      ]
+    },
+    "old_component_trust": {
+      "const": "revoked"
+    },
+    "replacement_active": {
+      "type": "boolean"
+    },
+    "state_migrated": {
+      "type": "boolean"
+    },
+    "service_state": {
+      "enum": [
+        "operational",
+        "degraded_safe"
+      ]
+    },
+    "evidence_preserved": {
+      "const": true
+    },
+    "rollback_performed": {
+      "type": "boolean"
+    },
+    "side_effects_performed": {
+      "const": false
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

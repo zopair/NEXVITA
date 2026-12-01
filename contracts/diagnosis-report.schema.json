@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zopair/NEXVITA/blob/main/contracts/diagnosis-report.schema.json",
+  "title": "NEXVITA Synthetic Differential Diagnosis Report",
+  "description": "Rule-based hypotheses from synthetic operational observations; not a medical diagnosis or health certification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "component_id",
+    "status",
+    "severity",
+    "candidate_diagnoses",
+    "observation_count",
+    "evidence_sha256s",
+    "health_certified",
+    "method",
+    "diagnosis_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "component_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "anomaly_detected",
+        "no_anomaly_detected"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "moderate",
+        "none"
+      ]
+    },
+    "candidate_diagnoses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "confidence",
+          "evidence_ids"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "integrity_failure",
+              "error_rate_spike",
+              "availability_drop",
+              "latency_degradation"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "moderate"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "observation_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evidence_sha256s": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "health_certified": {
+      "const": false
+    },
+    "method": {
+      "const": "deterministic_synthetic_rules"
+    },
+    "diagnosis_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

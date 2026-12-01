@@ -24,6 +24,7 @@
 | D-019 | Evidence provenance and checkpoint trust boundary | Evidence records use source/content/collector/reviewer metadata and SHA-256; GDM checkpoints bind exact ledger bytes and event head; GitHub anchoring is accepted only with GitHub-reported valid commit signature and exact committed manifest. SHA-256 alone does not authenticate source or reviewer identity. | Implemented in isolated PR #3; CI passed |
 
 | D-020 | External trust authorization policy | Checkpoint commit actors and evidence reviewers must be matched by stable numeric GitHub account IDs against externally governed, repository-scoped allowlists. The protected system cannot modify its own trust policy; collector/reviewer separation is enforced for GitHub review receipts. GitHub API account attribution is not legal identity or proof of organizational independence. | Implemented as a PoC policy contract/helper on isolated PR #4; CI passed |
+| D-021 | Healthcare and transplant PoC is simulation-only | Health observations and differential diagnoses use synthetic operational metrics; recovery and organ replacement never execute real side effects. No-anomaly is not a health certificate, and failed transplant cutover must preserve isolation and never restore trust to the compromised organ. | Implemented as a partial synthetic simulator on isolated PR #5; CI passed |
 
 ## 2. Open decisions
 - Exact threat and capability risk tiers.
@@ -56,6 +57,10 @@
 - **Evidence Provenance Record:** content-addressed metadata describing evidence source, collection, and review state; it does not authenticate identity by itself.
 - **GDM Checkpoint:** content-addressed snapshot of a verified local ledger's bytes, event count, and event-chain head.
 - **GitHub Signed-Commit Anchor:** a checkpoint file committed in a GitHub commit whose signature GitHub reports as valid and whose GitHub-associated author/committer account is allowlisted; this does not prove legal identity or key ownership.\n- **Trust Authorization Policy:** externally governed, repository-scoped allowlists of numeric GitHub account IDs for checkpoint commit actors and evidence reviewers.\n- **GitHub Review Attestation:** a GitHub-attributed PR review bound to an allowlisted reviewer account, exact PR, commit SHA, review state, and evidence reviewer_id.
+- **Health Observation:** a synthetic operational signal compared with an explicit baseline; it is not a diagnosis.
+- **Differential Diagnosis:** a ranked set of rule-generated fault hypotheses with evidence and uncertainty, not a medical conclusion.
+- **Recovery Simulation:** a snapshot-bound proposal and simulated outcome with explicit authorization and rollback; it performs no live action.
+- **Organ Transplant Simulation:** a synthetic replacement lifecycle that preserves evidence, verifies compatibility, revokes compromised trust, and returns to safe isolation on failed cutover.
 - **Generation:** versioned successor inheriting approved artifacts and validated defensive memory.
 
 ## 4. Terminology discipline
