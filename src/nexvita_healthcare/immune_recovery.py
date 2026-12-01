@@ -149,8 +149,6 @@ def simulate_immune_governed_transplant(
         evidence_preserved=evidence_preserved,
         state_migration_compatible=state_migration_compatible,
         cutover_passes=cutover_passes,
-        gdm_generation=generation,
-        gdm_ledger_head_sha256=ledger_head_sha256,
     )
 
     receipt_payload = {
@@ -248,4 +246,6 @@ def simulate_immune_governed_transplant_from_ledger(
         evidence_preserved=evidence_preserved,
         state_migration_compatible=state_migration_compatible,
         cutover_passes=cutover_passes,
+        gdm_generation=generation,
+        gdm_ledger_head_sha256=ledger_head_sha256,
     )
