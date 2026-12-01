@@ -72,3 +72,8 @@ def test_factory_rejects_invalid_risk_and_empty_recovery_strategy():
         generate_capability_scaffold({**PROPOSAL, "risk_tier": "unrestricted"})
     with pytest.raises(CapabilityFactoryError, match="recovery_strategy"):
         generate_capability_scaffold({**PROPOSAL, "recovery_strategy": " "})
+
+
+def test_factory_rejects_unhashable_risk_tier():
+    with pytest.raises(CapabilityFactoryError, match="risk_tier"):
+        generate_capability_scaffold({**PROPOSAL, "risk_tier": []})
