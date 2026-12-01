@@ -1,8 +1,10 @@
 # NEXVITA Implementation Status
 
 **Updated:** 2026-12-01  
-**Current branch:** `main` (consolidated through [PR #8](https://github.com/zopair/NEXVITA/pull/8))  
-**Current milestone:** Digital Resilience PoC v0.5 — healthcare recovery integrated with GDM evidence and provenance
+**Current branch:** `main` (consolidated through [PR #31](https://github.com/zopair/NEXVITA/pull/31))  
+**Current milestone:** Integrated NEXVITA PoC — immune, healthcare, governance, orchestration, and intelligence slices
+**Latest full CI:** [Run #180](https://github.com/zopair/NEXVITA/actions/runs/46592488660) — 242 tests passed
+**Open implementation PRs:** None
 
 ## Repository structure and process controls
 
