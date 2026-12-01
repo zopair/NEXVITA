@@ -99,6 +99,13 @@ class AppendOnlyDefenseLedger:
             os.fsync(stream.fileno())
         return event
 
+    @property
+    def head_event_sha256(self) -> str:
+        """Return the verified current ledger head, or the empty-chain digest."""
+        self.verify()
+        events = self._read_events()
+        return events[-1]["event_sha256"] if events else "0" * 64
+
     def active_defenses(self) -> tuple[dict[str, Any], ...]:
         self.verify()
         active: dict[str, dict[str, Any]] = {}
