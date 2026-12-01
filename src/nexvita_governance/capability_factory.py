@@ -221,7 +221,12 @@ def finalize_capability_manifest(
         except json.JSONDecodeError as exc:
             raise CapabilityFactoryError("manifest_template must contain valid JSON") from exc
     elif isinstance(manifest_template, dict):
-        candidate = json.loads(json.dumps(manifest_template))
+        try:
+            candidate = json.loads(json.dumps(manifest_template))
+        except (TypeError, ValueError) as exc:
+            raise CapabilityFactoryError(
+                "manifest_template must contain JSON-compatible values"
+            ) from exc
     else:
         raise CapabilityFactoryError("manifest_template must be a JSON object or JSON string")
 
