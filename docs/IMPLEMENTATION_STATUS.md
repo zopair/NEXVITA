@@ -337,11 +337,20 @@ Branch: `poc/module-contract-validator`.
 - A balanced result never authorizes adoption or execution; caller-supplied metric provenance remains a limitation.
 
 
-## Recovery trust-state correction — isolated PR pending CI
+## Recovery trust-state correction — merged into main
 
-Branch: `fix/recovery-trust-revocation-mainline`.
+- **PR:** [#23](https://github.com/zopair/NEXVITA/pull/23)
+- **Merge commit:** `93034d9ce36b9dd550416917d410e40dac953a84`
+- **CI:** [Run #168](https://github.com/zopair/NEXVITA/actions/runs/46590691053) — successful.
+- Failed components remain quarantined after aborted migration or failed cutover; trust is revoked only after successful cutover.
+- Updated direct and GDM-governed transplant regression tests and expanded CI path coverage.
 
-- Keeps the failed component quarantined after an aborted migration or failed cutover.
-- Revokes trust only after a successful replacement cutover.
-- Updates the transplant receipt schema and regression tests for direct and GDM-governed transplant paths.
-- CI pending; synthetic-only behavior with no live component mutation.
+
+## Staged organ replacement — isolated PR pending CI
+
+Branch: `poc/staged-organ-transplant`.
+
+- Adds ordered preflight, compatibility, shadow, canary, partial-cutover, and full-cutover stages.
+- Stops on the first failed stage; aborts before partial cutover and rolls back after cutover begins.
+- Requires rollback readiness before canary and cutover stages, and binds stage evidence references into the receipt digest.
+- Synthetic simulation only; no live state transfer or rollback. CI pending.

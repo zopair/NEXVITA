@@ -62,7 +62,7 @@ NEXVITA/
 |---|---|---|---|
 | Intelligence & Creativity | World exploration, self-discovery, knowledge fusion, imagination, innovation, capability discovery | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/MASTER_BLUEPRINT.md` | Planned / research |
 | Digital Immune System | Immune core, threat detection, vaccine factory, GDM, immune maturity, IIBE | `docs/IMMUNE_SYSTEM.md`; PoC specification in `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` | Partial; rule-based GDM, maturity gate, and review-only IIBE assessment |
-| Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history | `docs/HEALTHCARE_AND_REGENERATION.md` | Partial; synthetic diagnostics/recovery/transplant, hash-chained history, and GDM-governed recovery integration |
+| Digital Healthcare | Sensors, diagnostics, physician, pharmacist, treatment, recovery, history, staged organ replacement | `docs/HEALTHCARE_AND_REGENERATION.md` | Partial; synthetic diagnostics, GDM-governed recovery, hash-chained history, and staged transplant simulation |
 | Evolution & Governance | Capability lifecycle, generation management, evidence, approvals, audit, rollback | `docs/INTELLIGENCE_AND_EVOLUTION.md`, `docs/ARCHITECTURE.md` | Partial: NMC validation and review-only promotion authorization; runtime activation not implemented |
 | Unified Orchestrator | Coordinate the four systems without bypassing immune or governance gates | `docs/ARCHITECTURE.md` | Not implemented |
 | Contracts | Module identity, schemas, permissions, dependencies, evidence, compatibility, recovery | `docs/MODULE_CONTRACT.md` | Partial: NMC manifest schema and static validator merged; promotion authorization remains review-only |

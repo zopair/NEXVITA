@@ -383,3 +383,79 @@ def simulate_organ_transplant(
     }
     payload["receipt_sha256"] = _canonical_digest(payload)
     return payload
+
+
+_STAGED_TRANSPLANT_SEQUENCE = (
+    "preflight",
+    "compatibility",
+    "shadow",
+    "canary",
+    "partial_cutover",
+    "full_cutover",
+)
+
+
+def simulate_staged_organ_transplant(
+    failed_component: dict[str, Any],
+    replacement: dict[str, Any],
+    *,
+    isolated: bool,
+    evidence_preserved: bool,
+    stage_results: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Simulate an evidence-linked staged migration with fail-closed rollback.
+
+    Stage evidence digests are caller-supplied references, not independently
+    authenticated proof. This function performs no live migration or rollback.
+    """
+    if not isinstance(stage_results, list) or not stage_results:
+        raise HealthcareSimulationError("At least one ordered migration stage is required")
+
+    clean_stages: list[dict[str, Any]] = []
+    first_failure: int | None = None
+    for index, raw_stage in enumerate(stage_results):
+        if index >= len(_STAGED_TRANSPLANT_SEQUENCE):
+            raise HealthcareSimulationError("Migration contains an unsupported stage")
+        if not isinstance(raw_stage, dict) or set(raw_stage) != {
+            "stage", "passed", "evidence_sha256", "rollback_ready"
+        }:
+            raise HealthcareSimulationError("Migration stage does not match the stage receipt contract")
+        expected_stage = _STAGED_TRANSPLANT_SEQUENCE[index]
+        if raw_stage.get("stage") != expected_stage:
+            raise HealthcareSimulationError("Migration must follow the ordered stage sequence")
+        if not isinstance(raw_stage.get("passed"), bool):
+            raise HealthcareSimulationError("Stage passed must be a boolean")
+        digest = raw_stage.get("evidence_sha256")
+        if not isinstance(digest, str) or not _HEX_64.fullmatch(digest):
+            raise HealthcareSimulationError("Stage evidence must be a lowercase SHA-256 digest")
+        rollback_ready = raw_stage.get("rollback_ready")
+        if not isinstance(rollback_ready, bool):
+            raise HealthcareSimulationError("Stage rollback_ready must be a boolean")
+        if index >= 3 and rollback_ready is not True:
+            raise HealthcareSimulationError("Rollback readiness is required before canary and cutover stages")
+        clean_stages.append(dict(raw_stage))
+        if raw_stage["passed"] is False:
+            first_failure = index
+            if len(stage_results) != index + 1:
+                raise HealthcareSimulationError("Migration must stop at first failed stage")
+            break
+
+    if first_failure is None and len(clean_stages) != len(_STAGED_TRANSPLANT_SEQUENCE):
+        raise HealthcareSimulationError("All ordered migration stages are required for completion")
+
+    failed_before_cutover = first_failure is not None and first_failure < 4
+    transplant = simulate_organ_transplant(
+        failed_component,
+        replacement,
+        isolated=isolated,
+        evidence_preserved=evidence_preserved,
+        state_migration_compatible=not failed_before_cutover,
+        cutover_passes=first_failure is None,
+    )
+    payload = {
+        key: value for key, value in transplant.items() if key != "receipt_sha256"
+    }
+    payload["migration_stages"] = clean_stages
+    payload["migration_evidence_sha256"] = _canonical_digest({"stages": clean_stages})
+    payload["receipt_sha256"] = _canonical_digest(payload)
+    return payload

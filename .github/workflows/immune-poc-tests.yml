@@ -13,8 +13,10 @@ on:
     branches:
       - "poc/digital-resilience-lab"
       - "fix/recovery-trust-revocation-mainline"
+      - "poc/staged-organ-transplant"
     paths:
       - "src/nexvita_immune/**"
+      - "src/nexvita_healthcare/**"
       - "tests/**"
       - "pyproject.toml"
       - ".github/workflows/immune-poc-tests.yml"

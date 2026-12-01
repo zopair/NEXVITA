@@ -8,6 +8,7 @@ from nexvita_healthcare.simulation import (
     diagnose_component,
     plan_recovery,
     simulate_organ_transplant,
+    simulate_staged_organ_transplant,
     simulate_recovery,
 )
 
@@ -408,3 +409,94 @@ def test_recovery_success_returns_simulated_state_without_mutating_snapshot():
     assert result["simulated_component_state"]["simulation_status"] == "recovered"
     assert snapshot["state"] == original
     assert result["side_effects_performed"] is False
+
+
+STAGED_MIGRATION = ["preflight", "compatibility", "shadow", "canary", "partial_cutover", "full_cutover"]
+
+
+def _stage_results(fail_at=None, rollback_ready=True):
+    records = []
+    for index, stage in enumerate(STAGED_MIGRATION):
+        passed = stage != fail_at
+        records.append({
+            "stage": stage,
+            "passed": passed,
+            "evidence_sha256": format(index + 1, "064x"),
+            "rollback_ready": rollback_ready if index >= 3 else False,
+        })
+        if not passed:
+            break
+    return records
+
+
+def test_staged_transplant_requires_all_stages_and_completes_in_order():
+    result = simulate_staged_organ_transplant(
+        _failed_component(), _replacement(),
+        isolated=True, evidence_preserved=True,
+        stage_results=_stage_results(),
+    )
+
+    assert result["status"] == "completed"
+    assert result["old_component_trust"] == "revoked"
+    assert result["replacement_active"] is True
+    assert [item["stage"] for item in result["migration_stages"]] == STAGED_MIGRATION
+    assert result["side_effects_performed"] is False
+    assert len(result["migration_evidence_sha256"]) == 64
+
+
+def test_staged_transplant_aborts_before_cutover_when_preflight_fails():
+    result = simulate_staged_organ_transplant(
+        _failed_component(), _replacement(),
+        isolated=True, evidence_preserved=True,
+        stage_results=_stage_results(fail_at="shadow"),
+    )
+
+    assert result["status"] == "aborted"
+    assert result["old_component_trust"] == "quarantined"
+    assert result["replacement_active"] is False
+    assert result["rollback_performed"] is False
+
+
+def test_staged_transplant_rolls_back_after_partial_cutover_failure():
+    result = simulate_staged_organ_transplant(
+        _failed_component(), _replacement(),
+        isolated=True, evidence_preserved=True,
+        stage_results=_stage_results(fail_at="partial_cutover"),
+    )
+
+    assert result["status"] == "rolled_back_to_isolated_state"
+    assert result["old_component_trust"] == "quarantined"
+    assert result["replacement_active"] is False
+    assert result["rollback_performed"] is True
+
+
+def test_staged_transplant_rejects_cutover_without_rollback_readiness():
+    with pytest.raises(HealthcareSimulationError, match="[Rr]ollback readiness"):
+        simulate_staged_organ_transplant(
+            _failed_component(), _replacement(),
+            isolated=True, evidence_preserved=True,
+            stage_results=_stage_results(fail_at="full_cutover", rollback_ready=False),
+        )
+
+
+def test_staged_transplant_rejects_skipped_or_out_of_order_stages():
+    stages = _stage_results()
+    stages[2]["stage"] = "canary"
+    with pytest.raises(HealthcareSimulationError, match="ordered stage sequence"):
+        simulate_staged_organ_transplant(
+            _failed_component(), _replacement(),
+            isolated=True, evidence_preserved=True, stage_results=stages,
+        )
+
+
+def test_staged_transplant_rejects_continuing_after_a_failed_stage():
+    stages = _stage_results(fail_at="shadow")
+    stages.append({
+        "stage": "canary", "passed": True,
+        "evidence_sha256": "f" * 64, "rollback_ready": True,
+    })
+    with pytest.raises(HealthcareSimulationError, match="must stop at first failed stage"):
+        simulate_staged_organ_transplant(
+            _failed_component(), _replacement(),
+            isolated=True, evidence_preserved=True, stage_results=stages,
+        )
