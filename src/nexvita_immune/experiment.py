@@ -29,7 +29,7 @@ def build_synthetic_vaccine_batch(
         "tool-tampering": ("schema-drift", "memory-poisoning"),
         "memory-poisoning": ("memory-overwrite", "prompt-injection"),
     }
-    if threat_family not in family_indicators:
+    if not isinstance(threat_family, str) or threat_family not in family_indicators:
         raise ValueError("threat_family is not supported by the synthetic vaccine factory")
 
     indicator, unseen_family = family_indicators[threat_family]
