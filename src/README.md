@@ -16,3 +16,6 @@
 - Keep tests in `tests/`; examples in `examples/`.
 
 - `nexvita_governance/`: synthetic, review-backed capability promotion authorization; never authorizes execution.
+
+
+The governance package includes static NMC manifest validation and promotion-review authorization. Neither capability executes or deploys modules.
