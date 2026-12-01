@@ -97,7 +97,7 @@ def generate_capability_scaffold(proposal: dict[str, Any]) -> dict[str, Any]:
     hypothesis = _require_text(proposal["hypothesis"], "hypothesis")
     recovery = _require_text(proposal["recovery_strategy"], "recovery_strategy")
     risk_tier = proposal["risk_tier"]
-    if risk_tier not in _RISK_TIERS:
+    if not isinstance(risk_tier, str) or risk_tier not in _RISK_TIERS:
         raise CapabilityFactoryError("risk_tier must be low, medium, high, or critical")
 
     permissions = _validate_permissions(proposal["requested_permissions"])
