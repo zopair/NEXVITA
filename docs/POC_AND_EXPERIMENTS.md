@@ -187,3 +187,8 @@ The isolated `poc/immune-maturity-gate` increment adds an advisory readiness ass
 ## Vaccine factory and immune maturity — merged
 
 PR #13 adds deterministic synthetic vaccine challenge batches; CI run #149 passed 148 tests. PR #14 adds a non-executing, risk-tiered Immune Maturity Engine; CI run #150 passed 155 tests. The maturity report is bound to the selected GDM generation and ledger head, checks required threat-family evidence and permission ceilings, and always requires a separate approval step. These are synthetic PoC results, not production security evidence.
+
+
+## Independent promotion review — merged
+
+PR #16 adds a promotion-only governance gate that verifies the maturity report digest, accepted evidence provenance, reviewer allowlist, collector separation, and exact GitHub repository/PR/commit review binding. CI run #152 passed 163 tests. The resulting attestation does not authorize execution, deployment, or permission changes.
