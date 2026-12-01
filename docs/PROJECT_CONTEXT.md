@@ -278,3 +278,10 @@ The new `src/nexvita_governance/promotion.py` composes the canonical maturity re
 ## NEXVITA Module Contract validator — pending branch
 
 The isolated `poc/module-contract-validator` branch adds the machine-readable module manifest schema and a standard-library-only static validator. It checks interface declarations, version compatibility, dependency integrity, evidence, artifact hashes, lineage, and permissions against a supplied ceiling. It does not import or execute modules. The permission ceiling and dependency inventory remain trusted caller inputs. CI/PR review is pending.
+
+
+## NEXVITA Module Contract validator — merged into main
+
+PR #18 is merged into `main` as `aa4a592a3bcd4c2cbe490e1e7e1e8eb1ef113a53`. GitHub Actions run #154 passed 175 tests: https://github.com/zopair/NEXVITA/actions/runs/46563086130.
+
+The governance package now contains a static NMC manifest validator and the canonical `contracts/module-contract.schema.json`. It checks module identity, version and runtime compatibility, schema references, dependency version and artifact digests, evidence status, artifact integrity, lineage, and requested permissions against a supplied ceiling. It never imports or executes modules. Permission ceilings and dependency inventories remain caller-supplied policy inputs and are not authenticated by the PoC.

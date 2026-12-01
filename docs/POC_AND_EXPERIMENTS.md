@@ -192,3 +192,8 @@ PR #13 adds deterministic synthetic vaccine challenge batches; CI run #149 passe
 ## Independent promotion review — merged
 
 PR #16 adds a promotion-only governance gate that verifies the maturity report digest, accepted evidence provenance, reviewer allowlist, collector separation, and exact GitHub repository/PR/commit review binding. CI run #152 passed 163 tests. The resulting attestation does not authorize execution, deployment, or permission changes.
+
+
+## NEXVITA Module Contract — merged
+
+PR #18 adds the shared module manifest schema and static validator. CI run #154 passed 175 tests. The validator checks declared interfaces, compatibility, dependencies, evidence, integrity, lineage, and permissions without importing or executing candidate modules. A valid manifest is not an approval to promote or run the module.

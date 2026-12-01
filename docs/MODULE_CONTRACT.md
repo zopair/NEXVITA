@@ -1,5 +1,5 @@
 # NEXVITA Module Contract (NMC)
-**Status:** NMC manifest schema and static compatibility validator are implemented in the current isolated PoC branch; broader runtime compatibility and contract enforcement remain future work.
+**Status:** NMC manifest schema and static compatibility validator are implemented and merged into `main`; broader runtime compatibility and contract enforcement remain future work.
 
 ## 1. Purpose
 NMC is the common interface and evidence contract for every digital organ. It enables independent development, testing, replacement, and compatibility checking.
@@ -134,3 +134,8 @@ The isolated `poc/module-contract-validator` branch adds `contracts/module-contr
 Supported compatibility constraints are deliberately limited to exact `MAJOR.MINOR.PATCH` or `MAJOR.MINOR.x`; unsupported range syntax fails closed. Dependency availability is checked only when a caller supplies the dependency inventory. Permission ceilings and dependency inventories are trusted policy inputs and are not authenticated by the validator.
 
 The validator is static: it does not import, execute, install, or deploy modules. It always reports `execution_permitted=false`. A valid manifest is not a maturity approval or promotion authorization; the separate maturity and governance gates still apply.
+
+
+## 9. Implementation status
+
+The initial static NMC schema and validator are merged into `main` through PR #18. CI run #154 passed 175 tests. Runtime contract enforcement, dynamic compatibility negotiation, signed artifact provenance, and actual module activation remain future work. The current validator is static and non-executing.

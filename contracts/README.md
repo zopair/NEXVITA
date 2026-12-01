@@ -1,6 +1,6 @@
 # Contracts
 
-**Status:** Human-readable module contract plus machine-readable module, evidence, checkpoint, trust-policy, maturity, promotion, and healthcare-simulation schemas.
+**Status:** Human-readable module contract plus machine-readable module, evidence, checkpoint, trust-policy, maturity, promotion, and healthcare-simulation schemas; static NMC validation is implemented.
 
 ## Purpose
 Define stable agreements between digital organs so that each module can be independently tested, replaced, versioned, and integrated.
@@ -26,3 +26,6 @@ Future JSON Schemas and validators belong here. Do not create alternate contract
 - `capability-promotion-authorization.schema.json`: promotion-only authorization bound to an accepted maturity report and allowlisted GitHub PR review.
 
 - `module-contract.schema.json`: machine-readable NEXVITA Module Contract (NMC) manifest.
+
+
+The initial NMC manifest schema and static validator are implemented in `contracts/module-contract.schema.json` and `src/nexvita_governance/module_contract.py`. Runtime module enforcement and dynamic dependency resolution remain future work.
