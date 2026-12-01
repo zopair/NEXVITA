@@ -86,3 +86,12 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 **Rationale:** Preserve the principle **Immunity Before Evolution** across component replacement, not only new capability promotion. A replacement must inherit validated, integrity-checked defenses for the threat families declared necessary for its role.
 
 **Boundary:** The caller remains responsible for supplying the complete active (non-revoked) defense set. The adapter cannot authenticate that source or independently prove revocation completeness. No live systems or medical data are involved; all behavior is synthetic.
+
+
+## D-022 — Recovery consumes generation-scoped active GDM (2026-12-01)
+
+**Decision:** The canonical organ-recovery path obtains inherited defenses from the existing append-only GDM ledger through a generation-scoped active projection. The projection verifies the ledger chain, generation lineage, active-record digest, and revocation state before the healthcare readiness gate runs.
+
+**Rationale:** A caller-supplied list can accidentally include revoked records or omit lineage constraints. The canonical ledger projection narrows that trust boundary and ensures sibling generations do not leak defenses into one another.
+
+**Boundary:** This is still a local unsigned single-writer PoC. A SHA-256 chain is not authentication; an actor able to rewrite the entire ledger and recompute all hashes may forge a new chain. The system remains synthetic and non-production.
