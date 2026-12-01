@@ -70,17 +70,141 @@ class AppendOnlyDefenseLedger:
     @classmethod
     def _verify_events(cls, events: list[dict[str, Any]]) -> bool:
         previous_hash = "0" * 64
+        generations: dict[str, dict[str, Any]] = {}
+        inherited_by_generation: dict[str, set[str]] = {}
+        owned_by_generation: dict[str, set[str]] = {}
+        acquired_records: dict[str, dict[str, Any]] = {}
+        revoked_ids: set[str] = set()
+        defense_fields = {
+            "defense_id",
+            "threat_family",
+            "indicator",
+            "evidence_case_ids",
+            "threat_cases",
+            "benign_cases",
+            "false_positive_rate",
+            "validated",
+            "source_generation",
+            "schema_version",
+            "sha256",
+        }
+
         for expected_sequence, event in enumerate(events, start=1):
-            if event.get("sequence") != expected_sequence:
+            if not isinstance(event, dict) or set(event) != {
+                "sequence",
+                "event_type",
+                "payload",
+                "previous_event_sha256",
+                "event_sha256",
+            }:
+                raise LedgerIntegrityError("Ledger event shape is invalid")
+            sequence = event.get("sequence")
+            if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence != expected_sequence:
                 raise LedgerIntegrityError("Ledger sequence is invalid")
             if event.get("previous_event_sha256") != previous_hash:
                 raise LedgerIntegrityError("Ledger hash-chain link is invalid")
             supplied_hash = event.get("event_sha256")
             if not isinstance(supplied_hash, str) or cls._event_digest(event) != supplied_hash:
                 raise LedgerIntegrityError("Ledger event integrity check failed")
-            if not isinstance(event.get("payload"), dict):
+
+            event_type = event.get("event_type")
+            payload = event.get("payload")
+            if not isinstance(payload, dict):
                 raise LedgerIntegrityError("Ledger event payload is invalid")
+
+            if event_type == "generation_created":
+                if set(payload) != {
+                    "generation",
+                    "parent_generation",
+                    "parent_generation_event_sha256",
+                    "inherited_defense_ids",
+                    "parent_state_sha256",
+                }:
+                    raise LedgerIntegrityError("Generation event payload is invalid")
+                generation = payload.get("generation")
+                parent = payload.get("parent_generation")
+                inherited_ids = payload.get("inherited_defense_ids")
+                if (
+                    not isinstance(generation, str)
+                    or not generation.strip()
+                    or generation in generations
+                    or (parent is not None and (not isinstance(parent, str) or parent not in generations))
+                    or not isinstance(inherited_ids, list)
+                    or any(not isinstance(item, str) or not item.strip() for item in inherited_ids)
+                    or len(inherited_ids) != len(set(inherited_ids))
+                ):
+                    raise LedgerIntegrityError("Generation identity or inheritance is invalid")
+
+                if parent is None:
+                    expected_ids: list[str] = []
+                    expected_parent_hash = None
+                    expected_records: list[dict[str, Any]] = []
+                else:
+                    expected_parent_hash = generations[parent]["event_sha256"]
+                    parent_ids = (
+                        inherited_by_generation[parent]
+                        | owned_by_generation[parent]
+                    ) - revoked_ids
+                    expected_ids = sorted(parent_ids)
+                    expected_records = [
+                        acquired_records[item] for item in expected_ids
+                    ]
+
+                if payload.get("parent_generation_event_sha256") != expected_parent_hash:
+                    raise LedgerIntegrityError("Generation parent reference is invalid")
+                if inherited_ids != expected_ids:
+                    raise LedgerIntegrityError("Generation inheritance does not match parent state")
+                expected_state_hash = sha256(_canonical_bytes({
+                    "active_defenses": expected_records
+                })).hexdigest()
+                if payload.get("parent_state_sha256") != expected_state_hash:
+                    raise LedgerIntegrityError("Generation parent state digest is invalid")
+
+                generations[generation] = event
+                inherited_by_generation[generation] = set(inherited_ids)
+                owned_by_generation[generation] = set()
+
+            elif event_type == "defense_acquired":
+                if set(payload) != {"record"}:
+                    raise LedgerIntegrityError("Defense acquisition payload is invalid")
+                record = payload.get("record")
+                if not isinstance(record, dict) or set(record) != defense_fields:
+                    raise LedgerIntegrityError("Acquired defense record shape is invalid")
+                defense_id = record.get("defense_id")
+                source_generation = record.get("source_generation")
+                if (
+                    not isinstance(defense_id, str)
+                    or not defense_id.strip()
+                    or defense_id in acquired_records
+                    or not isinstance(source_generation, str)
+                    or source_generation not in generations
+                    or record.get("validated") is not True
+                    or not DefenseMemory.verify_record(record)
+                ):
+                    raise LedgerIntegrityError("Acquired defense record is invalid")
+                acquired_records[defense_id] = record
+                owned_by_generation[source_generation].add(defense_id)
+
+            elif event_type == "defense_revoked":
+                if set(payload) != {"defense_id", "reason"}:
+                    raise LedgerIntegrityError("Defense revocation payload is invalid")
+                defense_id = payload.get("defense_id")
+                reason = payload.get("reason")
+                if (
+                    not isinstance(defense_id, str)
+                    or defense_id not in acquired_records
+                    or defense_id in revoked_ids
+                    or not isinstance(reason, str)
+                    or not reason.strip()
+                ):
+                    raise LedgerIntegrityError("Defense revocation reference is invalid")
+                revoked_ids.add(defense_id)
+
+            else:
+                raise LedgerIntegrityError("Ledger event type is not recognized")
+
             previous_hash = supplied_hash
+
         return True
 
     def verify(self) -> bool:
