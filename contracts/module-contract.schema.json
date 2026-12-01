@@ -89,7 +89,8 @@
         "type": "string",
         "minLength": 1
       },
-      "uniqueItems": true
+      "uniqueItems": true,
+      "minItems": 1
     },
     "failure_modes": {
       "type": "array",
@@ -97,7 +98,8 @@
         "type": "string",
         "minLength": 1
       },
-      "uniqueItems": true
+      "uniqueItems": true,
+      "minItems": 1
     },
     "recovery": {
       "type": "object",
@@ -197,7 +199,7 @@
         },
         "schema": {
           "type": "string",
-          "pattern": "^(schemas|contracts)/[A-Za-z0-9._/-]+$"
+          "pattern": "^(schemas|contracts)/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\\\.[A-Za-z0-9._-]+$"
         }
       }
     },
