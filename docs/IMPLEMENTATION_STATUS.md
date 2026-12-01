@@ -410,10 +410,11 @@ Branch: `poc/module-contract-validator`.
 - No web crawling, source authentication, or automatic truth claims.
 
 
-## Self-Discovery Lab — isolated PR pending CI
+## Self-Discovery Lab — merged into main
 
-Branch: `poc/self-discovery-lab`.
-
+- **PR:** [#30](https://github.com/zopair/NEXVITA/pull/30)
+- **Merge commit:** `288e3baece583fa1a07265915c3610ae4ff40a29`
+- **CI:** [Run #179](https://github.com/zopair/NEXVITA/actions/runs/46592272113) — **236 passed**.
 - Adds capability inventory classification, coverage summaries, missing-capability detection, and limitation preservation.
 - Verified implementation requires passed tests, validated/approved/active lifecycle state, integrity verification, and an artifact digest.
-- Uses caller-supplied inventory only; no repository scanning, imports, runtime inspection, or code execution. CI pending.
+- Uses caller-supplied inventory only; no repository scanning, imports, runtime inspection, or code execution.
