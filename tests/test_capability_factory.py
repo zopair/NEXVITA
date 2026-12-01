@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from nexvita_governance.capability_factory import (
@@ -121,11 +123,20 @@ def test_finalizer_rejects_bad_digest_and_non_pending_template():
             permission_ceiling=[],
         )
 
-    manifest = __import__("json").loads(template)
+    manifest = json.loads(template)
     manifest["integrity"]["artifact_hash"] = "b" * 64
     with pytest.raises(CapabilityFactoryError, match="PENDING"):
         finalize_capability_manifest(
             manifest, artifact_sha256="a" * 64,
+            supported_contract_versions=["0.1"], nexvita_version="0.1.0",
+            permission_ceiling=[],
+        )
+
+
+def test_finalizer_rejects_non_json_manifest_objects():
+    with pytest.raises(CapabilityFactoryError, match="JSON-compatible"):
+        finalize_capability_manifest(
+            {"invalid": object()}, artifact_sha256="a" * 64,
             supported_contract_versions=["0.1"], nexvita_version="0.1.0",
             permission_ceiling=[],
         )
