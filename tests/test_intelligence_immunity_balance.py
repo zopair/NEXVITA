@@ -89,3 +89,10 @@ def test_assessment_digest_binds_policy_and_metrics():
     second = evaluate_intelligence_immunity_balance(BASE_METRICS, changed_policy)
 
     assert first["assessment_sha256"] != second["assessment_sha256"]
+
+
+def test_non_finite_and_unrepresentably_large_rates_are_rejected():
+    with pytest.raises(BalanceAssessmentError, match="finite number"):
+        assess(false_positive_rate=float("nan"))
+    with pytest.raises(BalanceAssessmentError, match="finite number"):
+        assess(false_positive_rate=10**1000)
