@@ -35,6 +35,18 @@ The current cohorts expose known false positives on benign same-family lookalike
 
 A candidate defense must be evaluated against both malicious examples and a configurable minimum number of benign examples from the same threat family. The false-positive denominator uses only those same-family benign controls. Missing controls fail closed; unrelated benign samples do not dilute the measured rate. The current detector remains substring-based, so passing this admission gate does not establish semantic understanding or eliminate lookalike false positives.
 
+### Evidence provenance and checkpoint verification slice
+
+The isolated branch `poc/evidence-provenance-checkpoints` adds a standard-library-only provenance helper and two JSON Schemas:
+- `src/nexvita_immune/provenance.py`: evidence record creation/verification, local GDM checkpoint generation/verification, and validation of a GitHub signed-commit anchor response.
+- `contracts/evidence-provenance.schema.json`: source, content digest, collector, reviewer, and review-state shape.
+- `contracts/gdm-checkpoint.schema.json`: exact ledger snapshot and checkpoint-chain metadata.
+- `tests/test_provenance.py`: synthetic unit tests for invalid sources, credential-bearing URLs, digest tampering, reviewer-state rules, ledger mutation after checkpointing, malformed manifests, unsafe paths, unsigned commits, and mismatched GitHub commit/file content.
+
+The helper has no network calls and no third-party runtime dependencies. It does not generate keys, sign commits, authenticate a human reviewer, or create an external timestamp. A GitHub anchor is considered verified only when a caller supplies GitHub API commit metadata reporting a valid signature and the exact committed manifest content. The helper checks that evidence; it does not fetch it. The GitHub signer still requires a separate authorization policy.
+
+This is implementation pending hosted CI validation; no test result is claimed until the workflow completes.
+
 ## 3. Experiment A — Immune Generational Memory Test
 **Hypothesis:** inheriting validated defensive memory reduces rediscovery effort and improves response to previously validated threat families without unacceptable false positives.
 

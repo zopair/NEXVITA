@@ -21,6 +21,7 @@
 | D-016 | First PoC GDM persistence | Single-writer local JSONL append-only event ledger with SHA-256 chaining, acquisition, revocation, and parent-specific generation snapshots; unsigned and not a distributed audit system | PoC implementation |
 | D-017 | Reproducible synthetic evaluation | Seeded scenario manifests and bounded repeated cohorts; these diversify synthetic inputs but are not independent real-world evidence or confidence intervals | PoC implementation |
 | D-018 | Repository section ownership | Organize the full four-system architecture into named sections with a charter per section; preserve existing canonical code and documents, and prohibit parallel duplicate implementations | Confirmed |
+| D-019 | Evidence provenance and checkpoint trust boundary | Evidence records use source/content/collector/reviewer metadata and SHA-256; GDM checkpoints bind exact ledger bytes and event head; GitHub anchoring is accepted only with GitHub-reported valid commit signature and exact committed manifest. SHA-256 alone does not authenticate source or reviewer identity. | Implemented in isolated PoC branch; CI pending |
 
 ## 2. Open decisions
 - Exact threat and capability risk tiers.
@@ -50,6 +51,9 @@
 - **NMC:** NEXVITA Module Contract.
 - **GDM Event Ledger:** local append-only JSONL record of defense acquisition, revocation, and generation lineage, linked by SHA-256 event hashes.
 - **Scenario Manifest:** canonical digest of a seeded synthetic cohort set used to identify reproducible experiment inputs.
+- **Evidence Provenance Record:** content-addressed metadata describing evidence source, collection, and review state; it does not authenticate identity by itself.
+- **GDM Checkpoint:** content-addressed snapshot of a verified local ledger's bytes, event count, and event-chain head.
+- **GitHub Signed-Commit Anchor:** a checkpoint file committed in a GitHub commit whose signature GitHub reports as valid; signer authorization remains separate.
 - **Generation:** versioned successor inheriting approved artifacts and validated defensive memory.
 
 ## 4. Terminology discipline
