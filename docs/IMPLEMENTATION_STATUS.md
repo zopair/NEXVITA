@@ -399,11 +399,12 @@ Branch: `poc/module-contract-validator`.
 - No scheduling, runtime execution, permission changes, or activation. Gate digests are caller-supplied references.
 
 
-## Knowledge Fusion Engine — isolated PR pending CI
+## Knowledge Fusion Engine — merged into main
 
-Branch: `poc/knowledge-fusion-engine`.
-
+- **PR:** [#29](https://github.com/zopair/NEXVITA/pull/29)
+- **Merge commit:** `5ff63c12c543f0e2e045c941ddb66a5eb2a3047d`
+- **CI:** [Run #178](https://github.com/zopair/NEXVITA/actions/runs/46592061054) — **230 passed**.
 - Adds provenance-preserving fusion of supporting and contradicting evidence by stable claim ID.
 - Distinguishes multiple declared source groups, contested claims, same-group conflicts, and single-source evidence.
 - Requires content digests, source metadata, license labels, and bounded confidence weights; confidence is not probability.
-- No web crawling, source authentication, or automatic truth claims. CI pending.
+- No web crawling, source authentication, or automatic truth claims.
