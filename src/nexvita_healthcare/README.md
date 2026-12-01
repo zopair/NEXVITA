@@ -33,3 +33,6 @@ Additional integration boundaries:
 
 - `immune_recovery.py` now also exposes `simulate_immune_governed_transplant_from_ledger(...)`, which obtains its defense set directly from the canonical generation-scoped GDM ledger projection. It fails closed on ledger integrity errors, unknown generations, and revoked defenses that leave required threat-family coverage incomplete.
 - The earlier record-list adapter remains available for controlled tests/integration, but callers using it remain responsible for supplying a complete active set. Prefer the ledger-backed entry point when a canonical local ledger is available.
+
+
+The ledger-backed transplant receipt records both the selected GDM generation and the verified ledger-head SHA-256 digest. The receipt digest is then referenced by the immutable healthcare history event.
