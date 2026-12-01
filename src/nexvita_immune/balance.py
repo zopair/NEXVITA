@@ -57,14 +57,17 @@ def _require_exact_fields(value: Any, expected: set[str], label: str) -> dict[st
 
 
 def _require_rate(value: Any, field: str) -> float:
-    if (
-        isinstance(value, bool)
-        or not isinstance(value, (int, float))
-        or not math.isfinite(value)
-        or not 0 <= value <= 1
-    ):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise BalanceAssessmentError(f"{field} must be a finite number between 0 and 1")
-    return float(value)
+    try:
+        normalized = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise BalanceAssessmentError(
+            f"{field} must be a finite number between 0 and 1"
+        ) from exc
+    if not math.isfinite(normalized) or not 0 <= normalized <= 1:
+        raise BalanceAssessmentError(f"{field} must be a finite number between 0 and 1")
+    return normalized
 
 
 def _validate_inputs(
