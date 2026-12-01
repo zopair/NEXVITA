@@ -239,3 +239,16 @@ Branch: `poc/synthetic-immune-vaccine-factory`.
 - Factory output is challenge data only; it cannot validate or admit defenses.
 - Tests verify reproducibility, hard-negative rejection, no memory admission on failure, and input validation.
 - CI and PR review pending.
+
+
+## Immune maturity readiness gate — isolated branch pending CI
+
+Branch: `poc/immune-maturity-gate`.
+
+- Added `src/nexvita_immune/maturity.py` with fixed risk-tier evidence thresholds.
+- Checks active GDM defense coverage for every required threat family and blocks if the evidence volume or false-positive threshold is insufficient.
+- Checks requested permissions against a separately supplied permission ceiling.
+- Binds the report to the selected generation and verified GDM ledger head.
+- Always requires separate approval and always sets `execution_permitted=false`.
+- Added `contracts/immune-maturity-report.schema.json` and tests for readiness, missing/revoked defense, risk-tier thresholds, permission expansion, report binding, and tampered ledgers.
+- CI and PR review pending.
