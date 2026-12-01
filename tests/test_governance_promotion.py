@@ -159,7 +159,7 @@ def test_evidence_must_bind_exact_maturity_report_digest(tmp_path):
     evidence = _evidence(report)
     evidence["content_sha256"] = "f" * 64
 
-    with pytest.raises(PromotionAuthorizationError, match="evidence provenance"):
+    with pytest.raises(PromotionAuthorizationError, match="[Ee]vidence provenance"):
         _authorize(report, evidence=evidence)
 
 
