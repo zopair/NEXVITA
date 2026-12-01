@@ -143,7 +143,11 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "old_component_trust": {
-      "const": "revoked"
+      "enum": [
+        "quarantined",
+        "revoked"
+      ],
+      "description": "The failed component remains quarantined on abort/rollback; trust is revoked only after a successful replacement cutover."
     },
     "replacement_active": {
       "type": "boolean"
