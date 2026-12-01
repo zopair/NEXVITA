@@ -157,3 +157,14 @@ The lower-level record-list adapter remains for tests and controlled integration
 The ledger-backed receipt also records the selected generation identifier and the verified GDM ledger-head digest, so the medical-history event points to a receipt that identifies the precise ledger state used for the immune gate. This remains a hash-based integrity reference, not authentication or trusted time.
 
 The ledger-backed path is now merged into `main` through PR #9. It consumes one atomic generation snapshot containing the active defense records and the verified ledger-head digest, and records both generation and digest in the transplant receipt. The existing record-list entry point remains available for controlled tests but does not independently prove revocation completeness.
+
+
+## 16. Staged organ replacement — synthetic PoC
+
+`simulate_staged_organ_transplant(...)` models an ordered migration: preflight, compatibility, shadow, canary, partial cutover, then full cutover. Each stage carries a caller-supplied evidence SHA-256 reference. The sequence cannot skip stages or continue after a failed stage.
+
+- Failures before partial cutover abort while keeping the failed component quarantined.
+- Failures at partial/full cutover return to the isolated state; rollback readiness is mandatory before canary and cutover stages.
+- Successful completion revokes the old component's trust only after the full cutover stage passes.
+- The receipt binds the ordered stage records into a migration evidence digest. The stage digests are references supplied by the caller and are not independently authenticated.
+- This is a deterministic simulation only. It performs no live migration, state transfer, service restart, or rollback.
