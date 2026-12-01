@@ -397,3 +397,13 @@ Branch: `poc/module-contract-validator`.
 - Requires task-specific sandbox, synthetic-data, immune, evidence, history, NMC, IIBE, independent-review, and promotion-review gates.
 - Missing or failed gates block the plan; successful protected gates produce review readiness only.
 - No scheduling, runtime execution, permission changes, or activation. Gate digests are caller-supplied references.
+
+
+## Knowledge Fusion Engine — isolated PR pending CI
+
+Branch: `poc/knowledge-fusion-engine`.
+
+- Adds provenance-preserving fusion of supporting and contradicting evidence by stable claim ID.
+- Distinguishes multiple declared source groups, contested claims, same-group conflicts, and single-source evidence.
+- Requires content digests, source metadata, license labels, and bounded confidence weights; confidence is not probability.
+- No web crawling, source authentication, or automatic truth claims. CI pending.
