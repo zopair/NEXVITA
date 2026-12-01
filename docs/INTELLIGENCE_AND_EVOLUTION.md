@@ -81,3 +81,6 @@ A successful result records approval for promotion review only. It does not merg
 The governance package now provides `authorize_module_promotion(...)`, which composes the existing static NMC validator, maturity report verifier, evidence provenance, and GitHub review attestation. It requires the module ID to match the maturity report's capability ID, the manifest lifecycle state to be validated or approved, the actual artifact digest to match the manifest, and an accepted provenance record to bind the combined manifest/artifact/maturity bundle. The reviewer must be allowlisted, distinct from the collector, and approve the exact repository, PR, and commit.
 
 The authorization records promotion approval only. It does not activate the module, grant runtime permissions, deploy, or execute. A separate future activation controller must enforce the approved artifact and policy at runtime.
+
+
+The end-to-end promotion bundle gate is merged into `main` through PR #20. It binds the module manifest, artifact bytes digest, maturity report, accepted provenance record, and allowlisted review of the exact commit. The output is still an authorization record for promotion review only. A separate future activation controller must enforce approved artifacts and policy at runtime.
