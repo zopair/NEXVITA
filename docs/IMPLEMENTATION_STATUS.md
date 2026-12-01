@@ -367,10 +367,11 @@ Branch: `poc/module-contract-validator`.
 - Emits no executable code, performs no repository writes, and does not authorize adoption.
 
 
-## Capability Factory NMC finalization — isolated PR pending CI
+## Capability Factory NMC finalization — merged into main
 
-Branch: `poc/capability-manifest-finalization`.
-
-- Adds a finalization step that inserts a real artifact SHA-256 and reuses the canonical NMC validator.
-- Keeps lifecycle state at proposed even when static contract validation passes; maturity, provenance, and approval remain separate gates.
-- Execution remains disabled. CI pending.
+- **PR:** [#26](https://github.com/zopair/NEXVITA/pull/26)
+- **Merge commit:** `9ef2bf930259de99689d1ab1691473306ffbc6e6`
+- **CI:** [Run #175](https://github.com/zopair/NEXVITA/actions/runs/46591436125) — **208 passed**.
+- Inserts a real artifact SHA-256 and reuses the canonical NMC validator.
+- Keeps lifecycle state proposed even when static contract validation passes; maturity, provenance, and approval remain separate gates.
+- Execution remains disabled.
