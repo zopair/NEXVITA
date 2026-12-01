@@ -82,3 +82,10 @@ def test_generation_plan_requires_distinct_generation_ids_and_stable_digest():
         build_successor_generation_plan(
             parent_generation="gen-001", generation_id="gen-001", artifacts=[]
         )
+
+
+def test_generation_plan_rejects_unhashable_kind_and_state():
+    with pytest.raises(GenerationPlanError, match="kind"):
+        plan([artifact("bad-kind", kind=[])])
+    with pytest.raises(GenerationPlanError, match="lifecycle_state"):
+        plan([artifact("bad-state", lifecycle_state=[])])
