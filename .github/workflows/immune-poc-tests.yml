@@ -12,6 +12,7 @@ on:
   push:
     branches:
       - "poc/digital-resilience-lab"
+      - "fix/recovery-trust-revocation"
     paths:
       - "src/nexvita_immune/**"
       - "tests/**"
