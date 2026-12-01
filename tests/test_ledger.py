@@ -169,3 +169,18 @@ def test_generation_scoped_active_defenses_exclude_sibling_and_revoked_records(t
         "LEDGER-DEF-B"
     ]
     assert [item["defense_id"] for item in ledger.active_defenses_for_generation("C")] == []
+
+
+def test_generation_snapshot_binds_active_records_to_verified_ledger_head(tmp_path):
+    ledger = AppendOnlyDefenseLedger(tmp_path / "gdm.jsonl")
+    ledger.create_generation("A", parent_generation=None)
+    ledger.acquire(_validated_record())
+
+    snapshot = ledger.active_defense_snapshot_for_generation("A")
+
+    assert snapshot["generation"] == "A"
+    assert [item["defense_id"] for item in snapshot["active_defenses"]] == [
+        "LEDGER-DEF-001"
+    ]
+    assert snapshot["ledger_head_sha256"] == ledger.head_event_sha256
+    assert len(snapshot["ledger_head_sha256"]) == 64
