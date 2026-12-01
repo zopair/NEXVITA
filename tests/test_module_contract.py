@@ -178,12 +178,18 @@ def test_manifest_digest_changes_when_contract_content_changes():
 
 def test_invalid_manifest_and_policy_inputs_are_reported():
     with pytest.raises(ValueError, match="manifest"):
-        validate_module_manifest([], supported_contract_versions=["0.1"])
+        validate_module_manifest(
+            [],
+            supported_contract_versions=["0.1"],
+            nexvita_version="0.1.0",
+            permission_ceiling=[],
+        )
 
     with pytest.raises(ValueError, match="permission_ceiling"):
         validate_module_manifest(
             _manifest(),
             supported_contract_versions=["0.1"],
+            nexvita_version="0.1.0",
             permission_ceiling="read",
         )
 
