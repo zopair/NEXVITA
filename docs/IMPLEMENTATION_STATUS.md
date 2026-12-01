@@ -154,3 +154,19 @@ https://github.com/zopair/NEXVITA/actions/runs/46471018993
 **Trust boundary:** This is a synthetic metadata timeline, not a secure database, authenticated audit log, patient record system, or trusted external archive. SHA-256 provides integrity checks only; it does not authenticate event authors or prove recorded outcomes. Persistence, signatures, access controls, retention, and trusted timestamps remain open work.
 
 PR #6 is Draft and targets PR #5's healthcare simulation branch. No PR was merged and `main` remains unchanged.
+
+
+## Immune-governed organ recovery integration — PR #7
+
+**Status:** Implemented on isolated branch `poc/immune-governed-organ-recovery`; CI verification pending.
+
+- Added `src/nexvita_healthcare/immune_recovery.py` to compose existing canonical owners without duplicating them.
+- Added a fail-closed immune readiness gate requiring valid, validated, unique GDM records covering all declared threat families.
+- Added a content-addressed transplant receipt binding the inherited defense snapshot to the existing organ-transplant simulation result.
+- Appends a transplant event referencing that receipt into the existing immutable healthcare history snapshot; previous snapshots remain unchanged.
+- Preserves GDM snapshot and history when cutover fails; the old component remains untrusted and service remains safely degraded.
+- Added `contracts/immune-governed-transplant-receipt.schema.json` and focused integration tests in `tests/test_immune_recovery.py`.
+
+**Trust boundary:** The adapter trusts the canonical GDM owner to supply the active record set; it verifies record shape, validated state, digest, uniqueness, and family coverage, but cannot prove revocation completeness or caller identity. The receipt/history hashes provide integrity, not authentication or proof of event truth. Synthetic-only; no live component changes, persistence, medical data, network access, or real remediation.
+
+No PR merged; `main` remains unchanged.
