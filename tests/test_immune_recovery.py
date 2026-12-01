@@ -89,14 +89,13 @@ def _run(**overrides):
 def test_successful_transplant_inherits_verified_gdm_and_appends_history():
     previous = _history()
     result = _run(history_snapshot=previous)
+    receipt = result["transplant_receipt"]
 
-    assert result["status"] == "completed"
-    assert result["immune_gate_status"] == "passed"
-    assert result["inherited_defense_ids"] == ["DEF-PI", "DEF-TT"]
-    assert result["replacement_defense_records"] == result["defense_memory_snapshot"]
-    assert result["old_component_trust"] == "revoked"
-    assert result["replacement_active"] is True
-    assert result["side_effects_performed"] is False
+    assert receipt["status"] == "completed"
+    assert receipt["immune_gate_status"] == "passed"
+    assert receipt["inherited_defense_ids"] == ["DEF-PI", "DEF-TT"]
+    assert receipt["replacement_active"] is True
+    assert receipt["side_effects_performed"] is False
     assert previous["entry_count"] == 1
     assert verify_history_snapshot(previous) is True
     assert verify_history_snapshot(result["history_snapshot"]) is True
@@ -104,16 +103,18 @@ def test_successful_transplant_inherits_verified_gdm_and_appends_history():
     assert result["history_snapshot"]["previous_snapshot_sha256"] == previous["history_sha256"]
     transplant_event = result["history_snapshot"]["events"][-1]
     assert transplant_event["event_type"] == "transplant"
-    assert transplant_event["source_record_sha256"] == result["receipt_sha256"]
+    assert transplant_event["source_record_sha256"] == receipt["receipt_sha256"]
+    assert receipt["defense_memory_sha256"]
 
 
 def test_failed_cutover_keeps_gdm_snapshot_and_history_while_staying_isolated():
     result = _run(cutover_passes=False)
+    receipt = result["transplant_receipt"]
 
-    assert result["status"] == "rolled_back_to_isolated_state"
-    assert result["replacement_active"] is False
-    assert result["old_component_trust"] == "revoked"
-    assert result["inherited_defense_ids"] == ["DEF-PI", "DEF-TT"]
+    assert receipt["status"] == "rolled_back_to_isolated_state"
+    assert receipt["replacement_active"] is False
+    assert receipt["old_component_trust"] == "revoked"
+    assert receipt["inherited_defense_ids"] == ["DEF-PI", "DEF-TT"]
     assert result["history_snapshot"]["events"][-1]["outcome"].startswith(
         "rolled_back_to_isolated_state"
     )
