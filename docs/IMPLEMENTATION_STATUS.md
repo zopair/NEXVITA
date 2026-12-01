@@ -320,14 +320,20 @@ Branch: `poc/module-contract-validator`.
 - Compatibility syntax is limited to exact versions and `MAJOR.MINOR.x`; dependency availability is checked when the caller supplies a dependency inventory.
 
 
-## Integrated module promotion bundle gate — isolated PR pending CI
+## Integrated module promotion bundle gate — merged into main
 
-Branch: `poc/module-promotion-bundle-gate`.
-
-- Added `authorize_module_promotion(...)` to compose NMC contract validation, maturity readiness, actual artifact digest verification, evidence provenance, and allowlisted GitHub PR approval.
-- Requires the manifest module ID to match the maturity report capability ID and the manifest lifecycle status to be validated or approved.
-- Requires the actual artifact SHA-256 to match the manifest and binds the manifest digest, artifact digest, and maturity report digest into one promotion bundle.
-- Requires accepted provenance for that exact bundle and reviewer/collector separation on the exact reviewed commit.
-- Adds `contracts/module-promotion-authorization.schema.json` and tests for mismatch/failure cases.
+- **PR:** [#20](https://github.com/zopair/NEXVITA/pull/20)
+- **Merge commit:** `ac4f2d32262e2f0858911f385dfa91b552cf3272`
+- **CI:** [Run #156](https://github.com/zopair/NEXVITA/actions/runs/46563743469) — successful.
+- Composes NMC contract validation, maturity readiness, actual artifact digest verification, accepted evidence provenance, and allowlisted GitHub PR approval.
+- Binds the manifest, artifact, and maturity report digests into one promotion bundle; reviewer and collector must be distinct.
 - Authorization remains promotion-review-only; execution is disabled.
+
+## Recovery trust-state correction — isolated branch
+
+Branch: `fix/recovery-trust-revocation`.
+
+- Corrects the transplant receipt so the failed component remains quarantined after an aborted migration or failed cutover.
+- Trust is marked revoked only after the replacement cutover succeeds; the failed component remains isolated on failure.
+- Updates the receipt schema and adds regression coverage for rollback and abort outcomes.
 - CI and PR review pending.
