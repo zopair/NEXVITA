@@ -161,3 +161,8 @@ This experiment does not make the local unsigned single-writer ledger an authent
 The ledger-backed recovery refinement is now in `main` through PR #9. The ledger exposes an atomic generation snapshot that binds active defenses and the verified ledger head from one read. It applies global revocations, preserves sibling-generation isolation, and revalidates active defense digests. Healthcare recovery consumes this snapshot and records the selected generation and ledger-head digest in the transplant receipt.
 
 GitHub Actions run #146 passed 141 tests. This verifies deterministic PoC behavior only; the local ledger remains unsigned and single-writer, and the results are not production security evidence.
+
+
+## Semantic GDM ledger validation — merged
+
+PR #11 strengthened ledger replay with exact event schemas and semantic lineage checks. Tests now deliberately rewrite the outer hash chain after changing event types, acquired defense records, or generation manifests; semantic validation rejects the malformed or inconsistent history. CI run #148 passed 144 tests. This still does not authenticate the ledger writer or prevent a fully forged but internally consistent replacement chain.

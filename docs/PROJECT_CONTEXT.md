@@ -237,3 +237,10 @@ PR #9 is merged into `main` as `1be06be8a422cf9c9b98ea077159719350aa04b0`. GitHu
 The canonical ledger now provides `active_defense_snapshot_for_generation(generation)`, which reads and verifies one exact ledger event list, replays the requested generation's active defenses, excludes globally revoked records and sibling-only defenses, and returns the ledger-head digest from the same read. The healthcare entry point `simulate_immune_governed_transplant_from_ledger(...)` uses this snapshot. The transplant receipt binds the selected generation and ledger-head digest, and the immutable medical-history event references the receipt.
 
 This remains a local unsigned single-writer PoC. SHA-256 is integrity/tamper evidence, not authentication, trusted time, or proof of event truth. All scenarios remain synthetic; no real patient data or live remediation is used.
+
+
+## Semantic GDM ledger verification — latest main update
+
+PR #11 is merged into `main` as `8ada77ae386c45edc959a125f1ad71403d018e88`. GitHub Actions run #148 passed 144 tests: https://github.com/zopair/NEXVITA/actions/runs/46560879807.
+
+The canonical GDM ledger now validates event semantics as well as hash-chain integrity: event and payload shapes, recognized event types, generation parent links, defense acquisition identity/digest, and valid revocation references. During replay it recomputes the parent's active defense set and state digest, rejecting sibling-defense injection and inconsistent lineage even if an attacker recomputes the outer event hashes. This still does not authenticate the writer or prevent a fully forged but internally consistent replacement ledger.

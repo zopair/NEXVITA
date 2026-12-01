@@ -130,3 +130,5 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 
 - `src/nexvita_immune/ledger.py`: local append-only GDM event ledger, generation lineage, revocation-aware active defense projections, atomic generation snapshots, and verified ledger-head digests.
 - `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
+
+- `src/nexvita_immune/ledger.py`: local append-only GDM event ledger with semantic event validation, generation lineage verification, revocation-aware atomic snapshots, and ledger-head digests.
