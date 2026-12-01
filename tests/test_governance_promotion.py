@@ -100,7 +100,7 @@ def test_authorized_independent_review_approves_promotion_not_execution(tmp_path
     assert result["promotion_approved"] is True
     assert result["capability_id"] == report["capability_id"]
     assert result["maturity_report_sha256"] == report["report_sha256"]
-    assert result["reviewer_account_id"] == 456
+    assert result["review_attestation"]["reviewer_account_id"] == 456
     assert result["execution_permitted"] is False
 
 
