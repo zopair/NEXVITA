@@ -1,8 +1,11 @@
+import json
+
 import pytest
 
 from nexvita_governance.capability_factory import (
     CapabilityFactoryError,
     generate_capability_scaffold,
+    finalize_capability_manifest,
 )
 
 
@@ -77,3 +80,63 @@ def test_factory_rejects_invalid_risk_and_empty_recovery_strategy():
 def test_factory_rejects_unhashable_risk_tier():
     with pytest.raises(CapabilityFactoryError, match="risk_tier"):
         generate_capability_scaffold({**PROPOSAL, "risk_tier": []})
+
+
+def finalize(proposal=PROPOSAL, permission_ceiling=None):
+    scaffold = generate_capability_scaffold(proposal)
+    return finalize_capability_manifest(
+        scaffold["files"]["NMC_MANIFEST.template.json"],
+        artifact_sha256="a" * 64,
+        supported_contract_versions=["0.1"],
+        nexvita_version="0.1.0",
+        permission_ceiling=[] if permission_ceiling is None else permission_ceiling,
+    )
+
+
+def test_finalizer_reuses_nmc_validator_without_promoting_candidate():
+    result = finalize()
+
+    assert result["contract_validation"]["valid"] is True
+    assert result["manifest"]["integrity"]["artifact_hash"] == "a" * 64
+    assert result["manifest"]["evidence"]["status"] == "proposed"
+    assert result["lifecycle_state"] == "proposed"
+    assert result["execution_permitted"] is False
+
+
+def test_finalizer_reports_permission_ceiling_failure_without_granting_access():
+    permission = {"action": "read", "resource_scope": "synthetic_input"}
+    proposal = {**PROPOSAL, "requested_permissions": [permission]}
+    result = finalize(proposal, permission_ceiling=[])
+
+    assert result["contract_validation"]["valid"] is False
+    assert result["lifecycle_state"] == "proposed"
+    assert result["execution_permitted"] is False
+
+
+def test_finalizer_rejects_bad_digest_and_non_pending_template():
+    scaffold = generate_capability_scaffold(PROPOSAL)
+    template = scaffold["files"]["NMC_MANIFEST.template.json"]
+    with pytest.raises(CapabilityFactoryError, match="artifact_sha256"):
+        finalize_capability_manifest(
+            template, artifact_sha256="not-a-digest",
+            supported_contract_versions=["0.1"], nexvita_version="0.1.0",
+            permission_ceiling=[],
+        )
+
+    manifest = json.loads(template)
+    manifest["integrity"]["artifact_hash"] = "b" * 64
+    with pytest.raises(CapabilityFactoryError, match="PENDING"):
+        finalize_capability_manifest(
+            manifest, artifact_sha256="a" * 64,
+            supported_contract_versions=["0.1"], nexvita_version="0.1.0",
+            permission_ceiling=[],
+        )
+
+
+def test_finalizer_rejects_non_json_manifest_objects():
+    with pytest.raises(CapabilityFactoryError, match="JSON-compatible"):
+        finalize_capability_manifest(
+            {"invalid": object()}, artifact_sha256="a" * 64,
+            supported_contract_versions=["0.1"], nexvita_version="0.1.0",
+            permission_ceiling=[],
+        )

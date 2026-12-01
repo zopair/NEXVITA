@@ -10,6 +10,8 @@ import json
 import re
 from typing import Any
 
+from .module_contract import validate_module_manifest
+
 
 class CapabilityFactoryError(ValueError):
     """Raised when a capability proposal is unsafe or incomplete."""
@@ -192,5 +194,67 @@ def generate_capability_scaffold(proposal: dict[str, Any]) -> dict[str, Any]:
         "lifecycle_state": "proposed",
         "files": files,
         "bundle_sha256": _canonical_digest(files),
+        "execution_permitted": False,
+    }
+
+
+def finalize_capability_manifest(
+    manifest_template: dict[str, Any] | str,
+    *,
+    artifact_sha256: str,
+    supported_contract_versions: list[str],
+    nexvita_version: str,
+    permission_ceiling: list[dict[str, str]],
+    available_dependencies: dict[str, dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Insert a real artifact digest and run the canonical static NMC validator.
+
+    A successful static contract check leaves lifecycle state at proposed. It
+    does not establish maturity, provenance, independent approval, or execution
+    permission.
+    """
+    if not isinstance(artifact_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", artifact_sha256):
+        raise CapabilityFactoryError("artifact_sha256 must be a lowercase SHA-256 digest")
+    if isinstance(manifest_template, str):
+        try:
+            candidate = json.loads(manifest_template)
+        except json.JSONDecodeError as exc:
+            raise CapabilityFactoryError("manifest_template must contain valid JSON") from exc
+    elif isinstance(manifest_template, dict):
+        try:
+            candidate = json.loads(json.dumps(manifest_template))
+        except (TypeError, ValueError) as exc:
+            raise CapabilityFactoryError(
+                "manifest_template must contain JSON-compatible values"
+            ) from exc
+    else:
+        raise CapabilityFactoryError("manifest_template must be a JSON object or JSON string")
+
+    if not isinstance(candidate, dict):
+        raise CapabilityFactoryError("manifest_template must decode to an object")
+    integrity = candidate.get("integrity")
+    if (
+        not isinstance(integrity, dict)
+        or integrity.get("algorithm") != "sha256"
+        or integrity.get("artifact_hash") != "PENDING"
+    ):
+        raise CapabilityFactoryError("manifest integrity must contain the PENDING SHA-256 placeholder")
+
+    candidate["integrity"]["artifact_hash"] = artifact_sha256
+    try:
+        report = validate_module_manifest(
+            candidate,
+            supported_contract_versions=supported_contract_versions,
+            nexvita_version=nexvita_version,
+            permission_ceiling=permission_ceiling,
+            available_dependencies=available_dependencies,
+        )
+    except ValueError as exc:
+        raise CapabilityFactoryError(f"NMC validation inputs are invalid: {exc}") from exc
+
+    return {
+        "manifest": candidate,
+        "contract_validation": report,
+        "lifecycle_state": "proposed",
         "execution_permitted": False,
     }

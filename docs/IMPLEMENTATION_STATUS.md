@@ -365,3 +365,12 @@ Branch: `poc/module-contract-validator`.
 - Generates a deterministic proposal bundle and incomplete NMC manifest template from an explicit capability brief.
 - Includes requested permissions, risk tier, I/O, failure modes, recovery strategy, and a test plan.
 - Emits no executable code, performs no repository writes, and does not authorize adoption.
+
+
+## Capability Factory NMC finalization — isolated PR pending CI
+
+Branch: `poc/capability-manifest-finalization`.
+
+- Adds a finalization step that inserts a real artifact SHA-256 and reuses the canonical NMC validator.
+- Keeps lifecycle state at proposed even when static contract validation passes; maturity, provenance, and approval remain separate gates.
+- Execution remains disabled. CI pending.

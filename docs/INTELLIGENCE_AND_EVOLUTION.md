@@ -92,3 +92,8 @@ The authorization records promotion approval only. It does not activate the modu
 - Emits no executable source code and performs no repository writes, imports, installs, or deployments.
 - The NMC template retains a `PENDING` artifact digest and therefore cannot pass the NMC validator until a real artifact is built and verified.
 - Output is proposed-only; execution is always disabled. The factory does not approve, validate, or promote the capability.
+
+
+## Capability Factory — NMC finalization gate
+
+`finalize_capability_manifest(...)` replaces the scaffold's PENDING artifact digest with a supplied SHA-256 and calls the canonical NMC static validator. It returns the candidate manifest and validation report without changing the lifecycle state from `proposed`. A valid NMC result is only structural/compatibility/permission-contract evidence; maturity, provenance, independent approval, and promotion authorization remain separate gates. Execution remains disabled.
