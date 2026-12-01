@@ -81,3 +81,14 @@ A successful result records approval for promotion review only. It does not merg
 The governance package now provides `authorize_module_promotion(...)`, which composes the existing static NMC validator, maturity report verifier, evidence provenance, and GitHub review attestation. It requires the module ID to match the maturity report's capability ID, the manifest lifecycle state to be validated or approved, the actual artifact digest to match the manifest, and an accepted provenance record to bind the combined manifest/artifact/maturity bundle. The reviewer must be allowlisted, distinct from the collector, and approve the exact repository, PR, and commit.
 
 The authorization records promotion approval only. It does not activate the module, grant runtime permissions, deploy, or execute. A separate future activation controller must enforce the approved artifact and policy at runtime.
+
+
+## Capability Factory — proposal scaffold PoC
+
+`generate_capability_scaffold(proposal)` produces a deterministic, reviewable proposal bundle containing a proposal record, README, test plan, and intentionally incomplete NMC manifest template.
+
+- Requires a NEXVITA module ID, purpose, testable hypothesis, risk tier, explicit inputs/outputs, failure modes, recovery strategy, and requested permissions.
+- Rejects unknown fields, unsafe identifiers, duplicate inputs/outputs/permissions, and malformed permission shapes.
+- Emits no executable source code and performs no repository writes, imports, installs, or deployments.
+- The NMC template retains a `PENDING` artifact digest and therefore cannot pass the NMC validator until a real artifact is built and verified.
+- Output is proposed-only; execution is always disabled. The factory does not approve, validate, or promote the capability.
