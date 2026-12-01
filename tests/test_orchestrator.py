@@ -95,3 +95,26 @@ def test_orchestration_plan_digest_binds_gate_reports_and_rejects_unknown_gates(
 
     with pytest.raises(OrchestrationError, match="unknown gate"):
         build_orchestration_plan(request("research"), {"promotion": report()})
+
+
+def test_recovery_plan_ready_only_when_all_safety_gates_pass():
+    gates = {
+        "immune_gate": report(),
+        "evidence_preserved": report(),
+        "rollback_ready": report(),
+        "history_integrity": report(),
+    }
+    result = build_orchestration_plan(request("recovery"), gates)
+    assert result["decision"] == "recovery_simulation_ready"
+    assert result["execution_permitted"] is False
+
+
+def test_orchestrator_rejects_invalid_report_digest_and_duplicate_permissions():
+    bad = {"passed": True, "report_sha256": "pending"}
+    with pytest.raises(OrchestrationError, match="SHA-256"):
+        build_orchestration_plan(request("experiment"), {"sandbox": bad})
+
+    permission = {"action": "read", "resource_scope": "synthetic"}
+    req = {**request("research"), "requested_permissions": [permission, permission]}
+    with pytest.raises(OrchestrationError, match="unique"):
+        build_orchestration_plan(req, {})
