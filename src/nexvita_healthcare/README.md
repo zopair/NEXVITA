@@ -20,3 +20,12 @@
 - `docs/IMPLEMENTATION_STATUS.md`
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+
+
+- `immune_recovery.py`: integration adapter that gates the existing transplant simulation on validated, integrity-checked GDM records and appends a receipt-linked event through the existing medical-history owner.
+
+Additional integration boundaries:
+- GDM remains canonically owned by `src/nexvita_immune/`; this adapter consumes records and does not implement or persist a second defense memory.
+- Required threat-family coverage is explicit and fail-closed.
+- The caller must provide the active, non-revoked defense projection; the adapter cannot authenticate the caller or prove revocation completeness.
+- Receipt and history digests provide integrity checks, not identity authentication.

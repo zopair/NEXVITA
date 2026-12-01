@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zopair.github.io/NEXVITA/contracts/immune-governed-transplant-receipt.schema.json",
+  "title": "NEXVITA Immune-Governed Transplant Receipt",
+  "description": "Synthetic-only receipt binding validated GDM records to an organ-replacement simulation and its healthcare history event. SHA-256 provides integrity, not authentication.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "failed_component_id",
+    "replacement_component_id",
+    "status",
+    "immune_gate_status",
+    "required_threat_families",
+    "inherited_defense_ids",
+    "defense_memory_sha256",
+    "defense_memory_snapshot",
+    "transplant_receipt_sha256",
+    "old_component_trust",
+    "replacement_active",
+    "state_migrated",
+    "service_state",
+    "evidence_preserved",
+    "rollback_performed",
+    "side_effects_performed",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "failed_component_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "replacement_component_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "aborted",
+        "rolled_back_to_isolated_state"
+      ]
+    },
+    "immune_gate_status": {
+      "const": "passed"
+    },
+    "required_threat_families": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "inherited_defense_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "defense_memory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "defense_memory_snapshot": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "defense_id",
+          "threat_family",
+          "indicator",
+          "evidence_case_ids",
+          "threat_cases",
+          "benign_cases",
+          "false_positive_rate",
+          "validated",
+          "source_generation",
+          "schema_version",
+          "sha256"
+        ],
+        "properties": {
+          "defense_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "threat_family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "indicator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_case_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "threat_cases": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "benign_cases": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "false_positive_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "validated": {
+            "const": true
+          },
+          "source_generation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "schema_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "transplant_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "old_component_trust": {
+      "const": "revoked"
+    },
+    "replacement_active": {
+      "type": "boolean"
+    },
+    "state_migrated": {
+      "type": "boolean"
+    },
+    "service_state": {
+      "enum": [
+        "operational",
+        "degraded_safe"
+      ]
+    },
+    "evidence_preserved": {
+      "const": true
+    },
+    "rollback_performed": {
+      "type": "boolean"
+    },
+    "side_effects_performed": {
+      "const": false
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
