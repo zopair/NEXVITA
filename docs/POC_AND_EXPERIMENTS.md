@@ -166,3 +166,14 @@ GitHub Actions run #146 passed 141 tests. This verifies deterministic PoC behavi
 ## Semantic GDM ledger validation — merged
 
 PR #11 strengthened ledger replay with exact event schemas and semantic lineage checks. Tests now deliberately rewrite the outer hash chain after changing event types, acquired defense records, or generation manifests; semantic validation rejects the malformed or inconsistent history. CI run #148 passed 144 tests. This still does not authenticate the ledger writer or prevent a fully forged but internally consistent replacement chain.
+
+
+## Synthetic immune vaccine factory — pending PR
+
+The new isolated branch `poc/synthetic-immune-vaccine-factory` adds a deterministic challenge-batch generator to the existing `src/nexvita_immune/experiment.py` owner. It separates:
+- training positives and same-family benign controls, including hard negatives;
+- ordinary benign controls;
+- mutated malicious evaluation variants;
+- malicious examples from an unseen family.
+
+The factory records a reproducible manifest digest and has no authority to validate or admit defenses. The current substring detector should fail a zero-false-positive admission gate when hard negatives contain the same indicator; the test confirms that the rejected candidate is not added to memory. All generated cases are synthetic and local.
