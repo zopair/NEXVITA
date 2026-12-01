@@ -126,3 +126,12 @@ The authorization records promotion approval only. It does not activate the modu
 - A verified implementation requires a validated/approved/active lifecycle state, passed tests, an integrity-verified flag, and a valid artifact SHA-256.
 - The profiler does not scan the repository, import modules, inspect runtime state, or independently verify the supplied inventory.
 - Missing capabilities are gaps in the supplied inventory, not proof that no implementation exists elsewhere.
+
+
+## Experiment Lab — reproducible protocol PoC
+
+`build_experiment_protocol(specification)` creates a deterministic, synthetic-only experiment protocol from a hypothesis, primary metric, direction, minimum effect, sample count, seed, baseline/treatment labels, and guardrails.
+
+- Rejects unsafe identifiers, duplicate guardrails, invalid sample sizes/seeds, and non-synthetic data boundaries.
+- Produces ordered analysis steps and an immutable SHA-256 protocol digest.
+- The builder does not run experiments or claim statistical significance; synthetic results cannot establish real-world effectiveness.
