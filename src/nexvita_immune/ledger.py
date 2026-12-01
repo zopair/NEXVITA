@@ -191,11 +191,19 @@ class AppendOnlyDefenseLedger:
             if event["event_type"] == "defense_revoked"
         }
         active_ids = inherited_ids - revoked_ids
-        return tuple(
-            defense_records[defense_id]
-            for defense_id in sorted(active_ids)
-            if defense_id in defense_records
-        )
+        active_records = []
+        for defense_id in sorted(active_ids):
+            record = defense_records.get(defense_id)
+            if (
+                not isinstance(record, dict)
+                or record.get("validated") is not True
+                or not DefenseMemory.verify_record(record)
+            ):
+                raise LedgerIntegrityError(
+                    "Generation contains an invalid active defense record"
+                )
+            active_records.append(record)
+        return tuple(active_records)
 
     def create_generation(
         self, generation: str, parent_generation: str | None
