@@ -67,20 +67,24 @@ class AppendOnlyDefenseLedger:
         payload = {key: value for key, value in event.items() if key != "event_sha256"}
         return sha256(_canonical_bytes(payload)).hexdigest()
 
-    def verify(self) -> bool:
+    @classmethod
+    def _verify_events(cls, events: list[dict[str, Any]]) -> bool:
         previous_hash = "0" * 64
-        for expected_sequence, event in enumerate(self._read_events(), start=1):
+        for expected_sequence, event in enumerate(events, start=1):
             if event.get("sequence") != expected_sequence:
                 raise LedgerIntegrityError("Ledger sequence is invalid")
             if event.get("previous_event_sha256") != previous_hash:
                 raise LedgerIntegrityError("Ledger hash-chain link is invalid")
             supplied_hash = event.get("event_sha256")
-            if not isinstance(supplied_hash, str) or self._event_digest(event) != supplied_hash:
+            if not isinstance(supplied_hash, str) or cls._event_digest(event) != supplied_hash:
                 raise LedgerIntegrityError("Ledger event integrity check failed")
             if not isinstance(event.get("payload"), dict):
                 raise LedgerIntegrityError("Ledger event payload is invalid")
             previous_hash = supplied_hash
         return True
+
+    def verify(self) -> bool:
+        return self._verify_events(self._read_events())
 
     def _append(self, event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
         self.verify()
@@ -120,18 +124,34 @@ class AppendOnlyDefenseLedger:
                 active.pop(payload["defense_id"], None)
         return tuple(active[key] for key in sorted(active))
 
-    def active_defenses_for_generation(
+    def active_defense_snapshot_for_generation(
         self, generation: str
-    ) -> tuple[dict[str, Any], ...]:
-        """Return only validated, non-revoked defenses inherited by a generation.
+    ) -> dict[str, Any]:
+        """Return one verified generation snapshot bound to a single ledger read.
 
-        The complete ledger hash chain is verified before replay. Revocation is
-        global: once a defense is revoked, no generation can inherit it.
+        The ledger is read once, its complete chain is verified, and the active
+        generation projection plus head digest are derived from that same event
+        list. Revocation is global across all generations.
         """
         if not isinstance(generation, str) or not generation.strip():
             raise ValueError("generation is required")
-        self.verify()
-        return self._generation_defenses(generation)
+        events = self._read_events()
+        self._verify_events(events)
+        return {
+            "generation": generation,
+            "active_defenses": self._generation_defenses(generation, events),
+            "ledger_head_sha256": (
+                events[-1]["event_sha256"] if events else "0" * 64
+            ),
+        }
+
+    def active_defenses_for_generation(
+        self, generation: str
+    ) -> tuple[dict[str, Any], ...]:
+        """Return the active defenses from a verified generation snapshot."""
+        return self.active_defense_snapshot_for_generation(generation)[
+            "active_defenses"
+        ]
 
     def acquire(self, record: DefenseRecord) -> dict[str, Any]:
         record_data = asdict(record)
@@ -169,8 +189,10 @@ class AppendOnlyDefenseLedger:
         )
 
 
-    def _generation_defenses(self, generation: str) -> tuple[dict[str, Any], ...]:
-        events = self._read_events()
+    def _generation_defenses(
+        self, generation: str, events: list[dict[str, Any]] | None = None
+    ) -> tuple[dict[str, Any], ...]:
+        events = self._read_events() if events is None else events
         manifests = {
             event["payload"]["generation"]: event
             for event in events
