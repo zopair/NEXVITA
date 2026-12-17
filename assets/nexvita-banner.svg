@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="nexvitaBannerTitle nexvitaBannerDesc">
+  <title id="nexvitaBannerTitle">NEXVITA - Execution Safety Gate for AI Agents and Autonomous Systems</title>
+  <desc id="nexvitaBannerDesc">Dark banner with the NEXVITA wordmark and the line "Execution Safety Gate for AI Agents and Autonomous Systems", beside a line diagram of a three-way decision gate: an action request enters one gate that branches to execute least destructive, request safe probe, or abstain and escalate.</desc>
+
+  <rect width="1280" height="360" fill="#0a0a0c"/>
+  <rect x="0" y="0" width="1280" height="3" fill="#d4af37"/>
+
+  <!-- wordmark block -->
+  <text x="64" y="150" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="84" font-weight="700" letter-spacing="9" fill="#ffffff">NEXVITA</text>
+  <rect x="66" y="176" width="104" height="3" fill="#d4af37"/>
+  <text x="66" y="216" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#e6e6ec">Execution Safety Gate for AI Agents</text>
+  <text x="66" y="246" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#e6e6ec">and Autonomous Systems</text>
+  <text x="66" y="290" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" letter-spacing="3" fill="#8b8b96">CONTROLLED EXECUTION . VERIFIABLE RECOVERY</text>
+
+  <!-- three-way decision gate diagram -->
+  <g stroke="#d4af37" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <!-- input -->
+    <path d="M700 180 H 862"/>
+    <path d="M854 174 L 862 180 L 854 186"/>
+    <!-- fan-out -->
+    <path d="M938 180 C 962 180 972 116 1000 116"/>
+    <path d="M938 180 H 1000"/>
+    <path d="M938 180 C 962 180 972 244 1000 244"/>
+  </g>
+
+  <circle cx="900" cy="180" r="38" fill="none" stroke="#d4af37" stroke-width="1.6"/>
+  <circle cx="900" cy="180" r="30" fill="#12121a" stroke="none"/>
+  <text x="900" y="185" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#ffffff">GATE</text>
+
+  <text x="700" y="158" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#8b8b96">ACTION REQUEST</text>
+
+  <g fill="#d4af37">
+    <circle cx="1006" cy="116" r="4.5"/>
+    <circle cx="1006" cy="180" r="4.5"/>
+    <circle cx="1006" cy="244" r="4.5"/>
+  </g>
+
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff">
+    <text x="1022" y="121">EXECUTE_LEAST_DESTRUCTIVE</text>
+    <text x="1022" y="185">REQUEST_SAFE_PROBE</text>
+    <text x="1022" y="249">ABSTAIN_AND_ESCALATE</text>
+  </g>
+
+  <text x="1024" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#8b8b96">THREE-WAY DECISION</text>
+
+  <line x1="648" y1="84" x2="648" y2="276" stroke="#23232c" stroke-width="1"/>
+</svg>

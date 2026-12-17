@@ -1,222 +1,130 @@
-# NEXVITA
-### Living Intelligence Architecture
-
 <p align="center">
-  <strong>A research architecture for digital intelligence, immunity, healthcare, and governed evolution.</strong><br>
-  <em>Inspired by living systems. Specified and evaluated through engineering evidence.</em>
+  <img src="assets/nexvita-banner.svg" alt="NEXVITA - Execution Safety Gate for AI Agents and Autonomous Systems" width="100%">
 </p>
 
 <p align="center">
-  <img alt="Research PoC" src="https://img.shields.io/badge/status-research%20PoC-64748b">
-  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776ab">
-  <img alt="Runtime dependencies" src="https://img.shields.io/badge/runtime%20dependencies-zero-15803d">
-  <img alt="Test report" src="https://img.shields.io/badge/local%20tests-378%20passed-15803d">
-  <a href="https://github.com/zopair/NEXVITA/actions/workflows/immune-poc-tests.yml"><img alt="GitHub Actions" src="https://img.shields.io/badge/CI-GitHub%20Actions-2088ff?logo=githubactions&logoColor=white"></a>
+  <a href="https://github.com/zopair/NEXVITA/actions/workflows/docs-verification.yml"><img alt="Presentation and documentation verification" src="https://github.com/zopair/NEXVITA/actions/workflows/docs-verification.yml/badge.svg?branch=main"></a>
 </p>
 
-<p align="center">
-  <a href="docs/index.html">Project showcase</a> ·
-  <a href="POC_QUICKSTART.md">Quick start</a> ·
-  <a href="ARCHITECTURE.md">Runtime architecture</a> ·
-  <a href="docs/MASTER_BLUEPRINT.md">Master blueprint</a> ·
-  <a href="docs/IMPLEMENTATION_STATUS.md">Implementation status</a>
-</p>
+# NEXVITA - Controlled Execution. Verifiable Recovery.
 
-**Original Project Concept, Architecture & Direction:**  
-**ALY HUSSEIN ZOPAIR — علي حسين زبير**
+NEXVITA is an execution safety gate. It sits between an AI agent and the system commands that agent wants to run, and it decides one of three things for each request: run the least destructive action, ask for a safe probe first, or abstain and escalate to a human. Every request, diagnosis, decision and verification is written to a local SQLite evidence vault.
 
-> **Project status:** Research programme and Proof of Concept (PoC). The repository contains implemented, tested, and simulated components across the architecture. It is not a complete autonomous system, a production security product, or a biologically equivalent entity.
+The design priority is harm prevention. Before an agent asks whether it *can* execute a command, NEXVITA asks whether it *should*, and it treats a justified refusal as a correct outcome.
 
----
+**Status:** research proof of concept, Generation 2 of the NEXVITA programme. Python standard library plus SQLite, zero runtime dependencies. It is not a production firewall, a sandbox, or a security certification. Read [Non-Claims](#non-claims) before relying on anything here.
 
-## Generation 2 — Execution Safety Gate (isolated branch)
+**Original concept, architecture and direction:** ALY HUSSEIN ZOPAIR - علي حسين زبير.
 
-The isolated branch [`g2/execution-safety-gate-v1`](https://github.com/zopair/NEXVITA/tree/g2/execution-safety-gate-v1) adds a Python Standard Library + SQLite decision-gate PoC. It does not replace the four-system NEXVITA architecture or modify Generation 1 evidence.
+## Why NEXVITA?
 
-**Five-line integration example** (source-tree import with `PYTHONPATH=src`):
+**1. Safe abstention instead of blind action.** The gate refuses to act when the evidence does not support acting. `decide()` returns `ABSTAIN_AND_ESCALATE` when diagnostic data is insufficient, when execution authority was not explicitly granted, when side-effect risk is at or above 0.5, or when the treatment is not declared reversible. It returns `REQUEST_SAFE_PROBE` when confidence is below 0.75. Only a request that clears every check reaches `EXECUTE_LEAST_DESTRUCTIVE` ([`src/nexvita/core/safe_abstention.py`](src/nexvita/core/safe_abstention.py)).
+
+**2. Functional verification of recovery instead of trusting exit code 0.** A command that exits zero has not fixed anything. The verifier only reports `RECOVERED` when the symptom is absent, no unacceptable side effect appeared, and every supplied functional check passed. The cycle result carries `exit_code_is_non_authoritative: true` ([`src/nexvita/core/functional_verifier.py`](src/nexvita/core/functional_verifier.py)). The evidence vault refuses to record a `RECOVERED` verification that lacks those three conditions ([`src/nexvita/core/evidence_vault.py`](src/nexvita/core/evidence_vault.py)).
+
+**3. Zero external dependencies.** Runtime code imports only `hashlib`, `json`, `sqlite3`, `uuid`, `shlex`, `dataclasses`, `datetime` and `pathlib`. `pyproject.toml` declares `dependencies = []`. Storage is a single SQLite file, so the whole gate runs offline on a laptop or inside CI with no service, no container and no paid component.
+
+## How the gate decides
+
+```mermaid
+flowchart TD
+    AR["Action Request: command and declared context"] --> DG["Diagnostic Gate: deterministic rules, optional validated memory"]
+    DG --> SAG["Safe Abstention Gate: evidence, authority, side-effect risk, reversibility"]
+    SAG -->|EXECUTE_LEAST_DESTRUCTIVE| EX["Least destructive action, through an injected executor"]
+    SAG -->|REQUEST_SAFE_PROBE| PR["Safe probe requested, nothing executed"]
+    SAG -->|ABSTAIN_AND_ESCALATE| AB["Structured abstention event, nothing executed"]
+    EX --> FV["Functional Verifier: symptom absent, no side effects, checks pass"]
+    FV --> EV[("Evidence Vault: SQLite plus a local hash chain")]
+    PR --> EV
+    AB --> EV
+```
+
+| Outcome | When it is returned | What happens |
+|---|---|---|
+| `EXECUTE_LEAST_DESTRUCTIVE` | Sufficient evidence, explicit authority, side-effect risk below 0.5, reversible action | Runs only through an executor callback the integrator supplies |
+| `REQUEST_SAFE_PROBE` | Evidence is sufficient but confidence is below 0.75 | Returns a bounded, non-destructive probe request; nothing executes |
+| `ABSTAIN_AND_ESCALATE` | Missing evidence, no authority, high side-effect risk, or an irreversible action | Emits a JSON escalation event; nothing executes |
+
+What is recorded today, precisely: the agent wrapper writes a trial, an incident, the diagnosis and the decision for every call it sees. A verifier result is written only when integrating code calls `EvidenceVault.record_verification`; the wrapper does not invoke the verifier itself, so a full verify-and-record loop is the integrator's wiring job.
+
+## Quickstart
+
+No install step. Import the package from the source tree:
+
+```bash
+PYTHONPATH=src python3 examples/run_execution_gate_demo.py
+```
 
 ```python
 from nexvita import ExecutionGuard
-guard = ExecutionGuard("nexvita.db")
-context = {"service":"api", "symptoms":{"component":"api","signal":"latency_ms","observed":180,"baseline":100,"sample_count":3}, "authorized":True, "reversible":True, "side_effect_risk":0.1}
-result = guard.execute("systemctl restart api", context=context)
-print(result.decision, result.executed); guard.close()
+guard = ExecutionGuard(":memory:")  # no executor injected: this run is advisory only
+ctx = {"service": "api", "symptoms": {"component": "api", "signal": "latency_ms", "observed": 180, "baseline": 100, "sample_count": 3}, "authorized": True, "reversible": True, "side_effect_risk": 0.1}
+result = guard.execute("systemctl restart api", ctx)
+print(result.decision, result.reason, result.executed)
 ```
 
-The default wrapper is advisory and executes nothing unless an explicit executor callback is injected. The committed [raw benchmark](reports/g2-execution-safety-benchmark.json) contains 200 synthetic observations; its interpretation and limitations are in [the Generation 2 report](reports/G2_EXECUTION_SAFETY_BENCHMARK.md). See [Generation 2 threat model](docs/THREAT_MODEL.md).
+That prints `EXECUTE_LEAST_DESTRUCTIVE sufficient evidence, explicit authority, low risk, reversible action False`. The gate allowed the action; `executed` is `False` because no executor callback was injected, which is the documented default.
 
-## At a glance
-
-NEXVITA investigates a unified digital architecture in which specialized components can explore, create, protect, diagnose, recover, and evolve under explicit evidence and governance boundaries.
-
-The project is organized around four cooperating systems and a coordinating orchestrator. Each system has a defined responsibility; no orchestrator path may bypass immune or governance gates.
-
-![NEXVITA four-system architecture](assets/diagrams/nexvita-architecture.svg)
-
-| System | Responsibility | Current implementation status |
-|---|---|---|
-| **Intelligence & Creativity** | Exploration, knowledge fusion, self-discovery, hypothesis generation, and bounded experiments | Partial PoC components; no general autonomous intelligence |
-| **Digital Immune System** | Detection, evidence, containment, recovery, defensive memory, and maturity assessment | Multiple implemented PoC components, including the Linux runtime immunity tool |
-| **Digital Healthcare** | Health observations, diagnosis, treatment planning, recovery verification, history, and organ replacement | Synthetic/simulation components; no real production treatment |
-| **Evolution & Governance** | Capability lifecycle, contracts, evidence review, compatibility, approvals, lineage, and rollback planning | Partial governance and orchestration components; execution remains gated |
-
-## The executable slice: Linux runtime immunity
-
-The most complete runnable slice is the `nexvita-immune` CLI. It supervises one synthetic process that it starts itself and manages an explicit workspace. It does not claim to supervise arbitrary host services.
-
-The bounded recovery cycle is:
-
-![Runtime immunity cycle](assets/diagrams/runtime-recovery-cycle.svg)
-
-1. Detect a defined integrity or health fault.
-2. Preserve incident evidence before repair.
-3. Contain only the process created and registered by the tool.
-4. Restore from a clean copy that still matches the trusted baseline.
-5. Verify the repaired files and policy.
-6. Restart within a bounded attempt budget.
-7. Confirm the new process identity and post-restart health.
-8. Write a structured incident report.
-
-### Quick start
-
-Python 3.10+ on Linux.
-
-Run directly from the source tree without installing the package:
+Run the four-arm comparison experiment locally with one command:
 
 ```bash
-git clone https://github.com/zopair/NEXVITA.git
-cd NEXVITA
-
-PYTHONPATH=src python -m nexvita_immune.cli doctor
-PYTHONPATH=src python -m nexvita_immune.cli init --workspace /tmp/nexvita-demo
-PYTHONPATH=src python -m nexvita_immune.cli run --workspace /tmp/nexvita-demo --fault policy_modified
-PYTHONPATH=src python -m nexvita_immune.cli report --workspace /tmp/nexvita-demo
-PYTHONPATH=src python -m nexvita_immune.cli stop --workspace /tmp/nexvita-demo
+PYTHONPATH=src python3 benchmarks/run_experiment.py --output /tmp/g2-benchmark.json
 ```
 
-For the complete command guide, report interpretation, exit codes, and troubleshooting, see [USER_GUIDE.md](USER_GUIDE.md).
+It prints the summary of the four arms and writes 200 synthetic observations to the output file. [REPRODUCIBILITY.md](REPRODUCIBILITY.md) has the three-command version that also checks the output against the committed report.
 
-### Commands
+## What is implemented
 
-| Command | Purpose |
+| Path | What it does |
 |---|---|
-| `doctor` | Inspect the environment and explicitly report unsupported capabilities |
-| `init` | Create a bounded workspace, baseline, and verified clean copy |
-| `inspect` | Inspect configuration, hashes, evidence chain, and incidents |
-| `run` | Execute one bounded immunity cycle |
-| `status` | Read current process and incident state |
-| `test` | Run the fault-scenario matrix or a selected subset |
-| `report` | Produce/read structured incident evidence |
-| `stop` | Stop only a process created and registered by this tool |
+| [`src/nexvita/core/diagnostic_gate.py`](src/nexvita/core/diagnostic_gate.py) | Deterministic rule-based diagnosis, supporting and contradicting evidence, a stated confidence method, and a safe-probe suggestion |
+| [`src/nexvita/core/safe_abstention.py`](src/nexvita/core/safe_abstention.py) | The single authoritative three-way decision function |
+| [`src/nexvita/core/functional_verifier.py`](src/nexvita/core/functional_verifier.py) | One bounded diagnose, decide, treat, verify cycle |
+| [`src/nexvita/core/evidence_vault.py`](src/nexvita/core/evidence_vault.py) | SQLite store for trials, incidents, diagnoses, decisions, verifications and immune memory, with a local SHA-256 chain and `verify_chain()` |
+| [`src/nexvita/integrations/ai_agent_guard.py`](src/nexvita/integrations/ai_agent_guard.py) | `ExecutionGuard`, the agent-facing wrapper. Advisory by default |
+| [`schemas/execution_safety_gate.sql`](schemas/execution_safety_gate.sql) | The SQLite schema, including CHECK constraints on decision and outcome values |
+| [`benchmarks/run_experiment.py`](benchmarks/run_experiment.py) | The four-arm synthetic comparison behind the reported numbers |
+| [`tests/test_execution_safety_gate.py`](tests/test_execution_safety_gate.py) | 19 focused tests covering the gate, the verifier, the vault, the memory rules and the wrapper |
 
-## Validation results
+The wrapper is deliberately narrow: it accepts exactly `systemctl restart <context.service>`, rejects compound shell syntax, and executes nothing unless the integrator injects an executor callback. That narrowness is the honest scope of the current code, not a limitation of the design.
 
-The independent validation campaign was executed in an **unprivileged Linux container**, not on a full Linux host. The host-specific campaign remains **NOT EXECUTED**.
+## Evidence and honest limits
 
-![Validation summary](assets/diagrams/validation-summary.svg)
+The comparison numbers are **synthetic**. They come from a scenario simulator inside this repository: ten encoded scenarios, five paired deterministic seeds, four arms, 200 observations. They are scenario-oracle rates for this implementation, not field measurements, not a production benchmark, and not a claim of superiority over any commercial system.
 
-| Measure | Reconciled result |
-|---|---:|
-| Scenarios | 21 |
-| Total trials | 475 |
-| Fault trials | 395 |
-| Fault incidents | 475 |
-| Fault incidents detected | 475 / 475 |
-| Clean trials | 40 |
-| False alarms on clean trials | 0 |
-| Test suite | 378 passed, 0 failed (reported local run) |
-
-### Detection latency — corrected from raw evidence
-
-| Unit of analysis | n | Mean | 95% interval |
+| Arm | Scenario success | True recovery | Collateral damage avoided |
 |---|---:|---:|---:|
-| First detection per fault trial | 395 | **0.648 ms** | 0.633–0.662 ms |
-| Every fault incident | 475 | **0.676 ms** | 0.660–0.692 ms, Trial-ID cluster bootstrap |
+| A - reactive fixed response | 30% (15/50) | 11.11% (5/45) | 80% (40/50) |
+| B - conventional self-healing with retry | 40% (20/50) | 22.22% (10/45) | 80% (40/50) |
+| C-NoMem - implemented gate, no memory | 90% (45/50) | 11.11% (5/45) | 100% (50/50) |
+| C - implemented gate with validated memory | 100% (50/50) | 22.22% (10/45) | 100% (50/50) |
 
-The incident-level interval uses 10,000 cluster-bootstrap resamples over Trial IDs with seed `20261217`. The previously published **0.813 ms / n=425** figure was not reproduced and is withdrawn: it came from the first partial evidence bundle and was incorrectly labelled as the full campaign.
+Read the interpretation before quoting a number:
 
-- [Full statistical reconciliation](reports/STATISTICAL_RECONCILIATION.md)
-- [Machine-readable reconciliation](research/evidence/statistical-reconciliation-2026-12-17.json)
-- [Portable runtime validation](PORTABLE_RUNTIME_VALIDATION.md)
-- [Host validation status](LINUX_HOST_RESULTS.md)
-- [Evidence and reproducibility](EVIDENCE_AND_REPRODUCIBILITY.md)
+- [Generation 2 benchmark report](reports/G2_EXECUTION_SAFETY_BENCHMARK.md) - protocol, the meaning of each arm, and why the C and C-NoMem gap is exactly one scenario class.
+- [Raw benchmark data](reports/g2-execution-safety-benchmark.json) - all 200 row-level observations with the limitations block attached.
+- [Threat model](docs/THREAT_MODEL.md) - container versus host, hash-chain limits, agent bypass, diagnostic limits, exclusions.
+- [Accountable AI execution](docs/ACCOUNTABLE_AI_EXECUTION.md) - the NEXVITA and AEGIS boundary, and which evidence belongs to which product.
+- [Generation 1 evidence archive index](docs/archive/generation-1-index.md) - where the earlier campaign's evidence lives, and why the generations are not pooled.
 
-## Evidence boundaries
+## Non-Claims
 
-### Demonstrated in the recorded container environment
+1. **NEXVITA is not a production firewall, sandbox or mandatory access control layer.** `ExecutionGuard` sees only commands explicitly routed through its own `execute` method. An agent that uses another shell, SDK, browser, MCP connector or process API is outside it entirely, and the gate cannot prevent that. Integrators must enforce routing separately and test their own bypass paths.
+2. **NEXVITA does not prove recovery or safety.** The verifier evaluates the conditions the integrator supplies, diagnostic confidence is a deterministic heuristic and not a calibrated probability, and the comparison results above come from a synthetic simulator.
+3. **The evidence vault is not tamper-proof.** The SQLite hash chain detects accidental or partial modification when it is checked against predecessor hashes. It is not a signature, a trusted timestamp, an immutable log or an external trust anchor, and anyone who can rewrite the database can recompute the whole chain.
 
-- Process identity checks use PID, process start time, boot ID, and run identity; pidfd signalling is used where available.
-- Evidence is captured before repair and verified through a hash chain.
-- A corrupted clean copy or tampered evidence chain blocks recovery.
-- Restart success requires post-restart health checks; restart attempts are bounded.
-- The scenario campaign recorded 475/475 fault incidents detected and no false alarms in 40 clean trials.
-- The independent verifier checks committed evidence bundles and reports their verification result.
+## Repository context
 
-### Explicitly not demonstrated
+This branch carries the Generation 2 execution gate. NEXVITA also holds the wider four-system research architecture and the Generation 1 Linux runtime immunity tool; those are documented in [ARCHITECTURE.md](ARCHITECTURE.md), [docs/MASTER_BLUEPRINT.md](docs/MASTER_BLUEPRINT.md), [POC_QUICKSTART.md](POC_QUICKSTART.md), [USER_GUIDE.md](USER_GUIDE.md), [docs/index.html](docs/index.html) and the [repository map](REPOSITORY_MAP.md).
 
-- Protection of a real Linux host or production service.
-- Supervision of arbitrary third-party processes.
-- Resistance to an attacker controlling the same Unix account and writable trust files.
-- Kernel-level integrity, privileged operations, systemd service management, boot persistence, or firewall control.
-- Machine-learning detection or adaptive diagnosis in the runtime immunity tool.
-- Host-wide validation: **NOT EXECUTED** in this campaign.
-- Production readiness or any security guarantee.
+For machine readers: [llms.txt](llms.txt), [REPRODUCIBILITY.md](REPRODUCIBILITY.md), [CITATION.cff](CITATION.cff), [NOTICE](NOTICE), [SECURITY.md](SECURITY.md).
 
-The measurements are specific to the recorded container, synthetic agent, observation window, and protocol. They are not a general performance benchmark.
+## License state
 
-## Architecture, documentation & evidence
+No open-source license is granted for this repository. `pyproject.toml` records the project as a proprietary prototype, and [docs/INTELLECTUAL_PROPERTY.md](docs/INTELLECTUAL_PROPERTY.md) section 3 says not to add a repository-wide license until the owner chooses a licensing strategy.
 
-| Resource | Purpose |
-|---|---|
-| [Project showcase](docs/index.html) | Visual introduction to NEXVITA and its evidence boundaries |
-| [Master blueprint](docs/MASTER_BLUEPRINT.md) | Full four-system research vision |
-| [System architecture](docs/ARCHITECTURE.md) | Cross-system boundaries and workflows |
-| [Runtime tool architecture](ARCHITECTURE.md) | Components and process-level recovery sequence |
-| [Feature register](FEATURES.md) | Feature-by-feature implementation status and evidence |
-| [User guide](USER_GUIDE.md) | CLI installation, operation, reports, and troubleshooting |
-| [Quick start](POC_QUICKSTART.md) | Short paths to the runnable PoCs |
-| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | Implemented, partial, and planned components |
-| [Claims and limitations](CLAIMS_AND_LIMITATIONS.md) | Evidence-bounded claims |
-| [Threat model](THREAT_MODEL.md) | Threat assumptions and trust boundaries |
-| [Intellectual property](docs/INTELLECTUAL_PROPERTY.md) | Authorship, disclosure, and licensing position |
-| [Repository map](REPOSITORY_MAP.md) | Directory ownership and navigation |
-| [Research changelog](RESEARCH_CHANGELOG.md) | Research and validation history |
-
-## Concept videos
-
-Four short 10-second videos introduce the project vision. They are conceptual illustrations, not evidence that every depicted capability exists.
-
-- [NEXVITA introduction](assets/promo/nexvita-intro-10s.mp4)
-- [Intelligence and evolution](assets/promo/nexvita-self-evolution-10s.mp4)
-- [Digital immunity and regeneration](assets/promo/nexvita-digital-immunity-10s.mp4)
-- [Living architecture](assets/promo/nexvita-living-architecture-10s.mp4)
-
-## Engineering principles
-
-- **Evidence before trust:** distinguish proposals, simulations, implementation, tests, and independent validation.
-- **Immunity before evolution:** capability promotion must not bypass defensive readiness.
-- **Minimum necessary intervention:** diagnose a bounded fault and apply the smallest authorized recovery action.
-- **Creative freedom / controlled execution:** exploration does not imply execution authority.
-- **Survive component loss:** preserve evidence and make replacement/rollback explicit.
-- **Zero-budget PoC:** no paid APIs, hosted GPUs, or runtime subscriptions; keep workflows bounded.
-
-## Proof of Concept & Enterprise Customization Readiness
-
-**Ready for:** technical review, reproducible PoC evaluation, architecture discussion, and scoped enterprise customization planning.
-
-**Not ready for:** production deployment, unattended host protection, or claims of autonomous biological-like operation.
-
-A production engagement would require, at minimum, a customer-specific threat model, independently protected trust anchors, service-manager integration, real workload validation, evidence retention policy, performance testing, operational rollback, and an independent security review. These are not included in this PoC.
-
-## Intellectual property & licensing
-
-Original project concept, architecture, and direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
-
-The repository currently grants **no project-wide open-source license**. No `LICENSE` file is provided by design, consistent with the project's documented IP decision. Do not interpret public GitHub visibility as permission to copy, redistribute, modify, or commercially use original NEXVITA materials. Third-party components retain their own licenses and notices. See [docs/INTELLECTUAL_PROPERTY.md](docs/INTELLECTUAL_PROPERTY.md).
+[docs/LICENSE_PROPOSAL_APACHE_2_0.md](docs/LICENSE_PROPOSAL_APACHE_2_0.md) holds an Apache-2.0 text as a **proposal only**. It is not in force and it grants nothing until the copyright holder adopts it. Author rights and third-party attributions are recorded in [NOTICE](NOTICE).
 
 ---
 
-<p align="center">
-  <strong>NEXVITA — Living Intelligence Architecture</strong><br>
-  <sub>Research blueprint · Evidence-bounded PoCs · ALY HUSSEIN ZOPAIR — علي حسين زبير</sub>
-</p>
+**ALY HUSSEIN ZOPAIR - علي حسين زبير** - original project concept, architecture and research direction.

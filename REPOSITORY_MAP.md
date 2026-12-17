@@ -21,10 +21,18 @@
 NEXVITA/
 ├── AGENTS.md                  # Mandatory agent rules and review protocol
 ├── README.md                  # Public project entry point
+├── llms.txt                   # Machine-readable project index for AI agents
+├── REPRODUCIBILITY.md         # Three commands that regenerate the reported results
+├── CITATION.cff               # Citation metadata for the project and its author
+├── NOTICE                     # Authorship, license state and third-party attribution
+├── SECURITY.md                # How to report a vulnerability and what is out of scope
 ├── RELEASE_READINESS.md       # Release evidence, scope, and acceptance checklist
 ├── assets/                    # Original project presentation assets
+│   ├── nexvita-banner.svg     # README banner (hand-authored SVG, no generated imagery)
 │   ├── diagrams/              # Editable architecture and validation SVGs
 │   └── promo/                 # Short conceptual videos (not implementation evidence)
+├── scripts/                   # Repository checks; standard library only
+│   └── verify_presentation.py # Banner, citation and internal-link verification
 ├── REPOSITORY_MAP.md          # This map: ownership, status, and file placement
 ├── FEATURES.md                # Linux runtime immunity tool: feature register with evidence and limits
 ├── ARCHITECTURE.md            # Linux runtime immunity tool: components, cycle, diagrams
@@ -63,6 +71,8 @@ NEXVITA/
 │   ├── README.md
 │   └── workflows/
 │       ├── README.md
+│       ├── docs-verification.yml  # Presentation, citation, link and benchmark checks
+│       ├── g2-execution-safety-gate.yml
 │       └── immune-poc-tests.yml
 ├── pyproject.toml              # Python package and test configuration
 └── .gitignore
@@ -87,6 +97,9 @@ NEXVITA/
 ## 4. Existing canonical documents
 
 - `README.md` — public overview and status.
+- `llms.txt` — machine-readable index: what the project is, where the core lives, which contracts exist, the proof limits, and how to run the test.
+- `REPRODUCIBILITY.md` — the three commands that regenerate the reported results.
+- `CITATION.cff` — citation metadata; `NOTICE` — authorship, license state and attribution; `SECURITY.md` — vulnerability reporting and out-of-scope limits.
 - `AGENTS.md` — mandatory instructions for AI agents and contributors.
 - `docs/PROJECT_CONTEXT.md` — continuity and current implementation facts.
 - `docs/MASTER_BLUEPRINT.md` — complete vision and system model.

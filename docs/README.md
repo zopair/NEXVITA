@@ -24,6 +24,9 @@ This directory contains the canonical narrative specifications, project continui
 | `DIGITAL_RESILIENCE_LAB_SPEC.md` | Current executable PoC specification |
 | `IMPLEMENTATION_STATUS.md` | Verified implementation, CI, and limitations |
 | `SPONSORSHIP_AND_IMPACT_STRATEGY.md` | Sponsor-readiness and impact research |
+| `THREAT_MODEL.md` | Generation 2 execution gate: container vs host, hash-chain limits, agent bypass, exclusions |
+| `ACCOUNTABLE_AI_EXECUTION.md` | NEXVITA and AEGIS boundary, and which evidence belongs to which product |
+| `LICENSE_PROPOSAL_APACHE_2_0.md` | Draft Apache-2.0 text marked as a proposal; not in force |
 
 ## Documentation rules
 - Update the canonical document; do not create a competing version.

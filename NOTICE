@@ -1,0 +1,51 @@
+NEXVITA
+=======
+
+Copyright (c) 2026 ALY HUSSEIN ZOPAIR - علي حسين زبير. All rights reserved.
+
+Original project concept, architecture, research direction and implementation:
+ALY HUSSEIN ZOPAIR - علي حسين زبير.
+
+License status
+--------------
+No open-source license is granted for this repository. pyproject.toml records the
+project as a proprietary prototype, and docs/INTELLECTUAL_PROPERTY.md section 3
+states that no repository-wide license should be added until the copyright holder
+chooses a licensing strategy. docs/LICENSE_PROPOSAL_APACHE_2_0.md contains an
+Apache-2.0 text as a proposal only. It is not in force and grants nothing.
+
+Third-party material
+--------------------
+- Runtime dependencies: none. The Generation 2 gate imports only the Python
+  standard library and sqlite3.
+- Development dependency: pytest (MIT), used for the test suite only. It is
+  declared under [project.optional-dependencies] dev in pyproject.toml and is not
+  a runtime requirement.
+- CI actions used by the workflows in this repository: actions/checkout,
+  actions/setup-python and actions/upload-artifact (MIT). The Generation 2
+  workflow pins them by commit SHA. No paid service, hosted model or commercial
+  scanner is used.
+- Status badges are served by GitHub Actions for this repository. No third-party
+  badge or icon service is used.
+- No third-party source code, dataset, model or font file is vendored in the
+  Generation 2 implementation.
+
+Project assets
+--------------
+- assets/diagrams/*.svg and assets/nexvita-banner.svg are original project
+  diagrams, hand-authored as SVG text. No generated imagery is used in the banner.
+- assets/promo/*.mp4 are short concept videos authored by the project owner with a
+  generative video tool. They illustrate the intended architecture; they are not
+  evidence that the illustrated functions are implemented.
+
+Name and trademark
+------------------
+This notice makes no trademark claim. docs/INTELLECTUAL_PROPERTY.md section 5
+records preliminary third-party trademark records for the name NEXVITA and warns
+that the name is not cleared for commercial use.
+
+Related projects
+----------------
+The AEGIS repository is a separate product. It is treated as read-only by this
+work: no AEGIS code is copied, modified, relicensed or made a runtime dependency.
+See docs/ACCOUNTABLE_AI_EXECUTION.md for the boundary between the two products.

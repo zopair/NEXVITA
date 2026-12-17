@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use, reference or build on this research prototype, please cite it with the metadata below."
+title: "NEXVITA: Execution Safety Gate for AI Agents and Autonomous Systems"
+abstract: >-
+  NEXVITA is a research proof of concept for an execution safety gate that stands
+  between an AI agent and the system commands it proposes to run. For each request
+  the gate returns exactly one of three outcomes: EXECUTE_LEAST_DESTRUCTIVE,
+  REQUEST_SAFE_PROBE, or ABSTAIN_AND_ESCALATE. Recovery is accepted only when a
+  functional verifier observes symptom absence, no unacceptable side effects and
+  passing functional checks; a zero exit code is treated as non-authoritative.
+  Requests, diagnoses, decisions and verifications are recorded in a local SQLite
+  evidence vault with a SHA-256 hash chain. The implementation uses only the Python
+  standard library and SQLite. Reported comparison results come from a synthetic
+  scenario simulator inside this repository and are not measurements from a
+  production environment.
+authors:
+  - family-names: "Zopair"
+    given-names: "Aly Hussein"
+    alias: "علي حسين زبير"
+type: software
+repository-code: "https://github.com/zopair/NEXVITA"
+url: "https://github.com/zopair/NEXVITA"
+version: "0.1.0"
+date-released: "2026-12-17"
+keywords:
+  - "AI agent safety"
+  - "execution gate"
+  - "safe abstention"
+  - "functional verification"
+  - "self-healing"
+  - "cyber resilience"
+  - "fault recovery"
+  - "deterministic diagnosis"
+  - "audit trail"
+  - "zero dependencies"
+  - "SQLite"
+  - "proof of concept"
