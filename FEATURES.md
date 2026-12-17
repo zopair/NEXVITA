@@ -4,9 +4,9 @@
 **Tool version:** 1.0.0
 **Scope of this document:** feature register for the runtime CLI as delivered on
 `poc/linux-runtime-immune-tool-v1`. Its 353-test count is a historical tool-branch baseline;
-the later independent validation campaign and reconciled 378-test local suite are
-recorded in [STATISTICAL_RECONCILIATION.md](reports/STATISTICAL_RECONCILIATION.md) and
-[RELEASE_READINESS.md](RELEASE_READINESS.md).
+the later independent validation campaign and 379-test hosted PR validation run (#186) are
+recorded in [STATISTICAL_RECONCILIATION.md](reports/STATISTICAL_RECONCILIATION.md),
+[RELEASE_READINESS.md](RELEASE_READINESS.md), and [the technical attestation](docs/RELEASE_ATTESTATION.md).
 **Original Project Concept, Architecture & Direction:** **ALY HUSSEIN ZOPAIR — علي حسين زبير**
 
 This register exists to stop the project from over-claiming. Every feature carries

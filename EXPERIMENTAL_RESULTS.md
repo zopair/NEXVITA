@@ -1,10 +1,12 @@
-# NEXVITA Operational Immunity Experiment v1 — Results
+# NEXVITA Operational Immunity Experiment v1 — Historical Results
 
 **Branch:** `poc/linux-runtime-immune-tool-v1`
 **Experiment script:** `examples/run_operational_immunity_experiment.py`
 **Committed run report:** [`reports/operational-immunity-experiment.json`](reports/operational-immunity-experiment.json)
 **Recorded:** 2026-12-17, 06:44 UTC
 **Original Project Concept, Architecture & Direction:** **ALY HUSSEIN ZOPAIR — علي حسين زبير**
+
+**Historical snapshot:** the 353-test count below belongs to the original tool-branch experiment run, not the current mainline test suite. The later hosted PR validation recorded 379 passing tests in [run #186](https://github.com/zopair/NEXVITA/actions/runs/50011489024). This document preserves its original measured record; it is not the current implementation-status source.
 
 Every number below was measured in this run on the environment in section 1. Nothing
 is copied from an earlier report except where it is explicitly labelled HISTORICAL.
