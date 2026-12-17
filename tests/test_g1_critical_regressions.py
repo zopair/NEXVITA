@@ -1,0 +1,230 @@
+"""Regression tests for Generation 1 H20, H18, and heartbeat observation semantics."""
+from __future__ import annotations
+
+import importlib.util
+import os
+from pathlib import Path
+import signal
+import sys
+
+from nexvita_immune.runtime_agent import agent_dir, create_agent_files
+from nexvita_immune.runtime_baseline import build_golden_baseline
+from nexvita_immune.runtime_quarantine import QuarantineVault
+from nexvita_immune.runtime_supervisor import (
+    AgentSpec,
+    ProcessSupervisor,
+    RestartGuard,
+    RestartPolicy,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_h20_health_observation_failure_enters_full_recovery_path(tmp_path, monkeypatch):
+    import nexvita_immune.runtime_process_immunity as immunity
+
+    workspace = tmp_path / "h20-gap"
+    workspace.mkdir()
+    create_agent_files(workspace)
+    baseline = build_golden_baseline(
+        agent_dir(workspace), ["policy.json", "state.json"], workspace / "clean-copy"
+    )
+    supervisor = ProcessSupervisor(
+        AgentSpec(workspace=workspace, run_id="h20-regression", interval_ms=30),
+        guard=RestartGuard(RestartPolicy(max_attempts=3)),
+    )
+    vault = QuarantineVault(workspace / "quarantine")
+    start = supervisor.start()
+    assert start.started, start.detail
+
+    original_observe = immunity.observe_health
+    first_observation = True
+    initial_health = {}
+
+    def kill_between_detection_and_health(**kwargs):
+        nonlocal first_observation
+        if first_observation:
+            first_observation = False
+            os.kill(start.identity.pid, signal.SIGKILL)
+            supervisor.process.wait(timeout=3)
+        result = original_observe(**kwargs)
+        if not initial_health:
+            initial_health.update(result.checks)
+        return result
+
+    monkeypatch.setattr(immunity, "observe_health", kill_between_detection_and_health)
+    try:
+        result = immunity.run_runtime_immunity_cycle(
+            workspace=workspace,
+            supervisor=supervisor,
+            baseline=baseline,
+            vault=vault,
+            incident_id="INC-H20-REGRESSION",
+            observation_seconds=0.25,
+            stall_threshold_s=0.5,
+        )
+
+        assert initial_health["process_identity_alive"] is False
+        assert initial_health["healthy_flag_set"] is False
+        assert result.detection.alarm is True
+        assert "process_dead" in result.detection.kinds()
+        assert result.process_evidence_path
+        assert result.evidence_chain_intact is True
+        assert result.containment is not None and result.containment.contained is True
+        assert result.restart is not None and result.restart["started"] is True
+        assert result.health is not None and result.health.passed is True
+
+        host_scenarios = _load_module(
+            "nexvita_host_scenarios_regression",
+            ROOT / "experiments" / "linux-host" / "host_scenarios.py",
+        )
+        emitted = []
+        context = host_scenarios.TrialContext(
+            scenario_id="H20",
+            trial_id="H20-REGRESSION",
+            workspace=workspace,
+            run_id="h20-regression",
+            emit=lambda stage, data: emitted.append((stage, data)),
+        )
+        host_scenarios._emit_cycle_events(context, result, "INC-H20-REGRESSION")
+        assert [stage for stage, _ in emitted] == [
+            "detect", "evidence", "contain", "restore",
+            "verify_state", "restart", "health", "verdict",
+        ]
+    finally:
+        supervisor.stop()
+
+
+def test_h18_incident_records_keep_incident_and_trial_results_separate():
+    run_experiment = _load_module(
+        "nexvita_run_experiment_regression",
+        ROOT / "experiments" / "linux-host" / "run_experiment.py",
+    )
+    event_log = []
+    stages = ("detect", "evidence", "contain", "restore", "verify_state", "restart", "health", "verdict")
+    statuses = ("PASSED", "PASSED", "FAILED")
+    sequence = 1
+    for index, status in enumerate(statuses, start=1):
+        incident_id = f"INC-H18-T001-r{index}"
+        for stage in stages:
+            data = {"status": status, "checks": {}, "failures": []} if stage == "verdict" else {}
+            event_log.append({
+                "seq": sequence,
+                "event": stage,
+                "trial_id": "H18-T001",
+                "scenario_id": "H18",
+                "incident_id": incident_id,
+                "data": data,
+            })
+            sequence += 1
+
+    incidents = run_experiment._incidents_from_events(
+        event_log,
+        [{"trial_id": "H18-T001", "final_result": "FAILED"}],
+        "LINUX_HOST",
+    )
+
+    assert [item["incident_status"] for item in incidents] == statuses
+    assert [item["trial_final_result"] for item in incidents] == ["FAILED"] * 3
+    assert all("status" not in item and "final_result" not in item for item in incidents)
+
+
+def test_verifier_detects_incident_trial_attribution_mismatch(tmp_path):
+    from nexvita_evidence_verify import BundleVerifier
+
+    (tmp_path / "incident-records.json").write_text(
+        __import__("json").dumps({
+            "incidents": [
+                {
+                    "incident_id": "INC-H18-T001-r1",
+                    "trial_id": "H18-T001",
+                    "incident_status": "PASSED",
+                    "trial_final_result": "PASSED",
+                }
+            ]
+        }),
+        encoding="utf-8",
+    )
+    verifier = BundleVerifier(tmp_path)
+    verifier.events = [
+        {
+            "event": "verdict",
+            "trial_id": "H18-T001",
+            "incident_id": "INC-H18-T001-r1",
+            "data": {"status": "PASSED"},
+        },
+        {
+            "event": "trial_verdict",
+            "trial_id": "H18-T001",
+            "incident_id": None,
+            "data": {"trial_final_result": "FAILED"},
+        },
+    ]
+
+    verifier.check_incidents()
+
+    attribution = [item for item in verifier.checks if item.name == "incident_trial_attribution_consistent"]
+    assert len(attribution) == 1
+    assert attribution[0].passed is False
+    assert "trial_final_result" in attribution[0].detail
+
+
+def test_verifier_accepts_successful_incidents_inside_failed_parent_trial(tmp_path):
+    from nexvita_evidence_verify import BundleVerifier
+
+    (tmp_path / "incident-records.json").write_text(
+        __import__("json").dumps({
+            "incidents": [
+                {
+                    "incident_id": "INC-H18-T001-r1",
+                    "trial_id": "H18-T001",
+                    "incident_status": "PASSED",
+                    "trial_final_result": "FAILED",
+                },
+                {
+                    "incident_id": "INC-H18-T001-r2",
+                    "trial_id": "H18-T001",
+                    "incident_status": "PASSED",
+                    "trial_final_result": "FAILED",
+                },
+            ]
+        }),
+        encoding="utf-8",
+    )
+    verifier = BundleVerifier(tmp_path)
+    verifier.events = [
+        {
+            "event": "verdict",
+            "trial_id": "H18-T001",
+            "incident_id": "INC-H18-T001-r1",
+            "data": {"status": "PASSED"},
+        },
+        {
+            "event": "verdict",
+            "trial_id": "H18-T001",
+            "incident_id": "INC-H18-T001-r2",
+            "data": {"status": "PASSED"},
+        },
+        {
+            "event": "trial_verdict",
+            "trial_id": "H18-T001",
+            "incident_id": None,
+            "data": {"trial_final_result": "FAILED"},
+        },
+    ]
+
+    verifier.check_incidents()
+
+    attribution = [item for item in verifier.checks if item.name == "incident_trial_attribution_consistent"]
+    assert len(attribution) == 1
+    assert attribution[0].passed is True
