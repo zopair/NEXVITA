@@ -22,6 +22,12 @@ NEXVITA/
 ├── AGENTS.md                  # Mandatory agent rules and review protocol
 ├── README.md                  # Public project entry point
 ├── REPOSITORY_MAP.md          # This map: ownership, status, and file placement
+├── FEATURES.md                # Linux runtime immunity tool: feature register with evidence and limits
+├── ARCHITECTURE.md            # Linux runtime immunity tool: components, cycle, diagrams
+├── PROJECT_STRUCTURE.md       # Linux runtime immunity tool: file map and change routing
+├── EXPERIMENTAL_RESULTS.md    # Linux runtime immunity tool: measured results
+├── USER_GUIDE.md              # Linux runtime immunity tool: install, use, read, stop, troubleshoot
+├── POC_QUICKSTART.md          # Shortest path to a running proof
 ├── systems/                   # The four major systems and their section charters
 │   ├── README.md
 │   ├── intelligence-creativity/
@@ -99,6 +105,8 @@ NEXVITA/
 - `POC_QUICKSTART.md` — run the current local PoC.
 - `reports/IMMUNE_RUNTIME_POC_LINUX.md` — Linux/Python environment, commands, measured test counts, scenario results, performance, evidence files, and limits for the runtime integrity self-healing PoC.
 - `reports/LINUX_RUNTIME_IMMUNITY_POC.md` — the process-level runtime immunity report, with one recorded JSON run beside it in `reports/linux-runtime-immunity-run.json`.
+- `reports/LINUX_RUNTIME_IMMUNITY_TOOL.md` — the runtime immunity tool delivery report (branch `poc/linux-runtime-immune-tool-v1`), with the committed experiment run in `reports/operational-immunity-experiment.json`.
+- `FEATURES.md`, `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, `EXPERIMENTAL_RESULTS.md`, `USER_GUIDE.md` — the tool's own register, architecture, structure, results and user guide. The repository-wide map stays here; these pages describe only the tool.
 
 Do not create a second master blueprint, a second immune specification, or a duplicate implementation-status file. Update the canonical owner.
 

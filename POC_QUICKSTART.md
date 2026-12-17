@@ -9,6 +9,25 @@
 - No runtime third-party dependencies
 - No API key, network service, GPU, or paid infrastructure
 
+## The runtime immunity tool
+
+    python -m pip install --user --no-deps -e .
+    export PATH="$HOME/.local/bin:$PATH"
+
+    nexvita-immune doctor
+    nexvita-immune init --workspace /tmp/demo
+    nexvita-immune run --workspace /tmp/demo --fault policy_modified
+    nexvita-immune report --workspace /tmp/demo
+    nexvita-immune stop --workspace /tmp/demo
+
+Or without installing anything:
+
+    PYTHONPATH=src python -m nexvita_immune.cli doctor
+
+The full guide is [USER_GUIDE.md](USER_GUIDE.md); the architecture is
+[ARCHITECTURE.md](ARCHITECTURE.md); the measured results are
+[EXPERIMENTAL_RESULTS.md](EXPERIMENTAL_RESULTS.md).
+
 ## Run the tests
 
 From the repository root:

@@ -9,6 +9,230 @@
 
 ---
 
+## Part I — NEXVITA Linux Runtime Immunity Tool
+
+### The problem
+
+A long-running Linux process can be damaged while it runs, not only while it deploys.
+Its policy file is edited by something else. Its state file is corrupted. Its heartbeat
+stops advancing while the process still looks alive. Someone kills it. The usual answers
+are weak in three specific ways:
+
+1. **Restart is treated as recovery.** A supervisor sees the process start again and
+   reports success, without proving that the restarted process is actually healthy.
+2. **Stopping is treated as safe.** A supervisor signals a pid, and pids are reused. The
+   process it kills may not be the process it started.
+3. **"Alive" is treated as "well".** A heartbeat that stopped advancing, or that comes
+   from a different process, still reads as healthy if the field types are trusted.
+
+### The solution
+
+`nexvita-immune` supervises **one process it started itself**, watches an explicit list
+of files that process owns, and runs a single cycle when something is wrong:
+
+> **detect → preserve evidence → contain → restore → verify the repaired state →
+> restart → prove health → report**
+
+Each step refuses to run on unverified input:
+
+- A process is identified by pid **and** `/proc` start time **and** boot id **and** a run
+  id. Identity is re-verified immediately before every signal, and signals go through a
+  pidfd where the kernel supports one. A process the tool did not start and record is
+  never signalled, even if the name matches.
+- Evidence is written **before** any repair, into an append-only hash-chained vault. A
+  tampered evidence record breaks the chain, and the cycle then refuses to trust its own
+  evidence and refuses to restart.
+- Restore happens only from a clean copy that still verifies against the sealed
+  baseline, and the repaired state is re-scanned before anything starts again.
+- A restart counts as successful **only after** every post-restart health check passes:
+  an advancing heartbeat from the verified new identity, an intact policy hash, a valid
+  state file, and an independent health check run as a separate process.
+- Restart attempts are capped with bounded backoff. When the ceiling is reached the tool
+  stops trying and says so, instead of restarting forever.
+
+Everything it writes stays inside the workspace you name. No `sudo`, no root, no system
+service, no boot autostart, no network listener, no firewall or kernel change, no access
+to other users' processes.
+
+### Key features
+
+| Feature | What it gives you |
+|---|---|
+| `doctor` | Host facts and an explicit list of what this machine cannot support |
+| `init` | A workspace, a sealed baseline, and a verified clean copy |
+| `run` | One immunity cycle, with an optional injected fault |
+| `status` | What is running, and the verdict of the last incident |
+| `inspect` | Configuration, baseline hashes, evidence chain, incident files |
+| `report` | One incident: timeline, hashes, restart attempts, every check, final state |
+| `test` | The sixteen-scenario fault matrix, or a named subset |
+| `stop` | Stops only the processes this tool started and registered |
+| Process identity | pid + start time + boot id + run id, re-verified before each signal |
+| pidfd signalling | No pid-reuse race on kernels that support it, verified-pid fallback elsewhere |
+| Heartbeat validation | Strict types, origin proof, monotonic sequence, stall and stop detection |
+| Evidence vault | Append-only hash chain; tampering blocks recovery |
+| Restart guard | Success only after health passes, capped attempts, bounded backoff |
+| Containment policy | `stop_and_restore` or `report_only` (never signals the process) |
+| Incident reports | One JSON report per incident, with a stage timeline and SHA-256 hashes |
+
+### Architecture
+
+```mermaid
+flowchart LR
+    subgraph CLI["nexvita-immune"]
+        direction TB
+        D[doctor] --- I[init] --- R[run] --- S[status] --- P[report] --- T[test] --- X[stop]
+    end
+    subgraph CYCLE["One immunity cycle"]
+        direction TB
+        DET[detect] --> EVI[preserve evidence] --> CON[contain] --> RES[restore] --> VER[verify repaired state] --> RST[restart] --> HLT[prove health]
+    end
+    subgraph TRUST["Trusted references"]
+        BASE[sealed baseline]
+        CLEAN[verified clean copy]
+        VAULT[hash-chained evidence]
+    end
+    CLI --> CYCLE
+    DET --> BASE
+    RES --> CLEAN
+    EVI --> VAULT
+    CYCLE --> REP[incident report: timeline, hashes, attempts, checks, final state]
+    SUP[["supervisor: identity + pidfd signals + restart guard"]] --- CYCLE
+    PROC[["managed process (started by the tool)"]] --- SUP
+```
+
+Full detail, including the recovery sequence diagram, is in
+[ARCHITECTURE.md](ARCHITECTURE.md).
+
+### Quick start
+
+```bash
+git clone https://github.com/zopair/NEXVITA.git
+cd NEXVITA && git checkout poc/linux-runtime-immune-tool-v1
+
+python -m pip install --user --no-deps -e .
+export PATH="$HOME/.local/bin:$PATH"
+
+nexvita-immune doctor
+nexvita-immune init --workspace /tmp/demo
+nexvita-immune run --workspace /tmp/demo --fault policy_modified
+nexvita-immune report --workspace /tmp/demo
+nexvita-immune stop --workspace /tmp/demo
+```
+
+No installation is required either:
+
+```bash
+PYTHONPATH=src python -m nexvita_immune.cli doctor
+```
+
+Real output of the run step:
+
+```text
+incident    : INC-DEMO-1
+process     : pid 3257 start_ticks 63388 run nexvita-immune-20261217T064630Z
+fault       : policy_modified -> /tmp/demo/agent/policy.json
+detection   : policy_modified
+evidence    : 2 record(s), chain intact=True
+policy      : stop_and_restore
+containment : contained
+restore     : verified
+restart     : 1 attempt(s), 1 successful
+health      : passed
+status      : PASSED
+stop        : identity verified=True returncode=0
+report      : /tmp/demo/.immune/incidents/INC-DEMO-1.json
+```
+
+Step-by-step instructions, the report field guide and troubleshooting are in
+[USER_GUIDE.md](USER_GUIDE.md).
+
+### Proof-of-concept results
+
+Measured on Ubuntu 22.04.5 LTS, kernel 7.3.4, Python 3.10.12, one CPU, unprivileged
+(uid 1000, `CapEff=0000000000000000`), inside a container. Every number below comes from
+a recorded run on this branch; the full detail is in
+[EXPERIMENTAL_RESULTS.md](EXPERIMENTAL_RESULTS.md).
+
+| Result | Value |
+|---|---|
+| Full test suite | **353 passed, 0 failed, 0 errors, 0 skipped** (50.12 s) |
+| New tests on this branch | 58 (39 CLI, 19 engineering fixes) |
+| Fault scenarios reproduced | **16/16 passed** (18 197 ms total) |
+| Clean run | 3.0 s window, 40 ms heartbeat, **61 samples**, sequence 2 → 75, no false alarm |
+| Repeated faults | 3 cycles PASSED, attempts 1/2/3, backoffs 0.15/0.30/0.60 s, then `restart limit reached (3/3)` |
+| Process outside the tool's scope | untouched, still alive after a full recovery cycle |
+| Orphan processes after cleanup | **0** |
+| Privilege used | none: no `sudo`, no root, no capability, no service, no port |
+
+### What is proven, and what is not
+
+**Proven here, with tests and a recorded run:**
+
+- Identity-verified termination, including PID reuse, a process the test did not create,
+  and a process that exits during verification.
+- Heartbeat validation that rejects wrong types, stale pids, duplicate or stalled
+  samples, and heartbeats from a different process.
+- Restart accounting that counts success only after health passes, enforces the attempt
+  ceiling, applies bounded backoff, and attributes attempts to the right incident.
+- Evidence written before repair, hash-chained, and refused when tampered.
+- Restore refused when the clean copy no longer matches the baseline.
+- A full recovery cycle that leaves no orphan and does not touch a bystander process.
+
+**Not proven, and not claimed:**
+
+- That it protects a real production service. The managed process in every test is a
+  synthetic agent written for this PoC.
+- That it resists an attacker who already holds the same Unix account. The baseline, the
+  clean copy and the evidence vault are files that account can write.
+- That it can supervise arbitrary third-party processes. It supervises the process it
+  started; anything else needs explicit design work that does not exist yet.
+- systemd unit supervision, boot autostart, privileged checks, kernel or firewall
+  changes: unavailable or refused here, and reported as `UNSUPPORTED` rather than
+  simulated.
+- Any performance guarantee. The timings are measurements of this PoC on one CPU.
+- Any learning behaviour. Detection is rule-based and deterministic.
+
+This is **not** a complete immunity system, and it is not described as one anywhere in
+this repository.
+
+### Project status
+
+| Area | Status |
+|---|---|
+| File-level self-healing PoC | Delivered on an earlier branch |
+| Process-level runtime immunity PoC | Delivered on an earlier branch |
+| Runnable `nexvita-immune` tool, three engineering fixes, regression tests, experiment, documentation | **This branch** |
+| Multi-process supervision, kernel-level integrity, remote evidence, ML detection | Planned, not built |
+| Production use | Not attempted |
+
+### Proof of Concept & Enterprise Customization Readiness
+
+What exists today is a working, tested, self-contained proof of concept. It is ready to
+be examined, reproduced and extended; it is not ready to be deployed.
+
+**Ready now:** a runnable CLI with eight commands and documented exit codes; a
+reproducible fault matrix; a machine-readable incident report; deterministic tests that
+run offline in about a minute; no external services, no credentials, no network.
+
+**Would be needed before any enterprise use, as a customization engagement rather than
+a configuration change:** supervision of the customer's real service processes under an
+explicit allowlist; an identity and evidence design that survives an attacker holding
+the service account (for example a separate privileged collector or an append-only
+remote sink); integration with the customer's service manager; retention and rotation
+policy for evidence; a security review of the threat model by someone other than the
+author; and performance work under real load. None of that is implemented here, and
+none of it is claimed.
+
+**What an enterprise reviewer can rely on today:** the code is standard-library Python,
+the test suite is deterministic and offline, every report field traces to a measurement,
+and every unsupported capability is named in `doctor` and in every incident report.
+
+---
+
+## Part II — The NEXVITA architecture blueprint
+
+The sections below describe the wider NEXVITA research programme this tool belongs to. The tool in Part I is the current executable slice of the Digital Immune System's runtime arm.
+
 ## Repository organization
 
 The complete directory and ownership map is maintained in [REPOSITORY_MAP.md](REPOSITORY_MAP.md). Every major system has a section charter under `systems/`; these charters define boundaries and link to canonical specifications without duplicating them. Read [AGENTS.md](AGENTS.md) before contributing.
@@ -272,6 +496,8 @@ The current synthetic PoC is merged into `main` and includes:
 - Risk-tiered Immune Maturity Engine checking evidence coverage and permission ceilings. Passing is advisory only; approval is required and execution remains disabled.
 
 **Latest validation:** 155 tests passed in [GitHub Actions run #150](https://github.com/zopair/NEXVITA/actions/runs/46561693385). Earlier consolidated baseline run #145 passed 136 tests; subsequent runs validated the ledger-backed recovery, semantic ledger checks, and maturity gate.
+
+**Current validation (2026-12-17, branch `poc/linux-runtime-immune-tool-v1`):** 353 tests passed locally (0 failed, 0 errors, 0 skipped, 50.12 s), including 58 tests added with the Linux runtime immunity tool. The sixteen runtime fault scenarios reproduced 16/16 in 18 197 ms. See [EXPERIMENTAL_RESULTS.md](EXPERIMENTAL_RESULTS.md).
 
 **Limitations:** All cases and outcomes are synthetic. The detector is rule-based, not ML. The ledger is local, unsigned, and single-writer; hashes do not authenticate the writer or prove event truth. Healthcare functionality is not clinical diagnosis or real repair. The maturity gate is not an authorization system and cannot authenticate its externally supplied permission ceiling. No live external systems are accessed or modified.
 
