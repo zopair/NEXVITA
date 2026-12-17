@@ -245,6 +245,11 @@ def _recoveries_from_events(
         for event in event_log
         if event.get("event") == "verdict" and event.get("incident_id")
     }
+    restart_by_incident = {
+        event.get("incident_id"): event.get("data", {})
+        for event in event_log
+        if event.get("event") == "restart" and event.get("incident_id")
+    }
     records: list[dict[str, Any]] = []
     for event in event_log:
         if event.get("event") != "health" or not event.get("incident_id"):
@@ -259,7 +264,7 @@ def _recoveries_from_events(
                 "trial_id": event.get("trial_id"),
                 "incident_id": event.get("incident_id"),
                 "scenario_id": event.get("scenario_id"),
-                "restart_attempts": trial.get("restart_attempt_list", []),
+                "restart_attempts": restart_by_incident.get(event.get("incident_id"), {}).get("attempts", []),
                 "incident_status": incident_status,
                 "trial_final_result": trial.get("final_result"),
                 "health_verified": health_verified,
