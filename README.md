@@ -1,9 +1,9 @@
 # NEXVITA
-## AI Execution Harm Prevention Gate
+## Controlled AI Execution with Verifiable Evidence
 
 <p align="center">
-  <strong>Prevent Harm Before It Happens.</strong><br>
-  <em>An evidence-driven safety gate for AI agents and automated execution.</em>
+  <strong>Every Action Has a Boundary. Every Decision Leaves Evidence.</strong><br>
+  <em>Evidence-driven decisions, bounded execution, containment, and outcome verification for explicitly integrated paths.</em>
 </p>
 
 <p align="center">
@@ -18,7 +18,8 @@
   <a href="docs/index.html">Enterprise-facing overview</a> ·
   <a href="docs/ENTERPRISE_EVALUATION.md">Enterprise evaluation brief</a> ·
   <a href="docs/THREAT_MODEL.md">Threat model</a> ·
-  <a href="reports/G2_EXECUTION_SAFETY_BENCHMARK.md">Benchmark report</a>
+  <a href="reports/G2_EXECUTION_SAFETY_BENCHMARK.md">Benchmark report</a> ·
+  <a href="docs/ACCOUNTABLE_AI_EXECUTION.md">NEXVITA + AEGIS architecture and evidence review</a>
 </p>
 
 **Original Project Concept, Architecture & Direction:**  
@@ -74,6 +75,10 @@ The Generation 2 benchmark ran 200 observations across four policy arms and ten 
 **Interpretation boundary:** These are scenario-oracle results from a deterministic synthetic benchmark authored within this PoC. The five seed labels are paired deterministic repetitions, not independent randomized samples. They do not establish field effectiveness, statistical generalization, superiority to commercial products, or a real-world harm-prevention guarantee. True recovery was 22.22% for C in this protocol; scenario success must not be confused with real recovery.
 
 See the [full protocol, raw counts, and limitations](reports/G2_EXECUTION_SAFETY_BENCHMARK.md) and the [machine-readable observations](reports/g2-execution-safety-benchmark.json).
+
+## NEXVITA + AEGIS: complementary, separate products
+
+NEXVITA focuses on the decision and bounded-execution boundary. AEGIS is a separate product focused on action-level enforcement evaluation and its own evidence stream. **No runtime integration is implemented, and the AEGIS repository and market-facing release are not modified by this project work.** The current AEGIS release does not expose a generic external receipt-ingestion interface. See the [architecture and evidence review](docs/ACCOUNTABLE_AI_EXECUTION.md) for verified capabilities, H01–H21 results, and the proposed interoperability boundary.
 
 ## Integration model
 
