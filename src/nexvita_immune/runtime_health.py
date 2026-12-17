@@ -255,6 +255,7 @@ def observe_health(
     sample_interval_s: float = 0.05,
     stall_threshold_s: float = 1.0,
     min_sequence_advance: int = 2,
+    baseline_sequence: int | None = None,
     health_check: Callable[[], tuple[bool, dict[str, Any]]] | None = None,
 ) -> HealthResult:
     """Watch the process for an observation window and judge every health signal."""
@@ -328,6 +329,12 @@ def observe_health(
     if health_check is not None:
         check_ok, check_detail = health_check()
 
+    sequence_baseline = baseline_sequence if baseline_sequence is not None else (first.sequence if first else None)
+    sequence_advance = (
+        last.sequence - sequence_baseline
+        if last is not None and sequence_baseline is not None
+        else None
+    )
     checks = {
         "heartbeat_present": first is not None,
         "process_identity_alive": bool(samples) and all(item.process_alive for item in samples),
@@ -337,8 +344,8 @@ def observe_health(
         "heartbeat_state_running": not_stopped and first is not None,
         "policy_file_present": policy_present and first is not None,
         "heartbeat_fresh": bool(ages) and max(ages) <= stall_threshold_s,
-        "heartbeat_advancing": bool(first and last)
-        and (last.sequence - first.sequence) >= min_sequence_advance,
+        "heartbeat_advancing": sequence_advance is not None
+        and sequence_advance >= min_sequence_advance,
         "policy_hash_intact": policy_ok and first is not None,
         "state_file_valid": state_ok and first is not None,
         "healthy_flag_set": bool(healthy_flags) and all(healthy_flags),
@@ -353,7 +360,12 @@ def observe_health(
         samples=tuple(samples),
         reason=None if not failures else "failed checks: " + ", ".join(failures),
         duration_ms=(time.perf_counter() - started_at) * 1000.0,
-        health_check_detail=check_detail,
+        health_check_detail={
+            **check_detail,
+            "heartbeat_baseline_sequence": sequence_baseline,
+            "heartbeat_last_sequence": last.sequence if last is not None else None,
+            "heartbeat_sequence_advance": sequence_advance,
+        },
     )
 
 
