@@ -146,6 +146,18 @@ report      : /tmp/demo/.immune/incidents/INC-DEMO-1.json
 Step-by-step instructions, the report field guide and troubleshooting are in
 [USER_GUIDE.md](USER_GUIDE.md).
 
+### Independent validation (research branch)
+
+A separate research branch, `research/linux-host-independent-validation-v1`, adds an
+independent evidence verifier and a repeated-trial validation campaign. It classifies
+the test environment from raw kernel evidence and reports it as a container, not a
+host. Read the results with that in mind:
+
+- [PORTABLE_RUNTIME_VALIDATION.md](PORTABLE_RUNTIME_VALIDATION.md) — 475 trials across 21 scenarios on this container
+- [LINUX_HOST_RESULTS.md](LINUX_HOST_RESULTS.md) — the host campaign is **NOT EXECUTED**, with the missing requirements listed
+- [CONTAINER_VS_HOST.md](CONTAINER_VS_HOST.md) — host test to portable alternative mapping
+- [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md), [EVIDENCE_AND_REPRODUCIBILITY.md](EVIDENCE_AND_REPRODUCIBILITY.md), [CLAIMS_AND_LIMITATIONS.md](CLAIMS_AND_LIMITATIONS.md), [THREAT_MODEL.md](THREAT_MODEL.md)
+
 ### Proof-of-concept results
 
 Measured on Ubuntu 22.04.5 LTS, kernel 7.3.4, Python 3.10.12, one CPU, unprivileged
