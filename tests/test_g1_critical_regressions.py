@@ -139,7 +139,7 @@ def test_h18_incident_records_keep_incident_and_trial_results_separate():
         "LINUX_HOST",
     )
 
-    assert [item["incident_status"] for item in incidents] == statuses
+    assert [item["incident_status"] for item in incidents] == list(statuses)
     assert [item["trial_final_result"] for item in incidents] == ["FAILED"] * 3
     assert all("status" not in item and "final_result" not in item for item in incidents)
 
