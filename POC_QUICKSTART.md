@@ -26,6 +26,28 @@ The runner writes:
 
 The output is explicitly marked SIMULATION_ONLY. It contains one seeded run and ten independently seeded synthetic repetitions. Each run includes a SHA-256 scenario-manifest digest and reports known-pattern detection separately from benign lookalikes, mutated variants, and unseen families so aggregate metrics cannot conceal known weaknesses.
 
+## Run the runtime self-healing scenario
+
+    PYTHONPATH=src python examples/run_immune_runtime_scenario.py
+
+It creates a temporary directory containing `agent_policy.json`, builds the golden
+baseline, rewrites the policy to simulate a breach, detects the change, quarantines
+the infected bytes as evidence, restores the original from the clean copy, verifies
+the hash, and writes an immunity report. It prints each stage with timings, evidence
+size, and memory peak, then reports whether the cycle succeeded.
+
+    PYTHONPATH=src python examples/run_immune_runtime_scenario.py --file-count 100 --file-size-kb 64
+
+The larger bounded run is for the performance figures. File count is capped at 200
+and file size at 1024 KB. Pass `--workspace DIR` to keep the sandbox, or `--keep` to
+keep the temporary directory.
+
+Nothing outside the workspace directory is read or written. The scenario makes no
+network connection, starts no subprocess, changes no privilege, and never touches a
+real system file. The breach is a synthetic write performed by the script itself.
+See `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` section 13 for the design and section 13.7
+for the trust limits, and `reports/IMMUNE_RUNTIME_POC_LINUX.md` for measured results.
+
 ## What the experiment does
 
 1. Generation A receives synthetic training examples.

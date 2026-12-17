@@ -47,6 +47,7 @@ NEXVITA/
 ├── docs/                       # Canonical architecture, subsystem, and governance docs
 │   └── README.md
 ├── artifacts/                  # Generated local/CI outputs; do not commit bulk outputs
+├── reports/                    # Reviewed experiment/implementation reports committed in Git
 ├── .github/
 │   ├── README.md
 │   └── workflows/
@@ -70,6 +71,7 @@ NEXVITA/
 | Experiments | Protocols, controls, datasets, metrics, reproducibility, result interpretation | `docs/POC_AND_EXPERIMENTS.md`, `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` | Immune-memory synthetic experiment partial |
 | Interfaces | User-facing research UI and API adapters; must not own domain rules | Contract and subsystem docs | Not implemented |
 | Artifacts | Generated reports, manifests, logs, and experiment outputs | Each experiment's protocol | Generated locally/CI; no bulk artifacts committed |
+| Reports | Small reviewed implementation/experiment reports that must live in Git (environment, commands, measured results, limits) | `reports/IMMUNE_RUNTIME_POC_LINUX.md` | Partial: one runtime PoC report |
 
 ## 4. Existing canonical documents
 
@@ -95,6 +97,7 @@ NEXVITA/
 - `docs/EXECUTION_BATCH_50.md` — evidence-backed record of the completed 50-task engineering batch.
 - `docs/SPONSORSHIP_AND_IMPACT_STRATEGY.md` — sponsor-readiness research.
 - `POC_QUICKSTART.md` — run the current local PoC.
+- `reports/IMMUNE_RUNTIME_POC_LINUX.md` — Linux/Python environment, commands, measured test counts, scenario results, performance, evidence files, and limits for the runtime integrity self-healing PoC.
 
 Do not create a second master blueprint, a second immune specification, or a duplicate implementation-status file. Update the canonical owner.
 
@@ -105,6 +108,13 @@ Do not create a second master blueprint, a second immune specification, or a dup
 - `src/nexvita_immune/provenance.py`: evidence provenance records, local checkpoint manifests, allowlisted GitHub commit-actor verification, and GitHub PR review attestation verification.
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts, repeated experiment summaries, and deterministic synthetic vaccine challenge batches.
 - `src/nexvita_immune/maturity.py`: risk-tiered, non-executing capability readiness assessment bound to a verified GDM generation snapshot.
+- `src/nexvita_immune/runtime_baseline.py`: scope-relative path safety, SHA-256 file hashing, sealed golden baseline manifest, and independent clean copy for the runtime integrity PoC.
+- `src/nexvita_immune/runtime_monitor.py`: read-only integrity scan for modified, deleted, added, and permission-changed files, confirmed by a second hash pass.
+- `src/nexvita_immune/runtime_quarantine.py`: evidence-preserving quarantine vault with a hash-chained append-only evidence log.
+- `src/nexvita_immune/runtime_healing.py`: verified restore from the clean copy through a temporary write and an atomic replace.
+- `src/nexvita_immune/runtime_immunity.py`: immunity report assembly/validation and the end-to-end detect/quarantine/restore/verify cycle.
+- `tests/test_runtime_self_healing.py`: sandboxed tests for the runtime integrity cycle.
+- `examples/run_immune_runtime_scenario.py`: runnable end-to-end runtime integrity scenario.
 - `src/nexvita_healthcare/simulation.py`: synthetic health diagnostics, snapshot-bound recovery, and organ-replacement simulation; no live side effects.
 - `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.
 - `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
@@ -139,3 +149,10 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 
 - `src/nexvita_immune/experiment.py`: seeded synthetic cohorts, repeated experiment summaries, and deterministic synthetic vaccine challenge batches.
 - `src/nexvita_immune/maturity.py`: risk-tiered, non-executing capability readiness assessment bound to a verified GDM generation snapshot.
+- `src/nexvita_immune/runtime_baseline.py`: scope-relative path safety, SHA-256 file hashing, sealed golden baseline manifest, and independent clean copy for the runtime integrity PoC.
+- `src/nexvita_immune/runtime_monitor.py`: read-only integrity scan for modified, deleted, added, and permission-changed files, confirmed by a second hash pass.
+- `src/nexvita_immune/runtime_quarantine.py`: evidence-preserving quarantine vault with a hash-chained append-only evidence log.
+- `src/nexvita_immune/runtime_healing.py`: verified restore from the clean copy through a temporary write and an atomic replace.
+- `src/nexvita_immune/runtime_immunity.py`: immunity report assembly/validation and the end-to-end detect/quarantine/restore/verify cycle.
+- `tests/test_runtime_self_healing.py`: sandboxed tests for the runtime integrity cycle.
+- `examples/run_immune_runtime_scenario.py`: runnable end-to-end runtime integrity scenario.
