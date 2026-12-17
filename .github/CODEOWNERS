@@ -1,0 +1,11 @@
+# Every change is reviewed by the project owner.
+*       @zopair
+
+# Evidence, reports and released artifacts carry the strictest review bar.
+/reports/                   @zopair
+/research/evidence/         @zopair
+/docs/THREAT_MODEL.md       @zopair
+/docs/ACCOUNTABLE_AI_EXECUTION.md @zopair
+/NOTICE                     @zopair
+/SECURITY.md                @zopair
+/.github/                   @zopair

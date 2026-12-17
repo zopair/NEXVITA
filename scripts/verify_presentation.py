@@ -12,6 +12,7 @@ Exit code 0 means every check passed. Exit code 1 lists what failed.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -33,10 +34,21 @@ REQUIRED_FILES = [
     "assets/nexvita-banner.svg",
     "docs/THREAT_MODEL.md",
     "docs/ACCOUNTABLE_AI_EXECUTION.md",
-    "docs/LICENSE_PROPOSAL_APACHE_2_0.md",
     "reports/G2_EXECUTION_SAFETY_BENCHMARK.md",
     "reports/g2-execution-safety-benchmark.json",
-    ".github/workflows/docs-verification.yml",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "LICENSING.md",
+    "release/SHA256SUMS",
+    ".github/CODEOWNERS",
+    ".github/pull_request_template.md",
+    ".github/dependabot.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.yml",
+    ".github/workflows/ci.yml",
+    "scripts/generate_sbom.py",
+    "scripts/release_checksums.py",
 ]
 
 LINK_DOCUMENTS = [
@@ -48,6 +60,9 @@ LINK_DOCUMENTS = [
     "CITATION.cff",
     "docs/ACCOUNTABLE_AI_EXECUTION.md",
     "docs/THREAT_MODEL.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "LICENSING.md",
 ]
 
 BANNER_TEXT = [
@@ -198,11 +213,11 @@ def check_readme_contract() -> None:
     raw = README.read_text(encoding="utf-8")
     if "assets/nexvita-banner.svg" not in raw:
         fail("README.md does not embed assets/nexvita-banner.svg")
-    if "actions/workflows/docs-verification.yml/badge.svg" not in raw:
-        fail("README.md does not carry the GitHub Actions status badge")
+    if "actions/workflows/ci.yml/badge.svg" not in raw:
+        fail("README.md does not carry the CI status badge")
     if "NEXVITA - Controlled Execution. Verifiable Recovery." not in raw:
         fail("README.md does not carry the required positioning line")
-    for heading in ("Why NEXVITA?", "How the gate decides", "Quickstart", "Evidence and honest limits", "Non-Claims", "License state"):
+    for heading in ("Why NEXVITA?", "How the gate decides", "Quickstart", "Evidence and honest limits", "Non-Claims", "License"):
         if f"## {heading}" not in raw:
             fail(f"README.md is missing the section '## {heading}'")
     mermaid = re.search(r"```mermaid\n(.*?)```", raw, re.DOTALL)
@@ -220,12 +235,50 @@ def check_readme_contract() -> None:
     ok("README.md carries the banner, badge, positioning line, sections, Mermaid diagram and required links")
 
 
+def check_versions() -> None:
+    def search(path: Path, pattern: str) -> str | None:
+        if not path.is_file():
+            return None
+        match = re.search(pattern, path.read_text(encoding="utf-8"), re.MULTILINE)
+        return match.group(1) if match else None
+
+    pyproject = search(ROOT / "pyproject.toml", r'^version\s*=\s*"([^"]+)"')
+    citation = search(ROOT / "CITATION.cff", r'^version:\s*"?([^"\n]+)"?\s*$')
+    changelog = search(ROOT / "CHANGELOG.md", r'^## \[([0-9][^\]]*)\] - ')
+    sboms = sorted((ROOT / "sbom").glob("nexvita-*.cdx.json"))
+    sbom_version = None
+    if sboms:
+        try:
+            document = json.loads(sboms[-1].read_text(encoding="utf-8"))
+            sbom_version = document["metadata"]["component"]["version"]
+        except (ValueError, KeyError):
+            sbom_version = None
+        expected_name = f"nexvita-{pyproject}.cdx.json"
+        if sboms[-1].name != expected_name:
+            fail(f"SBOM file is {sboms[-1].name}, expected {expected_name}")
+    else:
+        fail("no SBOM file found in sbom/")
+
+    seen = {"pyproject.toml": pyproject, "CITATION.cff": citation, "CHANGELOG.md": changelog, "sbom": sbom_version}
+    missing = [name for name, value in seen.items() if not value]
+    if missing:
+        fail(f"could not read a version from: {', '.join(missing)}")
+        return
+    if len(set(seen.values())) != 1:
+        fail(f"version drift: {seen}")
+        return
+    if f"v{pyproject}" not in (ROOT / "README.md").read_text(encoding="utf-8"):
+        fail(f"README.md does not name the current release v{pyproject}")
+    ok(f"version {pyproject} is consistent across pyproject, CITATION, CHANGELOG, SBOM and README")
+
+
 def main() -> int:
     check_required_files()
     check_banner()
     check_citation()
     check_links()
     check_readme_contract()
+    check_versions()
 
     for message in passes:
         print(f"PASS {message}")

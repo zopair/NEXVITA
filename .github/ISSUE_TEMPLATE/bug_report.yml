@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in the code or the evidence does not behave as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report a suspected vulnerability here. Use the Security tab and "Report a vulnerability"; see SECURITY.md.
+  - type: input
+    id: commit
+    attributes:
+      label: Commit or release
+      description: The commit SHA or release tag you tested.
+      placeholder: 371380a or v0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include the exact command and the output.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: The smallest script or command sequence that shows the behaviour.
+      render: shell
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence label
+      description: How much of this report did you verify yourself?
+      options:
+        - VERIFIED - I reproduced it
+        - NOT VERIFIED - reported from reading the code or docs
+        - NOT EXECUTED - blocked by my environment
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Linux, CPython 3.11.18

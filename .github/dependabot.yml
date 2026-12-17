@@ -1,0 +1,13 @@
+version: 2
+# Actions only. The project has no runtime dependencies to update, and the
+# Python test dependency is pinned by range in pyproject.toml and the CI workflow.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "dependencies"
