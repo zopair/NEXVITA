@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<title id="title">NEXVITA validation metrics</title>
+<desc id="desc">475 trials across 21 scenarios, 395 fault trials, 475 fault incidents detected, zero false alarms across 40 clean trials, 0.648 milliseconds mean trial-level detection latency, 0.676 milliseconds incident-level mean.</desc>
+<defs><linearGradient id="bg" x1="0" x2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#17263b"/></linearGradient><style>.t{font:700 24px system-ui,sans-serif;fill:#f8fafc}.v{font:800 32px system-ui,sans-serif;fill:#a5f3fc}.l{font:500 14px system-ui,sans-serif;fill:#cbd5e1}.n{font:600 11px system-ui,sans-serif;fill:#94a3b8;letter-spacing:1px}</style></defs>
+<rect width="1200" height="330" rx="24" fill="url(#bg)"/>
+<text x="600" y="48" text-anchor="middle" class="t">Independent validation · container-only campaign</text>
+<g>
+ <rect x="32" y="82" width="215" height="155" rx="16" fill="#102b43" stroke="#0e7490"/><text x="139" y="135" text-anchor="middle" class="v">475</text><text x="139" y="166" text-anchor="middle" class="l">Total trials</text><text x="139" y="202" text-anchor="middle" class="n">21 SCENARIOS</text>
+ <rect x="267" y="82" width="215" height="155" rx="16" fill="#172554" stroke="#6366f1"/><text x="374" y="135" text-anchor="middle" class="v">395</text><text x="374" y="166" text-anchor="middle" class="l">Fault trials</text><text x="374" y="202" text-anchor="middle" class="n">TRIAL-LEVEL UNIT</text>
+ <rect x="502" y="82" width="215" height="155" rx="16" fill="#052e2b" stroke="#10b981"/><text x="609" y="135" text-anchor="middle" class="v">475 / 475</text><text x="609" y="166" text-anchor="middle" class="l">Fault incidents detected</text><text x="609" y="202" text-anchor="middle" class="n">INCIDENT-LEVEL UNIT</text>
+ <rect x="737" y="82" width="195" height="155" rx="16" fill="#3f1d2a" stroke="#f472b6"/><text x="834" y="135" text-anchor="middle" class="v">0 / 40</text><text x="834" y="166" text-anchor="middle" class="l">False alarms</text><text x="834" y="202" text-anchor="middle" class="n">CLEAN TRIALS</text>
+ <rect x="952" y="82" width="216" height="155" rx="16" fill="#422006" stroke="#f59e0b"/><text x="1060" y="135" text-anchor="middle" class="v">0.648 ms</text><text x="1060" y="166" text-anchor="middle" class="l">Trial-level mean</text><text x="1060" y="202" text-anchor="middle" class="n">n = 395</text>
+</g>
+<text x="600" y="282" text-anchor="middle" class="l">Incident-level mean: 0.676 ms · cluster-bootstrap 95% CI: 0.660–0.692 ms</text>
+<text x="600" y="307" text-anchor="middle" class="n">HOST VALIDATION: NOT EXECUTED · RESULTS APPLY TO THE RECORDED UNPRIVILEGED CONTAINER</text>
+</svg>

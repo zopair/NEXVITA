@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
+<title id="title">NEXVITA runtime immunity recovery cycle</title>
+<desc id="desc">A bounded process: detect a defined fault, preserve evidence, contain the managed process, restore verified files, verify the repaired state, restart within a cap, verify health, and report a final outcome.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#17263b"/></linearGradient>
+ <linearGradient id="card" x1="0" x2="1"><stop stop-color="#164e63"/><stop offset="1" stop-color="#1e3a5f"/></linearGradient>
+ <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L9 3 L0 6" fill="none" stroke="#9fb3c8" stroke-width="1.5"/></marker>
+ <style>.t{font:700 25px system-ui,sans-serif;fill:#f8fafc}.h{font:700 16px system-ui,sans-serif;fill:#fff}.b{font:400 13px system-ui,sans-serif;fill:#dbeafe}.s{font:600 11px system-ui,sans-serif;fill:#a5f3fc;letter-spacing:1px}</style>
+</defs>
+<rect width="1200" height="390" rx="24" fill="url(#bg)"/>
+<text x="600" y="48" text-anchor="middle" class="t">One bounded runtime immunity cycle</text>
+<text x="600" y="73" text-anchor="middle" class="b">A defined fault · a finite recovery sequence · an explicit terminal verdict</text>
+<g>
+ <rect x="28" y="125" width="128" height="112" rx="14" fill="url(#card)" stroke="#67e8f9"/><text x="92" y="164" text-anchor="middle" class="h">1 · Detect</text><text x="92" y="190" text-anchor="middle" class="b">Defined fault</text>
+ <path d="M157 181 H184" stroke="#9fb3c8" stroke-width="2" marker-end="url(#a)"/>
+ <rect x="190" y="125" width="128" height="112" rx="14" fill="url(#card)" stroke="#67e8f9"/><text x="254" y="164" text-anchor="middle" class="h">2 · Preserve</text><text x="254" y="190" text-anchor="middle" class="b">Evidence first</text>
+ <path d="M319 181 H346" stroke="#9fb3c8" stroke-width="2" marker-end="url(#a)"/>
+ <rect x="352" y="125" width="128" height="112" rx="14" fill="url(#card)" stroke="#67e8f9"/><text x="416" y="164" text-anchor="middle" class="h">3 · Contain</text><text x="416" y="190" text-anchor="middle" class="b">Owned process</text>
+ <path d="M481 181 H508" stroke="#9fb3c8" stroke-width="2" marker-end="url(#a)"/>
+ <rect x="514" y="125" width="128" height="112" rx="14" fill="url(#card)" stroke="#67e8f9"/><text x="578" y="164" text-anchor="middle" class="h">4 · Restore</text><text x="578" y="190" text-anchor="middle" class="b">Verified copy</text>
+ <path d="M643 181 H670" stroke="#9fb3c8" stroke-width="2" marker-end="url(#a)"/>
+ <rect x="676" y="125" width="128" height="112" rx="14" fill="url(#card)" stroke="#67e8f9"/><text x="740" y="164" text-anchor="middle" class="h">5 · Verify</text><text x="740" y="190" text-anchor="middle" class="b">Repaired state</text>
+ <path d="M805 181 H832" stroke="#9fb3c8" stroke-width="2" marker-end="url(#a)"/>
+ <rect x="838" y="125" width="128" height="112" rx="14" fill="url(#card)" stroke="#67e8f9"/><text x="902" y="164" text-anchor="middle" class="h">6 · Restart</text><text x="902" y="190" text-anchor="middle" class="b">Bounded attempts</text>
+ <path d="M967 181 H994" stroke="#9fb3c8" stroke-width="2" marker-end="url(#a)"/>
+ <rect x="1000" y="125" width="170" height="112" rx="14" fill="#14532d" stroke="#86efac"/><text x="1085" y="164" text-anchor="middle" class="h">7 · Health proof</text><text x="1085" y="190" text-anchor="middle" class="b">New identity + checks</text>
+</g>
+<path d="M1085 238 V278 H600" fill="none" stroke="#9fb3c8" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="300" y="286" width="600" height="62" rx="14" fill="#0f172a" stroke="#64748b"/>
+<text x="600" y="311" text-anchor="middle" class="s">TERMINAL REPORT</text>
+<text x="600" y="334" text-anchor="middle" class="b">RECOVERED · TREATMENT_FAILED · ABSTAINED / REFUSED</text>
+</svg>

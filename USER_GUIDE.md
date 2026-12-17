@@ -20,7 +20,7 @@ No package index is needed and no dependency is downloaded.
 ```bash
 git clone https://github.com/zopair/NEXVITA.git
 cd NEXVITA
-git checkout poc/linux-runtime-immune-tool-v1
+git checkout main
 ```
 
 **Run straight from the source tree (no install):**

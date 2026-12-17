@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+<title id="title">NEXVITA four-system architecture</title>
+<desc id="desc">Four cooperating systems: Intelligence and Creativity, Digital Immunity, Digital Healthcare, and Evolution and Governance, coordinated by a unified orchestrator under human approval and evidence governance.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#14243a"/></linearGradient>
+  <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#0e7490"/><stop offset="1" stop-color="#155e75"/></linearGradient>
+  <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#6d28d9"/><stop offset="1" stop-color="#4338ca"/></linearGradient>
+  <linearGradient id="green" x1="0" x2="1"><stop stop-color="#047857"/><stop offset="1" stop-color="#166534"/></linearGradient>
+  <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#b45309"/><stop offset="1" stop-color="#92400e"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#020617" flood-opacity=".4"/></filter>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L9 3 L0 6" fill="none" stroke="#8aa5c2" stroke-width="1.4"/></marker>
+  <style>
+    .heading{font:700 30px system-ui,sans-serif;fill:#f8fafc}.sub{font:400 15px system-ui,sans-serif;fill:#9fb3c8}
+    .cardTitle{font:700 20px system-ui,sans-serif;fill:#fff}.body{font:400 14px system-ui,sans-serif;fill:#d6e1ed}
+    .small{font:600 12px system-ui,sans-serif;fill:#cbd5e1;letter-spacing:1px}
+    .node{fill:#101d30;stroke:#49627e;stroke-width:1.4}
+  </style>
+</defs>
+<rect width="1200" height="680" rx="28" fill="url(#bg)"/>
+<text x="600" y="55" text-anchor="middle" class="heading">NEXVITA · Living Intelligence Architecture</text>
+<text x="600" y="82" text-anchor="middle" class="sub">Four specialized systems · one governed architecture · evidence before trust</text>
+<rect x="410" y="112" width="380" height="62" rx="15" class="node" filter="url(#shadow)"/>
+<text x="600" y="139" text-anchor="middle" class="small">HUMAN AUTHORITY &amp; EVIDENCE GOVERNANCE</text>
+<text x="600" y="158" text-anchor="middle" class="body">Review · approval · audit · policy boundaries</text>
+<path d="M600 174 V205" stroke="#8aa5c2" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="365" y="212" width="470" height="74" rx="18" fill="#1e293b" stroke="#93c5fd" stroke-width="1.7" filter="url(#shadow)"/>
+<text x="600" y="242" text-anchor="middle" class="cardTitle">Unified Intelligence Orchestrator</text>
+<text x="600" y="265" text-anchor="middle" class="body">Coordinates workflows · cannot bypass immune or governance gates</text>
+<path d="M600 286 V315 M150 315 H1050 M150 315 V345 M450 315 V345 M750 315 V345 M1050 315 V345" fill="none" stroke="#8aa5c2" stroke-width="2" marker-end="url(#arrow)"/>
+<g filter="url(#shadow)">
+  <rect x="45" y="350" width="250" height="178" rx="18" fill="url(#cyan)" stroke="#67e8f9" stroke-opacity=".5"/>
+  <rect x="345" y="350" width="250" height="178" rx="18" fill="url(#violet)" stroke="#c4b5fd" stroke-opacity=".5"/>
+  <rect x="645" y="350" width="250" height="178" rx="18" fill="url(#green)" stroke="#86efac" stroke-opacity=".5"/>
+  <rect x="945" y="350" width="210" height="178" rx="18" fill="url(#amber)" stroke="#fcd34d" stroke-opacity=".5"/>
+</g>
+<text x="170" y="390" text-anchor="middle" class="cardTitle">Intelligence &amp; Creativity</text>
+<text x="170" y="423" text-anchor="middle" class="body">Explore · discover</text><text x="170" y="446" text-anchor="middle" class="body">fuse knowledge · experiment</text><text x="170" y="485" text-anchor="middle" class="small">PARTIAL PoC</text>
+<text x="470" y="390" text-anchor="middle" class="cardTitle">Digital Immunity</text>
+<text x="470" y="423" text-anchor="middle" class="body">Detect · preserve evidence</text><text x="470" y="446" text-anchor="middle" class="body">contain · recover · remember</text><text x="470" y="485" text-anchor="middle" class="small">RUNTIME PoC IMPLEMENTED</text>
+<text x="770" y="390" text-anchor="middle" class="cardTitle">Digital Healthcare</text>
+<text x="770" y="423" text-anchor="middle" class="body">Observe · diagnose</text><text x="770" y="446" text-anchor="middle" class="body">treat · verify recovery</text><text x="770" y="485" text-anchor="middle" class="small">SYNTHETIC / SIMULATED</text>
+<text x="1050" y="390" text-anchor="middle" class="cardTitle">Evolution &amp;</text><text x="1050" y="414" text-anchor="middle" class="cardTitle">Governance</text>
+<text x="1050" y="447" text-anchor="middle" class="body">Contracts · lineage</text><text x="1050" y="470" text-anchor="middle" class="body">review · rollback</text><text x="1050" y="500" text-anchor="middle" class="small">PARTIAL PoC</text>
+<path d="M470 528 V557 H600 V582" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="330" y="590" width="540" height="54" rx="14" fill="#0f172a" stroke="#64748b" stroke-width="1.4"/>
+<text x="600" y="613" text-anchor="middle" class="small">SHARED TRUST FOUNDATION</text>
+<text x="600" y="632" text-anchor="middle" class="body">Module contracts · evidence provenance · defense memory · audit trail</text>
+</svg>
