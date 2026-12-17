@@ -2,13 +2,15 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import signal
 import sys
 
-from nexvita_immune.runtime_agent import agent_dir, create_agent_files
+from nexvita_immune.runtime_agent import agent_dir, create_agent_files, heartbeat_path
 from nexvita_immune.runtime_baseline import build_golden_baseline
+from nexvita_immune.runtime_health import observe_health
 from nexvita_immune.runtime_quarantine import QuarantineVault
 from nexvita_immune.runtime_supervisor import (
     AgentSpec,
@@ -228,3 +230,41 @@ def test_verifier_accepts_successful_incidents_inside_failed_parent_trial(tmp_pa
     attribution = [item for item in verifier.checks if item.name == "incident_trial_attribution_consistent"]
     assert len(attribution) == 1
     assert attribution[0].passed is True
+
+
+def test_heartbeat_advancement_uses_the_startup_baseline(tmp_path):
+    workspace = tmp_path / "heartbeat-baseline"
+    workspace.mkdir()
+    create_agent_files(workspace)
+    supervisor = ProcessSupervisor(
+        AgentSpec(workspace=workspace, run_id="heartbeat-baseline", interval_ms=30)
+    )
+    start = supervisor.start()
+    assert start.started and start.heartbeat
+    identity = start.identity
+    supervisor.stop()
+
+    # The process made progress after its startup heartbeat but before the
+    # health observer's first poll. The observer must not discard that progress.
+    payload = dict(start.heartbeat)
+    payload["sequence"] = 5
+    heartbeat_path(workspace).write_text(json.dumps(payload), encoding="utf-8")
+
+    result = observe_health(
+        heartbeat_file=heartbeat_path(workspace),
+        expected_run_id=identity.run_id,
+        expected_policy_sha256=payload["policy_sha256"],
+        identity=identity,
+        identity_alive=lambda: True,
+        observation_seconds=0.08,
+        sample_interval_s=0.01,
+        stall_threshold_s=1.0,
+        baseline_sequence=1,
+        health_check=lambda: (True, {"test": "passed"}),
+    )
+
+    assert result.checks["heartbeat_advancing"] is True
+    assert result.passed is True
+    assert result.health_check_detail["heartbeat_baseline_sequence"] == 1
+    assert result.health_check_detail["heartbeat_last_sequence"] == 5
+    assert result.health_check_detail["heartbeat_sequence_advance"] == 4
