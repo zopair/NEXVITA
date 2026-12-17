@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zopair/NEXVITA/actions/workflows/ci.yml"><img alt="CI: tests and presentation checks" src="https://github.com/zopair/NEXVITA/actions/workflows/ci.yml/badge.svg?branch=v0.1.0"></a>
+  <a href="https://github.com/zopair/NEXVITA/actions/workflows/ci.yml"><img alt="CI: tests and presentation checks" src="https://github.com/zopair/NEXVITA/actions/workflows/ci.yml/badge.svg?branch=main"></a>
 </p>
 
 # NEXVITA - Controlled Execution. Verifiable Recovery.
