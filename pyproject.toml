@@ -11,6 +11,10 @@ license = { text = "Proprietary project prototype; third-party dependencies reta
 authors = [{ name = "ALY HUSSEIN ZOPAIR" }]
 dependencies = []
 
+[project.scripts]
+nexvita-immune = "nexvita_immune.cli:main"
+nexvita-evidence-verify = "nexvita_evidence_verify.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 

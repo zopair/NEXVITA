@@ -1,289 +1,206 @@
 # NEXVITA
 ### Living Intelligence Architecture
 
-> **A nature-inspired, cross-disciplinary architecture for an intelligent digital entity that can explore, learn, create, protect, diagnose, recover, and evolve under evidence-based governance.**
+<p align="center">
+  <strong>A research architecture for digital intelligence, immunity, healthcare, and governed evolution.</strong><br>
+  <em>Inspired by living systems. Specified and evaluated through engineering evidence.</em>
+</p>
 
-**Project status:** Research blueprint / Proof of Concept (PoC) — not a production autonomous system.
+<p align="center">
+  <img alt="Research PoC" src="https://img.shields.io/badge/status-research%20PoC-64748b">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776ab">
+  <img alt="Runtime dependencies" src="https://img.shields.io/badge/runtime%20dependencies-zero-15803d">
+  <img alt="Test report" src="https://img.shields.io/badge/local%20tests-378%20passed-15803d">
+  <a href="https://github.com/zopair/NEXVITA/actions/workflows/immune-poc-tests.yml"><img alt="GitHub Actions" src="https://img.shields.io/badge/CI-GitHub%20Actions-2088ff?logo=githubactions&logoColor=white"></a>
+</p>
 
-**Original Project Concept, Architecture & Direction:** **ALY HUSSEIN ZOPAIR — علي حسين زبير**
+<p align="center">
+  <a href="docs/index.html">Project showcase</a> ·
+  <a href="POC_QUICKSTART.md">Quick start</a> ·
+  <a href="ARCHITECTURE.md">Runtime architecture</a> ·
+  <a href="docs/MASTER_BLUEPRINT.md">Master blueprint</a> ·
+  <a href="docs/IMPLEMENTATION_STATUS.md">Implementation status</a>
+</p>
+
+**Original Project Concept, Architecture & Direction:**  
+**ALY HUSSEIN ZOPAIR — علي حسين زبير**
+
+> **Project status:** Research programme and Proof of Concept (PoC). The repository contains implemented, tested, and simulated components across the architecture. It is not a complete autonomous system, a production security product, or a biologically equivalent entity.
 
 ---
 
-## Repository organization
+## At a glance
 
-The complete directory and ownership map is maintained in [REPOSITORY_MAP.md](REPOSITORY_MAP.md). Every major system has a section charter under `systems/`; these charters define boundaries and link to canonical specifications without duplicating them. Read [AGENTS.md](AGENTS.md) before contributing.
+NEXVITA investigates a unified digital architecture in which specialized components can explore, create, protect, diagnose, recover, and evolve under explicit evidence and governance boundaries.
 
-## 1. The vision
+The project is organized around four cooperating systems and a coordinating orchestrator. Each system has a defined responsibility; no orchestrator path may bypass immune or governance gates.
 
-NEXVITA is a long-term research and engineering project exploring a new architecture for digital intelligence. It brings together ideas from biology, medicine, immunology, systems engineering, computer science, scientific research, imagination, and innovation.
+![NEXVITA four-system architecture](assets/diagrams/nexvita-architecture.svg)
 
-The goal is not to build another chatbot or a collection of unrelated AI tools. The goal is to investigate whether a digital entity can be designed as an integrated system with specialized, replaceable, testable organs and a governed capacity to learn, protect itself, recover from failures, create new capabilities, and pass validated defensive experience to future generations.
-
-NEXVITA is **inspired by living systems, not claimed to be biologically equivalent to them**. Every biological analogy must be translated into an explicit technical mechanism, measurable hypothesis, and reproducible test.
-
-## 2. The central design principles
-
-1. **Intelligence and immunity evolve together.** A new capability must not enter protected operation until the protection required for its risk profile has been demonstrated.
-2. **Immunity before evolution.** If the current defensive maturity is insufficient, improve and validate the defense first.
-3. **Freedom to think; controls on execution.** Novel ideas are not rejected merely because they are unfamiliar. Execution is constrained according to permissions, impact, and risk.
-4. **Evidence before trust.** No defense, treatment, replacement organ, or new capability is considered validated without recorded tests and evidence.
-5. **Minimum necessary intervention.** Diagnose before changing; apply the smallest authorized repair; verify that healthy functions remain healthy.
-6. **Survive component loss.** Critical functions should not depend on one irreplaceable component; use redundancy and tested recovery paths where justified.
-7. **Preserve evidence.** Containment and recovery must not destroy forensic or diagnostic records needed to understand an incident.
-8. **Reversible evolution.** Changes are isolated, versioned, compatibility-checked, and reversible.
-9. **No claims beyond evidence.** Simulations, hypotheses, prototypes, and validated results must always be labeled distinctly.
-10. **Human-governed boundaries.** The system cannot grant itself unrestricted authority, rewrite its trust root, or approve its own high-impact changes.
-
-## 3. The four integrated systems
-
-| System | Purpose | Main subsystems |
+| System | Responsibility | Current implementation status |
 |---|---|---|
-| Intelligence & Creativity | Explore the world, understand mechanisms, combine knowledge, discover capabilities, and innovate | World Explorer, Self-Discovery Lab, Knowledge Fusion, Imagination & Innovation Lab, Capability Discovery |
-| Digital Immune System (PROJECT IMMUNE) | Detect, contain, learn from, and defend against threats | Immune Core, Threat Detection, Vaccine Factory, Genetic Defense Memory, Immune Maturity |
-| Digital Healthcare System | Monitor health, diagnose faults, verify treatments, recover, and replace damaged components | Health Sensors, Diagnostics, Digital Physician, Digital Pharmacist, Treatment & Recovery, Organ Transplant & Regeneration |
-| Evolution & Governance | Control capability creation, inheritance, compatibility, evidence, approvals, and rollback | Capability Factory, Generation Manager, Evidence & Governance Center, Module Contracts, Audit & Lineage |
+| **Intelligence & Creativity** | Exploration, knowledge fusion, self-discovery, hypothesis generation, and bounded experiments | Partial PoC components; no general autonomous intelligence |
+| **Digital Immune System** | Detection, evidence, containment, recovery, defensive memory, and maturity assessment | Multiple implemented PoC components, including the Linux runtime immunity tool |
+| **Digital Healthcare** | Health observations, diagnosis, treatment planning, recovery verification, history, and organ replacement | Synthetic/simulation components; no real production treatment |
+| **Evolution & Governance** | Capability lifecycle, contracts, evidence review, compatibility, approvals, lineage, and rollback planning | Partial governance and orchestration components; execution remains gated |
 
-A **Unified Intelligence Orchestrator** coordinates these systems. It does not override the independent protection and governance boundaries.
+## The executable slice: Linux runtime immunity
 
-## 4. Digital Immune System and inherited defense
+The most complete runnable slice is the `nexvita-immune` CLI. It supervises one synthetic process that it starts itself and manages an explicit workspace. It does not claim to supervise arbitrary host services.
 
-The immune system is a foundational subsystem, not an optional security add-on.
+The bounded recovery cycle is:
 
-### Genetic Defense Memory (GDM)
+![Runtime immunity cycle](assets/diagrams/runtime-recovery-cycle.svg)
 
-GDM is an engineering analogy for cumulative defensive knowledge inherited across software generations. It is not a claim that digital systems alter biological DNA.
+1. Detect a defined integrity or health fault.
+2. Preserve incident evidence before repair.
+3. Contain only the process created and registered by the tool.
+4. Restore from a clean copy that still matches the trusted baseline.
+5. Verify the repaired files and policy.
+6. Restart within a bounded attempt budget.
+7. Confirm the new process identity and post-restart health.
+8. Write a structured incident report.
 
-GDM contains:
-- **Core Defense Genome:** protected baseline rules, trust roots, and non-bypassable policies.
-- **Acquired Defense Memory:** validated experience from observed or simulated incidents.
-- **Defense Response Library:** reusable detection, containment, remediation, and recovery procedures.
-- **Defense Evolution Record:** provenance, versions, evidence, approvals, limitations, and revocations.
+### Quick start
 
-**Permanent Defense Acquisition (PDA)** is the process of converting a validated defensive lesson into a reusable, inheritable defense record.
+Python 3.10+ on Linux.
 
-A single incident is not enough to establish a permanent defense. Validation must include varied cases, benign lookalikes, false-positive checks, provenance, integrity hashes, independent tests, and a revocation path. Known attacks should not need to be rediscovered from zero, but no design can guarantee prevention of every future or modified attack.
+Run directly from the source tree without installing the package:
 
-### Immune Vaccine Factory
+```bash
+git clone https://github.com/zopair/NEXVITA.git
+cd NEXVITA
 
-The factory creates safe synthetic threat scenarios, tests responses in an isolated chamber, observes detection and containment, proposes reusable defenses, and submits them to independent validation.
+PYTHONPATH=src python -m nexvita_immune.cli doctor
+PYTHONPATH=src python -m nexvita_immune.cli init --workspace /tmp/nexvita-demo
+PYTHONPATH=src python -m nexvita_immune.cli run --workspace /tmp/nexvita-demo --fault policy_modified
+PYTHONPATH=src python -m nexvita_immune.cli report --workspace /tmp/nexvita-demo
+PYTHONPATH=src python -m nexvita_immune.cli stop --workspace /tmp/nexvita-demo
+```
 
-Pipeline:
-1. Threat Generator
-2. Isolation Chamber
-3. Immune Response Monitor
-4. Defense Strategy Builder
-5. Vaccine Validation Lab
-6. GDM admission only after passing validation
+For the complete command guide, report interpretation, exit codes, and troubleshooting, see [USER_GUIDE.md](USER_GUIDE.md).
 
-Initial scenarios may model prompt injection, memory poisoning, tool tampering, permission escalation, and integrity violations. They must remain simulations in a sandbox; do not deploy malware or attack external systems. The factory must not approve its own vaccines.
+### Commands
 
-### Immune maturity
+| Command | Purpose |
+|---|---|
+| `doctor` | Inspect the environment and explicitly report unsupported capabilities |
+| `init` | Create a bounded workspace, baseline, and verified clean copy |
+| `inspect` | Inspect configuration, hashes, evidence chain, and incidents |
+| `run` | Execute one bounded immunity cycle |
+| `status` | Read current process and incident state |
+| `test` | Run the fault-scenario matrix or a selected subset |
+| `report` | Produce/read structured incident evidence |
+| `stop` | Stop only a process created and registered by this tool |
 
-The maturity model uses developmental stages as metaphors for increasing demonstrated capability:
-- AI Infant
-- AI Child
-- AI Adolescent
-- AI Adult
-- Advanced Maturity
+## Validation results
 
-These are engineering readiness levels, not literal ages. The Immune Maturity Engine determines the defensive evidence required for each proposed capability.
+The independent validation campaign was executed in an **unprivileged Linux container**, not on a full Linux host. The host-specific campaign remains **NOT EXECUTED**.
 
-## 5. Digital Healthcare System
+![Validation summary](assets/diagrams/validation-summary.svg)
 
-The healthcare analogy turns operational observability into a diagnosis-and-recovery discipline.
+| Measure | Reconciled result |
+|---|---:|
+| Scenarios | 21 |
+| Total trials | 475 |
+| Fault trials | 395 |
+| Fault incidents | 475 |
+| Fault incidents detected | 475 / 475 |
+| Clean trials | 40 |
+| False alarms on clean trials | 0 |
+| Test suite | 378 passed, 0 failed (reported local run) |
 
-- **Continuous Health Sensors:** observe component health, resource use, integrity, latency, error rates, and dependency signals.
-- **Symptom & Anomaly Analyzer:** identifies deviations; a sensor reports indicators, it does not independently establish a diagnosis.
-- **Digital Medical Imaging & Continuous Diagnostics:** examines logs, resource trends, dependency graphs, memory behavior, and process flows. “Blood tests,” “CT,” “MRI,” and “ECG” are functional metaphors for different diagnostic views, not literal medical imaging.
-- **Digital Physician:** creates differential diagnoses, estimates confidence and severity, requests further checks, and can state that the cause is unknown.
-- **Digital Pharmacist:** verifies a proposed package or repair by source, provenance, signature, hash, license, compatibility, version history, and test evidence.
-- **Treatment & Recovery Engine:** applies an authorized minimum intervention, monitors outcomes, and rolls back when validation fails.
-- **Medical History & Recovery Memory:** preserves symptoms, findings, diagnoses, treatments, outcomes, and unresolved uncertainty.
+### Detection latency — corrected from raw evidence
 
-A healthy system also needs preventive screening: absence of visible symptoms does not prove absence of a fault.
+| Unit of analysis | n | Mean | 95% interval |
+|---|---:|---:|---:|
+| First detection per fault trial | 395 | **0.648 ms** | 0.633–0.662 ms |
+| Every fault incident | 475 | **0.676 ms** | 0.660–0.692 ms, Trial-ID cluster bootstrap |
 
-Every diagnosis record should capture: symptom, affected organ, candidate diagnosis, confidence, severity, root-cause evidence, proposed treatment, alternatives, side effects, expected outcome, and recovery plan.
+The incident-level interval uses 10,000 cluster-bootstrap resamples over Trial IDs with seed `20261217`. The previously published **0.813 ms / n=425** figure was not reproduced and is withdrawn: it came from the first partial evidence bundle and was incorrectly labelled as the full campaign.
 
-**Minimum Necessary Intervention:** the goal is not merely to remove the fault; it is to do so without damaging healthy functions.
+- [Full statistical reconciliation](reports/STATISTICAL_RECONCILIATION.md)
+- [Machine-readable reconciliation](research/evidence/statistical-reconciliation-2026-12-17.json)
+- [Portable runtime validation](PORTABLE_RUNTIME_VALIDATION.md)
+- [Host validation status](LINUX_HOST_RESULTS.md)
+- [Evidence and reproducibility](EVIDENCE_AND_REPRODUCIBILITY.md)
 
-## 6. Digital Organ Transplant & Regeneration
+## Evidence boundaries
 
-When a component is severely compromised or can no longer be trusted, NEXVITA should protect the wider entity and replace the component through a controlled process:
+### Demonstrated in the recorded container environment
 
-1. Detect and assess severity, blast radius, and dependencies.
-2. Isolate the component; revoke or suspend its operational permissions and connections.
-3. Preserve forensic evidence and diagnostic history.
-4. Build or obtain a clean replacement from a verified source.
-5. Test behavior, compatibility, permissions, integrity, and performance in isolation.
-6. Migrate approved state and dependencies safely.
-7. Shift traffic or responsibility gradually, with rollback available.
-8. Retire the compromised component operationally and revoke its trust.
+- Process identity checks use PID, process start time, boot ID, and run identity; pidfd signalling is used where available.
+- Evidence is captured before repair and verified through a hash chain.
+- A corrupted clean copy or tampered evidence chain blocks recovery.
+- Restart success requires post-restart health checks; restart attempts are bounded.
+- The scenario campaign recorded 475/475 fault incidents detected and no false alarms in 40 clean trials.
+- The independent verifier checks committed evidence bundles and reports their verification result.
 
-“Digital amputation” means ending the compromised component's operational role and trust, not erasing incident evidence.
+### Explicitly not demonstrated
 
-Intervention levels: local repair, rehabilitation, temporary isolation, replacement, and critical operational retirement. Critical organs should use redundancy where practical. Replacement is not a file swap: data integrity, contracts, dependencies, and functional continuity must be verified.
+- Protection of a real Linux host or production service.
+- Supervision of arbitrary third-party processes.
+- Resistance to an attacker controlling the same Unix account and writable trust files.
+- Kernel-level integrity, privileged operations, systemd service management, boot persistence, or firewall control.
+- Machine-learning detection or adaptive diagnosis in the runtime immunity tool.
+- Host-wide validation: **NOT EXECUTED** in this campaign.
+- Production readiness or any security guarantee.
 
-## 7. Intelligence, imagination, and the freedom–protection balance
+The measurements are specific to the recorded container, synthetic agent, observation window, and protocol. They are not a general performance benchmark.
 
-NEXVITA separates the freedom to explore an idea from permission to execute it.
+## Architecture, documentation & evidence
 
-- **Creative Freedom:** broad exploration of hypotheses and unconventional ideas.
-- **Controlled Experimentation:** isolated experiments with measurable outcomes, resource limits, logs, and rollback.
-- **Protected Operation:** only approved capabilities and changes with validated safeguards may affect trusted operation.
+| Resource | Purpose |
+|---|---|
+| [Project showcase](docs/index.html) | Visual introduction to NEXVITA and its evidence boundaries |
+| [Master blueprint](docs/MASTER_BLUEPRINT.md) | Full four-system research vision |
+| [System architecture](docs/ARCHITECTURE.md) | Cross-system boundaries and workflows |
+| [Runtime tool architecture](ARCHITECTURE.md) | Components and process-level recovery sequence |
+| [Feature register](FEATURES.md) | Feature-by-feature implementation status and evidence |
+| [User guide](USER_GUIDE.md) | CLI installation, operation, reports, and troubleshooting |
+| [Quick start](POC_QUICKSTART.md) | Short paths to the runnable PoCs |
+| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | Implemented, partial, and planned components |
+| [Claims and limitations](CLAIMS_AND_LIMITATIONS.md) | Evidence-bounded claims |
+| [Threat model](THREAT_MODEL.md) | Threat assumptions and trust boundaries |
+| [Intellectual property](docs/INTELLECTUAL_PROPERTY.md) | Authorship, disclosure, and licensing position |
+| [Repository map](REPOSITORY_MAP.md) | Directory ownership and navigation |
+| [Research changelog](RESEARCH_CHANGELOG.md) | Research and validation history |
 
-The proposed **Intelligence–Immunity Balance Engine (IIBE)** evaluates the action's impact, permissions, reversibility, and defensive readiness—not novelty alone. It must itself be tested for both unnecessary blocking and missed risks.
+## Concept videos
 
-The “Artificial Dreaming” concept means offline recombination of knowledge and generation of hypotheses; it does not assert consciousness, subjective experience, or literal dreaming.
+Four short 10-second videos introduce the project vision. They are conceptual illustrations, not evidence that every depicted capability exists.
 
-## 8. Evolution, generations, and governance
+- [NEXVITA introduction](assets/promo/nexvita-intro-10s.mp4)
+- [Intelligence and evolution](assets/promo/nexvita-self-evolution-10s.mp4)
+- [Digital immunity and regeneration](assets/promo/nexvita-digital-immunity-10s.mp4)
+- [Living architecture](assets/promo/nexvita-living-architecture-10s.mp4)
 
-Capabilities are proposed, built, tested, and promoted through controlled stages:
-1. Idea and hypothesis
-2. Specification and risk classification
-3. Prototype in isolation
-4. Functional and adversarial testing
-5. Immune-readiness assessment
-6. Compatibility and provenance verification
-7. Independent evidence review and required approval
-8. Limited release
-9. Monitoring, rollback, and post-release review
-10. Inheritance only of validated artifacts and defense records
+## Engineering principles
 
-A generation is a versioned successor that inherits approved contracts, knowledge, and defensive memory—not uncontrolled access or every experimental artifact.
+- **Evidence before trust:** distinguish proposals, simulations, implementation, tests, and independent validation.
+- **Immunity before evolution:** capability promotion must not bypass defensive readiness.
+- **Minimum necessary intervention:** diagnose a bounded fault and apply the smallest authorized recovery action.
+- **Creative freedom / controlled execution:** exploration does not imply execution authority.
+- **Survive component loss:** preserve evidence and make replacement/rollback explicit.
+- **Zero-budget PoC:** no paid APIs, hosted GPUs, or runtime subscriptions; keep workflows bounded.
 
-The orchestrator coordinates work but cannot bypass the immune core, governance policies, or required human approvals.
+## Proof of Concept & Enterprise Customization Readiness
 
-## 9. Shared module contract
+**Ready for:** technical review, reproducible PoC evaluation, architecture discussion, and scoped enterprise customization planning.
 
-All independently developed organs must implement the **NEXVITA Module Contract (NMC)**. Each module declares:
-- Identity and purpose
-- Version and compatibility
-- Inputs and outputs (schema-defined)
-- Permissions and execution boundaries
-- Dependencies
-- Evidence and test results
-- Integrity hash and provenance
-- Health signals and failure behavior
-- Recovery and rollback behavior
+**Not ready for:** production deployment, unattended host protection, or claims of autonomous biological-like operation.
 
-JSON Schema is the initial interchange format. Modules should remain independently testable and replaceable. They may later live in separate repositories or packages; the PoC should begin with the smallest coherent structure.
+A production engagement would require, at minimum, a customer-specific threat model, independently protected trust anchors, service-manager integration, real workload validation, evidence retention policy, performance testing, operational rollback, and an independent security review. These are not included in this PoC.
 
-## 10. Proof-of-concept strategy
+## Intellectual property & licensing
 
-Do not attempt to build the entire vision at once. Build evidence in layers, using free and open-source tools and GitHub-native workflows.
+Original project concept, architecture, and direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
 
-### Phase 0 — Research foundation
-- Preserve this blueprint and decision log.
-- Define terminology, hypotheses, module contracts, and evidence standards.
-- Separate established science, engineering analogy, hypothesis, and speculative ambition.
-
-### Phase 1 — Immune memory prototype
-- Implement a small threat-scenario simulator.
-- Implement defense records with provenance, hashes, versions, test evidence, and revocation.
-- Compare generations that inherit validated memory against generations that do not.
-
-### Phase 2 — Vaccine factory
-- Generate safe synthetic cases in an isolated test harness.
-- Measure detection, containment, false positives, and regression.
-- Admit only independently validated defenses into GDM.
-
-### Phase 3 — Healthcare and recovery
-- Introduce health sensors, anomaly signals, differential diagnosis, repair prescriptions, source verification, and post-treatment checks.
-- Test minimum intervention and rollback.
-
-### Phase 4 — Organ replacement
-- Simulate a critical component failure.
-- Isolate it, preserve evidence, validate a replacement, migrate state, and measure continuity and data loss.
-
-### Phase 5 — Intelligence and innovation
-- Add knowledge exploration, synthesis, hypothesis generation, and controlled experiments.
-- Measure usefulness, novelty, reproducibility, and risk—not just output volume.
-
-### Phase 6 — Integrated entity
-- Connect systems through NMC and the orchestrator.
-- Test cross-system behavior, governance, resilience, and generational inheritance.
-
-## 11. Core experiments and metrics
-
-### Immune Generational Memory Test
-Create generations A, B, and C. A acquires validated defenses; B inherits them and faces known, mutated, and benign lookalike cases; C inherits the accumulated validated record. Compare with control generations that do not inherit memory.
-
-Measure: detection rate, containment rate, recovery success, time to response, false-positive rate, memory size, regression rate, and performance after updates.
-
-### Immune–Healthcare–Creativity Balance Test
-Run separate creative, fault-diagnosis, treatment, and defense-evolution tasks.
-
-Measure: useful idea diversity, unnecessary blocks, missed risks, diagnostic accuracy, confidence calibration, treatment success, side effects, recovery time, and policy compliance.
-
-### Digital Organ Failure & Transplant Test
-Inject a controlled fault into a non-production component. Measure detection and isolation time, blast radius, replacement compatibility, data loss, downtime, rollback success, and evidence preservation.
-
-### Evidence discipline
-Every result must include experiment ID, version, environment, seed or scenario identifier, baseline, raw measurements, test procedure, limitations, and artifact hashes. Never present illustrative numbers as measured results.
-
-## 12. Initial zero-budget technology direction
-
-Use only free/open-source tools and free GitHub-native capabilities where available:
-- Python for simulation and backend prototypes
-- HTML, CSS, and JavaScript for a lightweight research interface
-- SQLite and JSON for local prototype memory
-- JSON Schema for module contracts
-- Pytest for reproducible tests
-- Git for versioning and SHA-256 integrity records
-- GitHub Issues, branches, pull requests, and Actions for research coordination and bounded experiments
-
-No paid APIs, subscriptions, hosted GPUs, paid infrastructure, or always-on compute. GitHub Actions usage is subject to platform limits; workflows should be manual or event-driven, short, bounded, and cache-aware. Local models are optional and must be checked for license, hardware needs, and reproducibility before adoption.
-
-## 13. Research integrity and limitations
-
-NEXVITA is currently a conceptual architecture and research program. It is not conscious, biologically alive, medically certified, invulnerable, or proven to self-evolve safely. Biological analogies are design inspirations that require technical definitions and empirical validation.
-
-Before claiming novelty or patentability, conduct prior-art, publication, and patent searches with qualified IP advice. Public disclosure can affect patent options in some jurisdictions.
- 
-## 14. Repository map
-
-The current directory structure, canonical ownership, and implementation status are maintained in [REPOSITORY_MAP.md](REPOSITORY_MAP.md). This map is authoritative; avoid duplicating subsystem code or specifications.
-
-The documents are the durable project memory. Update them when a decision changes; do not rely on chat history as the only record.
+The repository currently grants **no project-wide open-source license**. No `LICENSE` file is provided by design, consistent with the project's documented IP decision. Do not interpret public GitHub visibility as permission to copy, redistribute, modify, or commercially use original NEXVITA materials. Third-party components retain their own licenses and notices. See [docs/INTELLECTUAL_PROPERTY.md](docs/INTELLECTUAL_PROPERTY.md).
 
 ---
 
-## Preliminary name-clearance flag
-
-A preliminary web search surfaced third-party NEXVITA/NexVita trademark records in healthcare-adjacent classes, including pharmaceutical goods in the United States and medical apparatus in the United Kingdom. This does not establish a conflict for this research repository, but the name is **not cleared for commercial branding**. Review [the IP note](docs/INTELLECTUAL_PROPERTY.md) before public product branding or trademark filing.
-
-## Intellectual Property & Authorship
-
-Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
-
-This notice records the stated authorship and project direction. It is not a claim of formal registration, patent grant, or legal determination of ownership. No open-source license is granted to original project materials by this document. Third-party tools, libraries, datasets, and models retain their own licenses and attribution requirements.
-
-
-## 15. Current executable research slice
-
-The current synthetic PoC is merged into `main` and includes:
-
-- Evidence-gated GDM acquisition with same-family benign controls.
-- Append-only local GDM ledger with hash-chain and semantic event validation, generation lineage, revocation, and sibling isolation.
-- Evidence provenance, checkpoint verification, and externally governed reviewer/actor allowlists.
-- Synthetic vaccine challenge generation with hard negatives, mutations, and unseen-family cases; the factory does not approve defenses.
-- Synthetic healthcare diagnostics, bounded recovery, organ replacement simulation, and immutable medical-history snapshots.
-- Immune-governed transplant recovery using a verified generation-scoped GDM snapshot.
-- Risk-tiered Immune Maturity Engine checking evidence coverage and permission ceilings. Passing is advisory only; approval is required and execution remains disabled.
-
-**Latest validation:** 155 tests passed in [GitHub Actions run #150](https://github.com/zopair/NEXVITA/actions/runs/46561693385). Earlier consolidated baseline run #145 passed 136 tests; subsequent runs validated the ledger-backed recovery, semantic ledger checks, and maturity gate.
-
-**Limitations:** All cases and outcomes are synthetic. The detector is rule-based, not ML. The ledger is local, unsigned, and single-writer; hashes do not authenticate the writer or prove event truth. Healthcare functionality is not clinical diagnosis or real repair. The maturity gate is not an authorization system and cannot authenticate its externally supplied permission ceiling. No live external systems are accessed or modified.
-
-See [the technical specification](docs/DIGITAL_RESILIENCE_LAB_SPEC.md), [healthcare specification](docs/HEALTHCARE_AND_REGENERATION.md), [immune specification](docs/IMMUNE_SYSTEM.md), and [implementation status](docs/IMPLEMENTATION_STATUS.md) for exact scope and limitations.
-
-
-
-## 16. Evidence-based promotion governance
-
-The current PoC also includes a review-backed promotion gate. It binds a maturity-ready report to accepted evidence provenance and an allowlisted GitHub pull-request approval on the exact commit. The reviewer must be distinct from the evidence collector. The resulting authorization is for promotion review only; execution and deployment remain disabled. Latest CI run #152 passed 163 tests. See [the governance specification](docs/INTELLIGENCE_AND_EVOLUTION.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
-
-
-## 17. Module contracts
-
-The initial NEXVITA Module Contract is implemented as a shared JSON Schema and static validator. It checks module identity, versions, interface schemas, dependencies, evidence, integrity, lineage, and permission ceilings without loading or executing candidate modules. A valid manifest does not imply maturity, independent approval, or deployment authorization. See [the module contract](docs/MODULE_CONTRACT.md) and [governance implementation](src/nexvita_governance/README.md). Latest CI run #154 passed 175 tests.
+<p align="center">
+  <strong>NEXVITA — Living Intelligence Architecture</strong><br>
+  <sub>Research blueprint · Evidence-bounded PoCs · ALY HUSSEIN ZOPAIR — علي حسين زبير</sub>
+</p>
