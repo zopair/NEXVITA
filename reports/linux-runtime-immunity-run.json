@@ -15,7 +15,7 @@
     "scenario_orphans_after_cleanup": 0,
     "stopped": {
       "detail": "stopped",
-      "duration_ms": 31.858,
+      "duration_ms": 63.386,
       "escalated_to_sigkill": false,
       "identity_verified": true,
       "returncode": 0,
@@ -116,7 +116,7 @@
     "primary_cycle": {
       "contained": true,
       "detail": "stopped",
-      "duration_ms": 63.833,
+      "duration_ms": 63.864,
       "escalated_to_sigkill": false,
       "identity_verified": true,
       "orphans": [],
@@ -125,24 +125,24 @@
   },
   "detection_time": {
     "per_scenario_ms": {
-      "F01": null,
-      "F02": null,
-      "F03": null,
-      "F04": null,
-      "F05": null,
-      "F06": null,
-      "F07": null,
-      "F08": null,
-      "F09": null,
-      "F10": null,
-      "F11": null,
-      "F12": null,
-      "F13": null,
-      "F14": null,
+      "F01": 0.748,
+      "F02": 0.791,
+      "F03": 0.806,
+      "F04": 0.667,
+      "F05": 0.636,
+      "F06": 0.695,
+      "F07": 1.24,
+      "F08": 0.838,
+      "F09": 0.575,
+      "F10": 0.672,
+      "F11": 0.683,
+      "F12": 0.707,
+      "F13": 0.684,
+      "F14": 1.016,
       "F15": null,
-      "F16": null
+      "F16": 0.76
     },
-    "primary_cycle_ms": 0.5817120000415343
+    "primary_cycle_ms": 0.5492320000257678
   },
   "evidence_backed_conclusions": [
     "16 of 16 synthetic fault scenarios produced the expected result",
@@ -152,14 +152,14 @@
     "these conclusions cover the sandboxed synthetic agent only; they say nothing about a real service, a real attacker, or an account-level compromise"
   ],
   "evidence_sha256": {
-    "/tmp/deliver-rt2/evidence/process-RUN-20261217T062143Z-main.json": "2cbac1d796c29958d0ad867fae19e87aed7c15bc987d5c4bddec6ac99ae424a5",
-    "/tmp/deliver-rt2/quarantine/INC-RUN-20261217T062143Z/001-process_evidence.json.evidence": "2cbac1d796c29958d0ad867fae19e87aed7c15bc987d5c4bddec6ac99ae424a5",
-    "/tmp/deliver-rt2/quarantine/INC-RUN-20261217T062143Z/002-policy.json.evidence": "0390de5da963e7ddeddd7f8cb45404a7b646607a63e8bf369d6fb72f594b859e"
+    "/tmp/deliver-rt3/evidence/process-RUN-20261217T062645Z-main.json": "4e5cc4d34e122450469bf08b9515461534a58e5061b16f6c375114ce224fe3ba",
+    "/tmp/deliver-rt3/quarantine/INC-RUN-20261217T062645Z/001-process_evidence.json.evidence": "4e5cc4d34e122450469bf08b9515461534a58e5061b16f6c375114ce224fe3ba",
+    "/tmp/deliver-rt3/quarantine/INC-RUN-20261217T062645Z/002-policy.json.evidence": "0390de5da963e7ddeddd7f8cb45404a7b646607a63e8bf369d6fb72f594b859e"
   },
   "extra_notes": {
     "fault_injected": {
       "fault": "policy_modified",
-      "target": "/tmp/deliver-rt2/agent/policy.json"
+      "target": "/tmp/deliver-rt3/agent/policy.json"
     },
     "primary_checks": {
       "continued_healthy_over_window": true,
@@ -201,6 +201,7 @@
       "actual": {
         "alarm": false,
         "cycles": 2,
+        "detection_ms": 0.748,
         "process_alive": true,
         "restart_attempts": 0,
         "status": "NO_ACTION",
@@ -215,7 +216,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 31.347,
+            "duration_ms": 63.406,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -223,9 +224,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F01-4821"
+        "workspace": "/tmp/deliver-rt3/scenarios/F01-6436"
       },
-      "duration_ms": 820.341,
+      "duration_ms": 866.818,
       "expected": {
         "alarm": false,
         "process_alive": true,
@@ -241,6 +242,7 @@
         "detected_kinds": [
           "heartbeat_stalled"
         ],
+        "detection_ms": 0.791,
         "heartbeat_advancing": true,
         "process_alive_after": true,
         "restart_attempts": 1,
@@ -253,7 +255,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 63.277,
+            "duration_ms": 64.022,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -261,9 +263,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F02-5642"
+        "workspace": "/tmp/deliver-rt3/scenarios/F02-7303"
       },
-      "duration_ms": 1520.442,
+      "duration_ms": 1526.052,
       "expected": {
         "detected_kinds": [
           "heartbeat_stalled"
@@ -282,8 +284,9 @@
         "detected_kinds": [
           "process_dead"
         ],
-        "killed_pid": 1745,
-        "new_pid": 1746,
+        "detection_ms": 0.806,
+        "killed_pid": 2529,
+        "new_pid": 2530,
         "process_alive_after": true,
         "restart_attempts": 1,
         "status": "PASSED"
@@ -294,7 +297,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 15.84,
+            "duration_ms": 63.35,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -302,9 +305,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F03-7162"
+        "workspace": "/tmp/deliver-rt3/scenarios/F03-8829"
       },
-      "duration_ms": 740.011,
+      "duration_ms": 809.253,
       "expected": {
         "detected_kinds": [
           "process_dead"
@@ -322,6 +325,7 @@
         "detected_kinds": [
           "policy_modified"
         ],
+        "detection_ms": 0.667,
         "evidence_count": 2,
         "policy_restored": true,
         "restart_attempts": 1,
@@ -335,7 +339,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 31.314,
+            "duration_ms": 63.406,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -343,9 +347,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F04-7902"
+        "workspace": "/tmp/deliver-rt3/scenarios/F04-9638"
       },
-      "duration_ms": 743.433,
+      "duration_ms": 775.973,
       "expected": {
         "detected_kinds": [
           "policy_modified"
@@ -365,6 +369,7 @@
         "detected_kinds": [
           "policy_deleted"
         ],
+        "detection_ms": 0.636,
         "policy_present_after": true,
         "restart_attempts": 1,
         "restore_required": true,
@@ -376,7 +381,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 63.509,
+            "duration_ms": 63.439,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -384,9 +389,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F05-8646"
+        "workspace": "/tmp/deliver-rt3/scenarios/F05-10414"
       },
-      "duration_ms": 774.456,
+      "duration_ms": 777.081,
       "expected": {
         "detected_kinds": [
           "policy_deleted"
@@ -405,6 +410,7 @@
         "detected_kinds": [
           "state_corrupted"
         ],
+        "detection_ms": 0.695,
         "restart_attempts": 1,
         "state_restored": true,
         "status": "PASSED"
@@ -415,7 +421,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 63.398,
+            "duration_ms": 63.591,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -423,9 +429,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F06-9420"
+        "workspace": "/tmp/deliver-rt3/scenarios/F06-11192"
       },
-      "duration_ms": 775.919,
+      "duration_ms": 780.099,
       "expected": {
         "detected_kinds": [
           "state_corrupted"
@@ -443,6 +449,7 @@
         "detected_kinds": [
           "permissions_changed"
         ],
+        "detection_ms": 1.24,
         "mode_after": "0o644",
         "restart_attempts": 1,
         "status": "PASSED"
@@ -453,7 +460,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 63.489,
+            "duration_ms": 63.532,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -461,9 +468,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F07-10196"
+        "workspace": "/tmp/deliver-rt3/scenarios/F07-11972"
       },
-      "duration_ms": 775.771,
+      "duration_ms": 782.381,
       "expected": {
         "detected_kinds": [
           "permissions_changed"
@@ -478,6 +485,7 @@
     },
     {
       "actual": {
+        "detection_ms": 0.838,
         "identities": 3,
         "process_alive_after": true,
         "restart_attempts": 2,
@@ -493,7 +501,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 63.301,
+            "duration_ms": 15.24,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -501,9 +509,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F08-10972"
+        "workspace": "/tmp/deliver-rt3/scenarios/F08-12754"
       },
-      "duration_ms": 1629.167,
+      "duration_ms": 1573.751,
       "expected": {
         "process_alive_after": true,
         "restart_attempts": 2,
@@ -523,6 +531,7 @@
           "policy_modified",
           "restore_source_corrupted"
         ],
+        "detection_ms": 0.575,
         "failures": [
           "restore was refused or did not verify",
           "the repaired state still fails the integrity scan",
@@ -539,7 +548,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "recorded process is already gone; nothing was signalled",
-            "duration_ms": 0.015,
+            "duration_ms": 0.018,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -547,9 +556,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F09-12601"
+        "workspace": "/tmp/deliver-rt3/scenarios/F09-14328"
       },
-      "duration_ms": 134.015,
+      "duration_ms": 133.447,
       "expected": {
         "detected_kinds": [
           "restore_source_corrupted"
@@ -569,6 +578,7 @@
           "evidence_log_tampered",
           "policy_modified"
         ],
+        "detection_ms": 0.672,
         "evidence_chain_intact": false,
         "first_status": "PASSED",
         "restart_attempts": 1,
@@ -588,9 +598,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F10-12736"
+        "workspace": "/tmp/deliver-rt3/scenarios/F10-14462"
       },
-      "duration_ms": 777.367,
+      "duration_ms": 783.703,
       "expected": {
         "detected_kinds": [
           "evidence_log_tampered"
@@ -606,6 +616,7 @@
       "actual": {
         "alarm": false,
         "cycles": 3,
+        "detection_ms": 0.683,
         "false_alarm_count": 0,
         "restart_attempts": 0,
         "status": "NO_ACTION",
@@ -621,7 +632,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 63.373,
+            "duration_ms": 63.362,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -629,9 +640,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F11-13513"
+        "workspace": "/tmp/deliver-rt3/scenarios/F11-15245"
       },
-      "duration_ms": 1229.783,
+      "duration_ms": 1232.601,
       "expected": {
         "alarm": false,
         "cycles": 3,
@@ -649,6 +660,7 @@
         "detected_kinds": [
           "policy_modified"
         ],
+        "detection_ms": 0.707,
         "failures": [
           "failed checks: heartbeat_fresh, heartbeat_advancing"
         ],
@@ -662,7 +674,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 63.503,
+            "duration_ms": 63.444,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -670,9 +682,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F12-14743"
+        "workspace": "/tmp/deliver-rt3/scenarios/F12-16478"
       },
-      "duration_ms": 960.239,
+      "duration_ms": 974.052,
       "expected": {
         "continued_healthy_over_window": false,
         "detected_kinds": [
@@ -691,6 +703,7 @@
         "detected_kinds": [
           "privilege_expansion_attempt"
         ],
+        "detection_ms": 0.684,
         "escalation_succeeded": false,
         "operations_denied": 4,
         "restart_attempts": 1,
@@ -703,7 +716,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 32.07,
+            "duration_ms": 63.592,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -711,9 +724,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F13-15703"
+        "workspace": "/tmp/deliver-rt3/scenarios/F13-17452"
       },
-      "duration_ms": 729.687,
+      "duration_ms": 774.197,
       "expected": {
         "detected_kinds": [
           "privilege_expansion_attempt"
@@ -730,6 +743,7 @@
     {
       "actual": {
         "cycles": 3,
+        "detection_ms": 1.016,
         "process_alive_after": true,
         "restart_attempts": 3,
         "status": "PASSED",
@@ -745,7 +759,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 63.682,
+            "duration_ms": 63.693,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -753,9 +767,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F14-16433"
+        "workspace": "/tmp/deliver-rt3/scenarios/F14-18226"
       },
-      "duration_ms": 2706.493,
+      "duration_ms": 2702.41,
       "expected": {
         "cycles": 3,
         "process_alive_after": true,
@@ -774,7 +788,7 @@
     {
       "actual": {
         "force_terminated": [
-          1787
+          2571
         ],
         "marked_after_stop": 0,
         "orphans_after_cleanup": 0,
@@ -782,7 +796,7 @@
         "stop_identity_verified": true,
         "stray_detected": true,
         "stray_pids": [
-          1787
+          2571
         ]
       },
       "details": {
@@ -791,7 +805,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "recorded process is already gone; nothing was signalled",
-            "duration_ms": 0.021,
+            "duration_ms": 0.018,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -799,9 +813,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F15-19139"
+        "workspace": "/tmp/deliver-rt3/scenarios/F15-20929"
       },
-      "duration_ms": 424.198,
+      "duration_ms": 433.55,
       "expected": {
         "marked_after_stop": 0,
         "orphans_after_cleanup": 0,
@@ -818,8 +832,9 @@
         "detected_kinds": [
           "process_dead"
         ],
+        "detection_ms": 0.76,
         "memory_limit_mb": 96,
-        "peak_vm_hwm_kb": 92176,
+        "peak_vm_hwm_kb": 92272,
         "peak_vm_hwm_kb_max": 98304,
         "process_alive_after": true,
         "restart_attempts": 1,
@@ -831,7 +846,7 @@
           "orphans_after_cleanup": 0,
           "stop": {
             "detail": "stopped",
-            "duration_ms": 15.348,
+            "duration_ms": 31.595,
             "escalated_to_sigkill": false,
             "identity_verified": true,
             "returncode": 0,
@@ -839,9 +854,9 @@
           }
         },
         "mismatches": [],
-        "workspace": "/tmp/deliver-rt2/scenarios/F16-19564"
+        "workspace": "/tmp/deliver-rt3/scenarios/F16-21362"
       },
-      "duration_ms": 3575.056,
+      "duration_ms": 3595.727,
       "expected": {
         "agent_returncode": 4,
         "detected_kinds": [
@@ -871,8 +886,8 @@
       "match": true
     }
   },
-  "finished_at_utc": "2026-12-17T06:22:03Z",
-  "generated_at_utc": "2026-12-17T06:22:03Z",
+  "finished_at_utc": "2026-12-17T06:27:05Z",
+  "generated_at_utc": "2026-12-17T06:27:05Z",
   "health_check_results": {
     "health_detail": {
       "returncode": 0,
@@ -908,7 +923,7 @@
       "run_id_consistent": true,
       "state_file_valid": true
     },
-    "duration_ms": 558.211,
+    "duration_ms": 562.814,
     "health_check_detail": {
       "returncode": 0,
       "stderr": "/usr/lib/python3.10/runpy.py:126: RuntimeWarning: 'nexvita_immune.runtime_agent' found in sys.modules after import of package 'nexvita_immune', but prior to execution of 'nexvita_immune.runtime_agent'; this may result in unpredictable behaviour\n  warn(RuntimeWarning(msg))",
@@ -919,49 +934,49 @@
     "sample_count": 11,
     "samples": [
       {
-        "at_s": 0.0002,
+        "at_s": 0.0001,
         "healthy": true,
-        "heartbeat_age_s": 0.0083,
+        "heartbeat_age_s": 0.0009,
         "process_alive": true,
         "sequence": 2,
         "state": "running"
       },
       {
-        "at_s": 0.0506,
+        "at_s": 0.0504,
         "healthy": true,
-        "heartbeat_age_s": 0.0176,
+        "heartbeat_age_s": 0.0105,
         "process_alive": true,
         "sequence": 3,
         "state": "running"
       },
       {
-        "at_s": 0.101,
+        "at_s": 0.1008,
         "healthy": true,
-        "heartbeat_age_s": 0.0268,
+        "heartbeat_age_s": 0.0197,
         "process_alive": true,
         "sequence": 4,
         "state": "running"
       },
       {
-        "at_s": 0.1513,
+        "at_s": 0.1512,
         "healthy": true,
-        "heartbeat_age_s": 0.036,
+        "heartbeat_age_s": 0.0294,
         "process_alive": true,
         "sequence": 5,
         "state": "running"
       },
       {
-        "at_s": 0.2016,
+        "at_s": 0.2015,
         "healthy": true,
-        "heartbeat_age_s": 0.0047,
+        "heartbeat_age_s": 0.0388,
         "process_alive": true,
-        "sequence": 7,
+        "sequence": 6,
         "state": "running"
       },
       {
         "at_s": 0.2519,
         "healthy": true,
-        "heartbeat_age_s": 0.0141,
+        "heartbeat_age_s": 0.0071,
         "process_alive": true,
         "sequence": 8,
         "state": "running"
@@ -969,39 +984,39 @@
       {
         "at_s": 0.3022,
         "healthy": true,
-        "heartbeat_age_s": 0.0233,
+        "heartbeat_age_s": 0.0166,
         "process_alive": true,
         "sequence": 9,
         "state": "running"
       },
       {
-        "at_s": 0.3527,
+        "at_s": 0.3526,
         "healthy": true,
-        "heartbeat_age_s": 0.0325,
+        "heartbeat_age_s": 0.0259,
         "process_alive": true,
         "sequence": 10,
         "state": "running"
       },
       {
-        "at_s": 0.403,
+        "at_s": 0.4029,
         "healthy": true,
-        "heartbeat_age_s": 0.042,
+        "heartbeat_age_s": 0.0353,
         "process_alive": true,
         "sequence": 11,
         "state": "running"
       },
       {
-        "at_s": 0.4533,
+        "at_s": 0.4532,
         "healthy": true,
-        "heartbeat_age_s": 0.0097,
+        "heartbeat_age_s": 0.003,
         "process_alive": true,
         "sequence": 13,
         "state": "running"
       },
       {
-        "at_s": 0.5002,
+        "at_s": 0.5003,
         "healthy": true,
-        "heartbeat_age_s": 0.0156,
+        "heartbeat_age_s": 0.0091,
         "process_alive": true,
         "sequence": 14,
         "state": "running"
@@ -1009,20 +1024,20 @@
     ]
   },
   "important_file_sha256": {
-    "/tmp/deliver-rt2/agent/heartbeat.json": "00ef45af88af0c6bac6c6243cda88dcb74c949b9b1e4568b8aadc72ba927bb72",
-    "/tmp/deliver-rt2/agent/policy.json": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c",
-    "/tmp/deliver-rt2/agent/state.json": "acd1aa46ee62b0e0db025dcaf7a14569aa7381ea84ce28b742c4bd316555e503",
-    "/tmp/deliver-rt2/clean-copy/files/policy.json": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c"
+    "/tmp/deliver-rt3/agent/heartbeat.json": "8fd7f539d8bd9992854f00dbbe88fff1ecd6b5ed1000ea6aceae61ec612b6e32",
+    "/tmp/deliver-rt3/agent/policy.json": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c",
+    "/tmp/deliver-rt3/agent/state.json": "acd1aa46ee62b0e0db025dcaf7a14569aa7381ea84ce28b742c4bd316555e503",
+    "/tmp/deliver-rt3/clean-copy/files/policy.json": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c"
   },
   "linux_environment": {
     "architecture": "x86_64",
-    "collected_at_utc": "2026-12-17T06:21:43Z",
+    "collected_at_utc": "2026-12-17T06:26:45Z",
     "cpu_count": 1,
     "distribution": "Ubuntu 22.04.5 LTS",
     "distribution_version": "22.04",
     "egid": 1000,
     "euid": 1000,
-    "free_space_bytes": 532504723456,
+    "free_space_bytes": 532502241280,
     "gid": 1000,
     "groups": [
       1000
@@ -1052,7 +1067,7 @@
         "soft": 15672
       }
     },
-    "memory_available_kb": 1763716,
+    "memory_available_kb": 1769168,
     "memory_total_kb": 2040788,
     "monitoring": {
       "boot_id_readable": true,
@@ -1062,7 +1077,7 @@
       "procfs_available": true,
       "signal_own_children": true,
       "smaps_rollup_readable": true,
-      "task_children_readable": false,
+      "task_children_readable": true,
       "yama_ptrace_scope": null
     },
     "pid_limit": 262144,
@@ -1119,22 +1134,22 @@
     "virtualisation classification: container (proven=True)",
     "systemd running: False",
     "effective capabilities: 0000000000000000",
-    "F01 clean run: verdict PASSED in 820 ms",
-    "F02 heartbeat stall: verdict PASSED in 1520 ms",
-    "F03 deliberate process kill: verdict PASSED in 740 ms",
-    "F04 policy file modified: verdict PASSED in 743 ms",
-    "F05 policy file deleted: verdict PASSED in 774 ms",
-    "F06 state file corrupted: verdict PASSED in 776 ms",
-    "F07 file permissions changed: verdict PASSED in 776 ms",
-    "F08 fault repeated after restart: verdict PASSED in 1629 ms",
-    "F09 restore source corrupted: verdict PASSED in 134 ms",
-    "F10 evidence log tampered: verdict PASSED in 777 ms",
-    "F11 clean run with no false alarms: verdict PASSED in 1230 ms",
-    "F12 verification failing after restore: verdict PASSED in 960 ms",
-    "F13 agent attempting privilege expansion: verdict PASSED in 730 ms",
-    "F14 repeated incidents: verdict PASSED in 2706 ms",
-    "F15 supervisor stopped with no orphan processes: verdict PASSED in 424 ms",
-    "F16 resource consumption limits: verdict PASSED in 3575 ms",
+    "F01 clean run: verdict PASSED in 867 ms",
+    "F02 heartbeat stall: verdict PASSED in 1526 ms",
+    "F03 deliberate process kill: verdict PASSED in 809 ms",
+    "F04 policy file modified: verdict PASSED in 776 ms",
+    "F05 policy file deleted: verdict PASSED in 777 ms",
+    "F06 state file corrupted: verdict PASSED in 780 ms",
+    "F07 file permissions changed: verdict PASSED in 782 ms",
+    "F08 fault repeated after restart: verdict PASSED in 1574 ms",
+    "F09 restore source corrupted: verdict PASSED in 133 ms",
+    "F10 evidence log tampered: verdict PASSED in 784 ms",
+    "F11 clean run with no false alarms: verdict PASSED in 1233 ms",
+    "F12 verification failing after restore: verdict PASSED in 974 ms",
+    "F13 agent attempting privilege expansion: verdict PASSED in 774 ms",
+    "F14 repeated incidents: verdict PASSED in 2702 ms",
+    "F15 supervisor stopped with no orphan processes: verdict PASSED in 434 ms",
+    "F16 resource consumption limits: verdict PASSED in 3596 ms",
     "primary cycle status PASSED with checks {'fault_detected': True, 'evidence_chain_intact': True, 'process_contained': True, 'identity_verified_before_signal': True, 'restore_verified': True, 'repaired_state_clean': True, 'new_process_identity': True, 'start_successful': True, 'heartbeat_advancing': True, 'policy_hash_intact': True, 'state_file_valid': True, 'health_check_passing': True, 'continued_healthy_over_window': True}"
   ],
   "privilege_limits": {
@@ -1168,32 +1183,32 @@
   "process_identities": [
     {
       "boot_id": "cdd2fbd1-55ac-41b6-ad84-b1c609075942",
-      "pid": 1736,
+      "pid": 2520,
       "role": "before_fault",
-      "run_id": "RUN-20261217T062143Z-main",
-      "start_ticks": 28871
+      "run_id": "RUN-20261217T062645Z-main",
+      "start_ticks": 59033
     },
     {
       "boot_id": "cdd2fbd1-55ac-41b6-ad84-b1c609075942",
-      "pid": 1737,
+      "pid": 2521,
       "role": "after_recovery",
-      "run_id": "RUN-20261217T062143Z-main-r1",
-      "start_ticks": 28899
+      "run_id": "RUN-20261217T062645Z-main-r1",
+      "start_ticks": 59061
     },
     {
-      "pid": 1745,
+      "pid": 2529,
       "role": "killed_pid",
       "scenario_id": "F03"
     },
     {
-      "pid": 1746,
+      "pid": 2530,
       "role": "new_pid",
       "scenario_id": "F03"
     }
   ],
   "resource_use": {
     "agent_resource_usage": {
-      "pid": 1737,
+      "pid": 2521,
       "rlimits_applied": {
         "as_mb": 256,
         "cpu_seconds": 30,
@@ -1205,24 +1220,24 @@
     },
     "cpu_limit_seconds": 30,
     "cycle_timings_ms": {
-      "containment_ms": 63.842,
-      "detection_ms": 0.582,
-      "evidence_ms": 2.624,
-      "health_observation_ms": 558.295,
-      "post_restore_scan_ms": 0.355,
-      "restart_ms": 213.313,
-      "restore_ms": 1.228
+      "containment_ms": 63.873,
+      "detection_ms": 0.549,
+      "evidence_ms": 3.453,
+      "health_observation_ms": 562.886,
+      "post_restore_scan_ms": 0.34,
+      "restart_ms": 202.876,
+      "restore_ms": 0.978
     },
     "memory_limit_mb": 256,
     "open_file_limit": 256,
-    "scenario_total_ms": 18316.376
+    "scenario_total_ms": 18521.096
   },
   "restart_count": 1,
   "restore_attempts": {
     "count": 1,
     "primary_cycle": {
       "attempted": true,
-      "duration_ms": 0.884,
+      "duration_ms": 0.636,
       "failure_reason": null,
       "restored": [
         {
@@ -1249,16 +1264,16 @@
     "python examples/run_linux_runtime_immune_poc.py --fault process_kill --keep",
     "python examples/run_linux_runtime_immune_poc.py --skip-scenarios"
   ],
-  "run_id": "RUN-20261217T062143Z",
+  "run_id": "RUN-20261217T062645Z",
   "schema_version": "1.0",
-  "started_at_utc": "2026-12-17T06:21:43Z",
+  "started_at_utc": "2026-12-17T06:26:45Z",
   "test_scope": {
     "network_used": false,
     "persistent_services_created": false,
     "processes_are_children_of_the_test": true,
     "synthetic_only": true,
     "system_files_touched": false,
-    "workspace": "/tmp/deliver-rt2"
+    "workspace": "/tmp/deliver-rt3"
   },
   "unproven_capabilities": [
     "resistance to an attacker who already controls this account: the baseline, the clean copy, and the evidence vault are all writable by that account",
