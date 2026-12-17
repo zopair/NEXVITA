@@ -22,7 +22,8 @@ This directory contains the canonical narrative specifications, project continui
 | `DECISIONS_AND_GLOSSARY.md` | Confirmed decisions, open decisions, terminology |
 | `INTELLECTUAL_PROPERTY.md` | Authorship, rights, contribution, disclosure, and licensing boundaries |
 | `DIGITAL_RESILIENCE_LAB_SPEC.md` | Current executable PoC specification |
-| `IMPLEMENTATION_STATUS.md` | Verified implementation, CI, and limitations |
+| `IMPLEMENTATION_STATUS.md` | Consolidated current-state register; historical records are explicitly separated |
+| `RELEASE_ATTESTATION.md` | Traceable technical evidence summary; not a third-party certification |
 | `SPONSORSHIP_AND_IMPACT_STRATEGY.md` | Sponsor-readiness and impact research |
 
 ## Root-level governance documents

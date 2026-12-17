@@ -60,7 +60,18 @@ Before commercial adoption, filing, or investment in the mark:
 
 Do not state that the NEXVITA name is globally exclusive or legally cleared.
 
-## 8. Evidence of authorship and development
+## 8. Preliminary name-screening leads — not clearance
+
+A prior repository screening dated 2026-11-30 recorded the following third-party registry leads for NEXVITA/NexVita wording:
+
+- U.S. application serial 99743502, reported in a third-party record under pharmaceutical goods (Class 5): [USPTO.report record](https://uspto.report/TM/99743502/APP20260403142859/).
+- UK application UK00004317730, reported in a third-party summary for medical apparatus (Class 10): [TrademarkElite record](https://www.trademarkelite.com/uk/trademark/trademark-detail/UK00004317730/NexVita).
+
+These are historical screening leads from third-party summaries. Their current status, owner, scope, and legal relevance have not been independently confirmed in this release. They do not establish that the software/research use is available, conflicting, or cleared in any jurisdiction.
+
+Before commercial adoption or filing, search official national registers and WIPO for exact, phonetic, and similar marks in the intended markets, and obtain qualified trademark advice.
+
+## 9. Evidence of authorship and development
 
 For provenance and continuity, preserve:
 - dated Git commits, branches, and release tags;
@@ -72,7 +83,7 @@ For provenance and continuity, preserve:
 
 A Git history is useful provenance evidence; it is not, by itself, conclusive legal proof of authorship, ownership, or identity.
 
-## 9. Formal legal review
+## 10. Formal legal review
 
 For formal copyright registration, patent strategy, trademark clearance, licensing, or commercial agreements, obtain advice from a qualified IP professional in the relevant jurisdiction. This repository notice is not a substitute for that review.
 
