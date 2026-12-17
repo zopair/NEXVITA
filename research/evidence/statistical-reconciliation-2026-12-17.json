@@ -1,0 +1,258 @@
+{
+  "bundle_archive": "research/evidence/portable-runtime-validation-2026-12-17.tar.gz",
+  "bundle_sha256_after": "37930d5f36a70c80954b7f98e78cbe97e21e536ee2d4143798bedf1d663713f6",
+  "bundle_sha256_before": "37930d5f36a70c80954b7f98e78cbe97e21e536ee2d4143798bedf1d663713f6",
+  "bundle_unchanged": true,
+  "bundles": [
+    {
+      "bundle": "20261217T074049Z-0ece6d1d",
+      "checks": "21/21",
+      "events": 1225,
+      "incidents": 150,
+      "manifest_sha256": "2dcd79ffeb4c387593dbd601345ef02abb1c6b54e3f2451b91bad61ebe00a1ab",
+      "metrics_totals": {
+        "attempts": 150,
+        "clean_trials": 25,
+        "cleanup_failures": 0,
+        "failures": 0,
+        "false_alarm_rate": 0.0,
+        "false_alarms": 0,
+        "fault_trials": 125,
+        "incidents": 150,
+        "scenarios": 6,
+        "success_rate": 1.0,
+        "success_rate_ci95": {
+          "high": 1.0,
+          "low": 0.97503,
+          "method": "Wilson score interval, 95%",
+          "point": 1.0
+        },
+        "successes": 150,
+        "wall_seconds": 78.453
+      },
+      "verified": true
+    },
+    {
+      "bundle": "20261217T074211Z-62ff0f5e",
+      "checks": "21/21",
+      "events": 1125,
+      "incidents": 125,
+      "manifest_sha256": "a70bbe00e2e1354208066c82f7520a385e9f240c9adf869e2d44028ba6117350",
+      "metrics_totals": {
+        "attempts": 125,
+        "clean_trials": 0,
+        "cleanup_failures": 0,
+        "failures": 0,
+        "false_alarm_rate": null,
+        "false_alarms": 0,
+        "fault_trials": 125,
+        "incidents": 125,
+        "scenarios": 5,
+        "success_rate": 1.0,
+        "success_rate_ci95": {
+          "high": 1.0,
+          "low": 0.970185,
+          "method": "Wilson score interval, 95%",
+          "point": 1.0
+        },
+        "successes": 125,
+        "wall_seconds": 63.041
+      },
+      "verified": true
+    },
+    {
+      "bundle": "20261217T074315Z-1c518570",
+      "checks": "21/21",
+      "events": 1325,
+      "incidents": 150,
+      "manifest_sha256": "34e29d41715ebf367117c99b4058d8f4242eab681074e6974954d4f72fb05569",
+      "metrics_totals": {
+        "attempts": 125,
+        "clean_trials": 0,
+        "cleanup_failures": 0,
+        "failures": 0,
+        "false_alarm_rate": null,
+        "false_alarms": 0,
+        "fault_trials": 100,
+        "incidents": 150,
+        "scenarios": 5,
+        "success_rate": 1.0,
+        "success_rate_ci95": {
+          "high": 1.0,
+          "low": 0.970185,
+          "method": "Wilson score interval, 95%",
+          "point": 1.0
+        },
+        "successes": 125,
+        "wall_seconds": 58.681
+      },
+      "verified": true
+    },
+    {
+      "bundle": "20261217T074600Z-c4b568c9",
+      "checks": "21/21",
+      "events": 750,
+      "incidents": 90,
+      "manifest_sha256": "0060e08ca99b67c5a388e5dec9442bdc4cf33b64997cdcb7bcd57e1eb509dbf1",
+      "metrics_totals": {
+        "attempts": 75,
+        "clean_trials": 15,
+        "cleanup_failures": 0,
+        "failures": 0,
+        "false_alarm_rate": 0.0,
+        "false_alarms": 0,
+        "fault_trials": 45,
+        "incidents": 90,
+        "scenarios": 5,
+        "success_rate": 1.0,
+        "success_rate_ci95": {
+          "high": 1.0,
+          "low": 0.951276,
+          "method": "Wilson score interval, 95%",
+          "point": 1.0
+        },
+        "successes": 75,
+        "wall_seconds": 74.26
+      },
+      "verified": true
+    }
+  ],
+  "commit_sha": "4259ee5426421c6ea17a97a4430d052d30b6c4df",
+  "counts": {
+    "capability_refusal_trials": 15,
+    "clean_incidents": 40,
+    "clean_trials": 40,
+    "cleanup_trials": 25,
+    "detected_incidents": 475,
+    "duplicate_incident_ids": 0,
+    "false_alarms_on_clean": 0,
+    "fault_incidents": 475,
+    "fault_trials": 395,
+    "h12_incidents_per_trial": {
+      "3": 25
+    },
+    "h18_incidents_per_trial": {
+      "3": 15
+    },
+    "incidents_per_trial_distribution": {
+      "0": 40,
+      "1": 395,
+      "3": 40
+    },
+    "multi_incident_trials": 40,
+    "total_incidents": 515,
+    "total_trials": 475,
+    "trials_per_scenario": {
+      "H01": 25,
+      "H02": 25,
+      "H03": 25,
+      "H04": 25,
+      "H05": 25,
+      "H06": 25,
+      "H07": 25,
+      "H08": 25,
+      "H09": 25,
+      "H10": 25,
+      "H11": 25,
+      "H12": 25,
+      "H13": 25,
+      "H14": 25,
+      "H15": 25,
+      "H16": 25,
+      "H17": 15,
+      "H18": 15,
+      "H19": 15,
+      "H20": 15,
+      "H21": 15
+    },
+    "undetected_incidents": 0,
+    "unique_incident_ids": 515
+  },
+  "definitions": {
+    "incident": "one immunity cycle with its own Incident ID; a trial may contain more than one",
+    "trial": "one independent run of one scenario: its own workspace, its own child process, its own Run ID"
+  },
+  "derived_from": "raw evidence only; no number in this file was read from a Markdown report",
+  "document": "Statistical reconciliation, NEXVITA Linux Host Operational Immunity Experiment v1",
+  "generated_at_utc": "2026-12-17T08:05:00Z",
+  "hypothesis": {
+    "actual_fault_incidents": 475,
+    "actual_fault_trials": 395,
+    "fault_incidents_held": false,
+    "fault_trials_held": true,
+    "reason_if_not_held": "H18 contributes two extra incidents per trial (15 trials, 30 extra), but H12 also runs three fault cycles per trial (25 trials, 50 extra), which the hypothesis did not count",
+    "stated": "Fault Trials = 475-40-25-15 = 395; Fault Incidents = 395 + 15x2 = 425"
+  },
+  "latency": {
+    "incident_level": {
+      "ci95_cluster_bootstrap": {
+        "ci95": [
+          0.660446,
+          0.692497
+        ],
+        "clusters": 395,
+        "method": "cluster bootstrap over Trial IDs, 10 000 resamples, seed 20261217"
+      },
+      "definition": "detection time of every fault incident, extracted from its own detect event",
+      "eligible": 475,
+      "independence_note": "incidents inside one trial are not independent; the cluster bootstrap treats the trial as the sampling unit",
+      "missing": 0,
+      "statistics": {
+        "ci95_normal": [
+          0.659979,
+          0.692581
+        ],
+        "max": 2.091,
+        "mean": 0.67628,
+        "median": 0.634,
+        "min": 0.481,
+        "n": 475,
+        "stdev": 0.18126
+      },
+      "values": 475
+    },
+    "published": {
+      "ci": [
+        0.783,
+        0.844
+      ],
+      "max": 1.832,
+      "mean": 0.813,
+      "median": 0.771,
+      "min": 0.625,
+      "n": 425,
+      "stdev": 0.175
+    },
+    "published_reproduced": {
+      "ci_matches_incident_level": false,
+      "mean_matches_incident_level": false,
+      "n_matches_any_set": false
+    },
+    "trial_level": {
+      "definition": "detection time of the first fault incident in each fault trial; one independent sample per trial",
+      "eligible": 395,
+      "missing": 0,
+      "statistics": {
+        "ci95_normal": [
+          0.633082,
+          0.662158
+        ],
+        "max": 1.692,
+        "mean": 0.64762,
+        "median": 0.615,
+        "min": 0.481,
+        "n": 395,
+        "stdev": 0.14742
+      },
+      "values": 395
+    }
+  },
+  "remaining_limits": [
+    "the published n=425 labelled the detection sample as fault trials; the evidence shows 395 fault trials and 475 fault incidents",
+    "the published mean and interval came from one bundle's metrics (H01-H06), not from the whole campaign",
+    "incidents inside a trial are not independent samples",
+    "detection time is measured inside the process, not end-to-end",
+    "no host data exists; nothing here is a host result"
+  ],
+  "schema_version": "1.0"
+}
