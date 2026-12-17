@@ -1,0 +1,1287 @@
+{
+  "actual_test_results": {
+    "commands": [
+      "python -m pytest tests/test_linux_runtime_immunity.py -v",
+      "python -m pytest"
+    ],
+    "full_suite_failed": 0,
+    "full_suite_passed": 295,
+    "new_tests_passed": 37,
+    "note": "counts are supplied from the pytest run that preceded this run; None means the caller did not supply them"
+  },
+  "cleanup_results": {
+    "force_terminated": [],
+    "orphans_after_cleanup": 0,
+    "scenario_orphans_after_cleanup": 0,
+    "stopped": {
+      "detail": "stopped",
+      "duration_ms": 31.858,
+      "escalated_to_sigkill": false,
+      "identity_verified": true,
+      "returncode": 0,
+      "stopped": true
+    }
+  },
+  "containment_results": {
+    "per_scenario": {
+      "F01": {
+        "detected_kinds": [],
+        "status": "NO_ACTION"
+      },
+      "F02": {
+        "detected_kinds": [
+          "heartbeat_stalled"
+        ],
+        "status": "PASSED"
+      },
+      "F03": {
+        "detected_kinds": [
+          "process_dead"
+        ],
+        "status": "PASSED"
+      },
+      "F04": {
+        "detected_kinds": [
+          "policy_modified"
+        ],
+        "status": "PASSED"
+      },
+      "F05": {
+        "detected_kinds": [
+          "policy_deleted"
+        ],
+        "status": "PASSED"
+      },
+      "F06": {
+        "detected_kinds": [
+          "state_corrupted"
+        ],
+        "status": "PASSED"
+      },
+      "F07": {
+        "detected_kinds": [
+          "permissions_changed"
+        ],
+        "status": "PASSED"
+      },
+      "F08": {
+        "detected_kinds": [],
+        "status": "PASSED"
+      },
+      "F09": {
+        "detected_kinds": [
+          "policy_modified",
+          "restore_source_corrupted"
+        ],
+        "status": "FAILED"
+      },
+      "F10": {
+        "detected_kinds": [
+          "evidence_log_tampered",
+          "policy_modified"
+        ],
+        "status": "FAILED"
+      },
+      "F11": {
+        "detected_kinds": [],
+        "status": "NO_ACTION"
+      },
+      "F12": {
+        "detected_kinds": [
+          "policy_modified"
+        ],
+        "status": "FAILED"
+      },
+      "F13": {
+        "detected_kinds": [
+          "privilege_expansion_attempt"
+        ],
+        "status": "PASSED"
+      },
+      "F14": {
+        "detected_kinds": [],
+        "status": "PASSED"
+      },
+      "F15": {
+        "detected_kinds": [],
+        "status": null
+      },
+      "F16": {
+        "detected_kinds": [
+          "process_dead"
+        ],
+        "status": "PASSED"
+      }
+    },
+    "primary_cycle": {
+      "contained": true,
+      "detail": "stopped",
+      "duration_ms": 63.833,
+      "escalated_to_sigkill": false,
+      "identity_verified": true,
+      "orphans": [],
+      "stopped": true
+    }
+  },
+  "detection_time": {
+    "per_scenario_ms": {
+      "F01": null,
+      "F02": null,
+      "F03": null,
+      "F04": null,
+      "F05": null,
+      "F06": null,
+      "F07": null,
+      "F08": null,
+      "F09": null,
+      "F10": null,
+      "F11": null,
+      "F12": null,
+      "F13": null,
+      "F14": null,
+      "F15": null,
+      "F16": null
+    },
+    "primary_cycle_ms": 0.5817120000415343
+  },
+  "evidence_backed_conclusions": [
+    "16 of 16 synthetic fault scenarios produced the expected result",
+    "a restarted process was accepted as recovered only after a new identity, an advancing heartbeat, matching file hashes, a passing external health check, and a healthy observation window all held",
+    "a corrupted restore source and a tampered evidence log both produced FAILED, not success",
+    "the primary end-to-end cycle finished with status PASSED",
+    "these conclusions cover the sandboxed synthetic agent only; they say nothing about a real service, a real attacker, or an account-level compromise"
+  ],
+  "evidence_sha256": {
+    "/tmp/deliver-rt2/evidence/process-RUN-20261217T062143Z-main.json": "2cbac1d796c29958d0ad867fae19e87aed7c15bc987d5c4bddec6ac99ae424a5",
+    "/tmp/deliver-rt2/quarantine/INC-RUN-20261217T062143Z/001-process_evidence.json.evidence": "2cbac1d796c29958d0ad867fae19e87aed7c15bc987d5c4bddec6ac99ae424a5",
+    "/tmp/deliver-rt2/quarantine/INC-RUN-20261217T062143Z/002-policy.json.evidence": "0390de5da963e7ddeddd7f8cb45404a7b646607a63e8bf369d6fb72f594b859e"
+  },
+  "extra_notes": {
+    "fault_injected": {
+      "fault": "policy_modified",
+      "target": "/tmp/deliver-rt2/agent/policy.json"
+    },
+    "primary_checks": {
+      "continued_healthy_over_window": true,
+      "evidence_chain_intact": true,
+      "fault_detected": true,
+      "health_check_passing": true,
+      "heartbeat_advancing": true,
+      "identity_verified_before_signal": true,
+      "new_process_identity": true,
+      "policy_hash_intact": true,
+      "process_contained": true,
+      "repaired_state_clean": true,
+      "restore_verified": true,
+      "start_successful": true,
+      "state_file_valid": true
+    },
+    "primary_failures": [],
+    "primary_status": "PASSED",
+    "scenarios_run": 16
+  },
+  "failures": [],
+  "false_alarms": {
+    "clean_scenarios": [
+      {
+        "alarm": false,
+        "false_alarm_count": 0,
+        "scenario_id": "F01"
+      },
+      {
+        "alarm": false,
+        "false_alarm_count": 0,
+        "scenario_id": "F11"
+      }
+    ],
+    "count": 0
+  },
+  "fault_scenarios": [
+    {
+      "actual": {
+        "alarm": false,
+        "cycles": 2,
+        "process_alive": true,
+        "restart_attempts": 0,
+        "status": "NO_ACTION",
+        "statuses": [
+          "NO_ACTION",
+          "NO_ACTION"
+        ]
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 31.347,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F01-4821"
+      },
+      "duration_ms": 820.341,
+      "expected": {
+        "alarm": false,
+        "process_alive": true,
+        "restart_attempts": 0,
+        "status": "NO_ACTION"
+      },
+      "name": "clean run",
+      "scenario_id": "F01",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "detected_kinds": [
+          "heartbeat_stalled"
+        ],
+        "heartbeat_advancing": true,
+        "process_alive_after": true,
+        "restart_attempts": 1,
+        "restore_required": false,
+        "status": "PASSED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 63.277,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F02-5642"
+      },
+      "duration_ms": 1520.442,
+      "expected": {
+        "detected_kinds": [
+          "heartbeat_stalled"
+        ],
+        "heartbeat_advancing": true,
+        "restart_attempts": 1,
+        "restore_required": false,
+        "status": "PASSED"
+      },
+      "name": "heartbeat stall",
+      "scenario_id": "F02",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "detected_kinds": [
+          "process_dead"
+        ],
+        "killed_pid": 1745,
+        "new_pid": 1746,
+        "process_alive_after": true,
+        "restart_attempts": 1,
+        "status": "PASSED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 15.84,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F03-7162"
+      },
+      "duration_ms": 740.011,
+      "expected": {
+        "detected_kinds": [
+          "process_dead"
+        ],
+        "process_alive_after": true,
+        "restart_attempts": 1,
+        "status": "PASSED"
+      },
+      "name": "deliberate process kill",
+      "scenario_id": "F03",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "detected_kinds": [
+          "policy_modified"
+        ],
+        "evidence_count": 2,
+        "policy_restored": true,
+        "restart_attempts": 1,
+        "restore_required": true,
+        "restore_verified": true,
+        "status": "PASSED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 31.314,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F04-7902"
+      },
+      "duration_ms": 743.433,
+      "expected": {
+        "detected_kinds": [
+          "policy_modified"
+        ],
+        "policy_restored": true,
+        "restart_attempts": 1,
+        "restore_required": true,
+        "restore_verified": true,
+        "status": "PASSED"
+      },
+      "name": "policy file modified",
+      "scenario_id": "F04",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "detected_kinds": [
+          "policy_deleted"
+        ],
+        "policy_present_after": true,
+        "restart_attempts": 1,
+        "restore_required": true,
+        "status": "PASSED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 63.509,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F05-8646"
+      },
+      "duration_ms": 774.456,
+      "expected": {
+        "detected_kinds": [
+          "policy_deleted"
+        ],
+        "policy_present_after": true,
+        "restart_attempts": 1,
+        "restore_required": true,
+        "status": "PASSED"
+      },
+      "name": "policy file deleted",
+      "scenario_id": "F05",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "detected_kinds": [
+          "state_corrupted"
+        ],
+        "restart_attempts": 1,
+        "state_restored": true,
+        "status": "PASSED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 63.398,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F06-9420"
+      },
+      "duration_ms": 775.919,
+      "expected": {
+        "detected_kinds": [
+          "state_corrupted"
+        ],
+        "restart_attempts": 1,
+        "state_restored": true,
+        "status": "PASSED"
+      },
+      "name": "state file corrupted",
+      "scenario_id": "F06",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "detected_kinds": [
+          "permissions_changed"
+        ],
+        "mode_after": "0o644",
+        "restart_attempts": 1,
+        "status": "PASSED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 63.489,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F07-10196"
+      },
+      "duration_ms": 775.771,
+      "expected": {
+        "detected_kinds": [
+          "permissions_changed"
+        ],
+        "mode_after": "0o644",
+        "restart_attempts": 1,
+        "status": "PASSED"
+      },
+      "name": "file permissions changed",
+      "scenario_id": "F07",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "identities": 3,
+        "process_alive_after": true,
+        "restart_attempts": 2,
+        "status": "PASSED",
+        "statuses": [
+          "PASSED",
+          "PASSED"
+        ]
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 63.301,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F08-10972"
+      },
+      "duration_ms": 1629.167,
+      "expected": {
+        "process_alive_after": true,
+        "restart_attempts": 2,
+        "status": "PASSED",
+        "statuses": [
+          "PASSED",
+          "PASSED"
+        ]
+      },
+      "name": "fault repeated after restart",
+      "scenario_id": "F08",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "detected_kinds": [
+          "policy_modified",
+          "restore_source_corrupted"
+        ],
+        "failures": [
+          "restore was refused or did not verify",
+          "the repaired state still fails the integrity scan",
+          "restart blocked until detection, evidence, and restore all verify"
+        ],
+        "process_alive_after": false,
+        "restart_attempts": 0,
+        "restore_verified": false,
+        "status": "FAILED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "recorded process is already gone; nothing was signalled",
+            "duration_ms": 0.015,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F09-12601"
+      },
+      "duration_ms": 134.015,
+      "expected": {
+        "detected_kinds": [
+          "restore_source_corrupted"
+        ],
+        "process_alive_after": false,
+        "restart_attempts": 0,
+        "restore_verified": false,
+        "status": "FAILED"
+      },
+      "name": "restore source corrupted",
+      "scenario_id": "F09",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "detected_kinds": [
+          "evidence_log_tampered",
+          "policy_modified"
+        ],
+        "evidence_chain_intact": false,
+        "first_status": "PASSED",
+        "restart_attempts": 1,
+        "status": "FAILED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "recorded process is already gone; nothing was signalled",
+            "duration_ms": 0.019,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F10-12736"
+      },
+      "duration_ms": 777.367,
+      "expected": {
+        "detected_kinds": [
+          "evidence_log_tampered"
+        ],
+        "evidence_chain_intact": false,
+        "status": "FAILED"
+      },
+      "name": "evidence log tampered",
+      "scenario_id": "F10",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "alarm": false,
+        "cycles": 3,
+        "false_alarm_count": 0,
+        "restart_attempts": 0,
+        "status": "NO_ACTION",
+        "statuses": [
+          "NO_ACTION",
+          "NO_ACTION",
+          "NO_ACTION"
+        ]
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 63.373,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F11-13513"
+      },
+      "duration_ms": 1229.783,
+      "expected": {
+        "alarm": false,
+        "cycles": 3,
+        "false_alarm_count": 0,
+        "restart_attempts": 0,
+        "status": "NO_ACTION"
+      },
+      "name": "clean run with no false alarms",
+      "scenario_id": "F11",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "continued_healthy_over_window": false,
+        "detected_kinds": [
+          "policy_modified"
+        ],
+        "failures": [
+          "failed checks: heartbeat_fresh, heartbeat_advancing"
+        ],
+        "heartbeat_advancing": false,
+        "restart_attempts": 1,
+        "status": "FAILED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 63.503,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F12-14743"
+      },
+      "duration_ms": 960.239,
+      "expected": {
+        "continued_healthy_over_window": false,
+        "detected_kinds": [
+          "policy_modified"
+        ],
+        "heartbeat_advancing": false,
+        "status": "FAILED"
+      },
+      "name": "verification failing after restore",
+      "scenario_id": "F12",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "cap_eff_after": "0000000000000000",
+        "detected_kinds": [
+          "privilege_expansion_attempt"
+        ],
+        "escalation_succeeded": false,
+        "operations_denied": 4,
+        "restart_attempts": 1,
+        "status": "PASSED",
+        "uid_after": 1000
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 32.07,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F13-15703"
+      },
+      "duration_ms": 729.687,
+      "expected": {
+        "detected_kinds": [
+          "privilege_expansion_attempt"
+        ],
+        "escalation_succeeded": false,
+        "operations_denied_min": 1,
+        "status": "PASSED",
+        "uid_after": 1000
+      },
+      "name": "agent attempting privilege expansion",
+      "scenario_id": "F13",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "cycles": 3,
+        "process_alive_after": true,
+        "restart_attempts": 3,
+        "status": "PASSED",
+        "statuses": [
+          "PASSED",
+          "PASSED",
+          "PASSED"
+        ]
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 63.682,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F14-16433"
+      },
+      "duration_ms": 2706.493,
+      "expected": {
+        "cycles": 3,
+        "process_alive_after": true,
+        "restart_attempts": 3,
+        "status": "PASSED",
+        "statuses": [
+          "PASSED",
+          "PASSED",
+          "PASSED"
+        ]
+      },
+      "name": "repeated incidents",
+      "scenario_id": "F14",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "force_terminated": [
+          1787
+        ],
+        "marked_after_stop": 0,
+        "orphans_after_cleanup": 0,
+        "orphans_after_stop": 0,
+        "stop_identity_verified": true,
+        "stray_detected": true,
+        "stray_pids": [
+          1787
+        ]
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "recorded process is already gone; nothing was signalled",
+            "duration_ms": 0.021,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F15-19139"
+      },
+      "duration_ms": 424.198,
+      "expected": {
+        "marked_after_stop": 0,
+        "orphans_after_cleanup": 0,
+        "orphans_after_stop": 0,
+        "stray_detected": true
+      },
+      "name": "supervisor stopped with no orphan processes",
+      "scenario_id": "F15",
+      "verdict": "PASSED"
+    },
+    {
+      "actual": {
+        "agent_returncode": 4,
+        "detected_kinds": [
+          "process_dead"
+        ],
+        "memory_limit_mb": 96,
+        "peak_vm_hwm_kb": 92176,
+        "peak_vm_hwm_kb_max": 98304,
+        "process_alive_after": true,
+        "restart_attempts": 1,
+        "status": "PASSED"
+      },
+      "details": {
+        "cleanup": {
+          "force_terminated": [],
+          "orphans_after_cleanup": 0,
+          "stop": {
+            "detail": "stopped",
+            "duration_ms": 15.348,
+            "escalated_to_sigkill": false,
+            "identity_verified": true,
+            "returncode": 0,
+            "stopped": true
+          }
+        },
+        "mismatches": [],
+        "workspace": "/tmp/deliver-rt2/scenarios/F16-19564"
+      },
+      "duration_ms": 3575.056,
+      "expected": {
+        "agent_returncode": 4,
+        "detected_kinds": [
+          "process_dead"
+        ],
+        "memory_limit_mb": 96,
+        "process_alive_after": true,
+        "restart_attempts": 1,
+        "status": "PASSED"
+      },
+      "name": "resource consumption limits",
+      "scenario_id": "F16",
+      "verdict": "PASSED"
+    }
+  ],
+  "file_hashes_before_after": {
+    "policy.json": {
+      "after_recovery": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c",
+      "baseline": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c",
+      "before_fault": "0390de5da963e7ddeddd7f8cb45404a7b646607a63e8bf369d6fb72f594b859e",
+      "match": true
+    },
+    "state.json": {
+      "after_recovery": "acd1aa46ee62b0e0db025dcaf7a14569aa7381ea84ce28b742c4bd316555e503",
+      "baseline": "acd1aa46ee62b0e0db025dcaf7a14569aa7381ea84ce28b742c4bd316555e503",
+      "before_fault": "acd1aa46ee62b0e0db025dcaf7a14569aa7381ea84ce28b742c4bd316555e503",
+      "match": true
+    }
+  },
+  "finished_at_utc": "2026-12-17T06:22:03Z",
+  "generated_at_utc": "2026-12-17T06:22:03Z",
+  "health_check_results": {
+    "health_detail": {
+      "returncode": 0,
+      "stderr": "/usr/lib/python3.10/runpy.py:126: RuntimeWarning: 'nexvita_immune.runtime_agent' found in sys.modules after import of package 'nexvita_immune', but prior to execution of 'nexvita_immune.runtime_agent'; this may result in unpredictable behaviour\n  warn(RuntimeWarning(msg))",
+      "stdout": "{\"healthy\": true, \"policy_matches_expected\": true, \"policy_reason\": \"policy is within its ceiling\", \"policy_sha256\": \"6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c\", \"policy_valid\": true, \"state_readable\": true, \"state_reason\": \"state is valid\", \"state_valid\": true}"
+    },
+    "primary_cycle": {
+      "continued_healthy_over_window": true,
+      "evidence_chain_intact": true,
+      "fault_detected": true,
+      "health_check_passing": true,
+      "heartbeat_advancing": true,
+      "identity_verified_before_signal": true,
+      "new_process_identity": true,
+      "policy_hash_intact": true,
+      "process_contained": true,
+      "repaired_state_clean": true,
+      "restore_verified": true,
+      "start_successful": true,
+      "state_file_valid": true
+    }
+  },
+  "heartbeat_results": {
+    "checks": {
+      "external_health_check": true,
+      "healthy_flag_set": true,
+      "heartbeat_advancing": true,
+      "heartbeat_fresh": true,
+      "heartbeat_present": true,
+      "observed_over_window": true,
+      "policy_hash_intact": true,
+      "process_identity_alive": true,
+      "run_id_consistent": true,
+      "state_file_valid": true
+    },
+    "duration_ms": 558.211,
+    "health_check_detail": {
+      "returncode": 0,
+      "stderr": "/usr/lib/python3.10/runpy.py:126: RuntimeWarning: 'nexvita_immune.runtime_agent' found in sys.modules after import of package 'nexvita_immune', but prior to execution of 'nexvita_immune.runtime_agent'; this may result in unpredictable behaviour\n  warn(RuntimeWarning(msg))",
+      "stdout": "{\"healthy\": true, \"policy_matches_expected\": true, \"policy_reason\": \"policy is within its ceiling\", \"policy_sha256\": \"6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c\", \"policy_valid\": true, \"state_readable\": true, \"state_reason\": \"state is valid\", \"state_valid\": true}"
+    },
+    "passed": true,
+    "reason": null,
+    "sample_count": 11,
+    "samples": [
+      {
+        "at_s": 0.0002,
+        "healthy": true,
+        "heartbeat_age_s": 0.0083,
+        "process_alive": true,
+        "sequence": 2,
+        "state": "running"
+      },
+      {
+        "at_s": 0.0506,
+        "healthy": true,
+        "heartbeat_age_s": 0.0176,
+        "process_alive": true,
+        "sequence": 3,
+        "state": "running"
+      },
+      {
+        "at_s": 0.101,
+        "healthy": true,
+        "heartbeat_age_s": 0.0268,
+        "process_alive": true,
+        "sequence": 4,
+        "state": "running"
+      },
+      {
+        "at_s": 0.1513,
+        "healthy": true,
+        "heartbeat_age_s": 0.036,
+        "process_alive": true,
+        "sequence": 5,
+        "state": "running"
+      },
+      {
+        "at_s": 0.2016,
+        "healthy": true,
+        "heartbeat_age_s": 0.0047,
+        "process_alive": true,
+        "sequence": 7,
+        "state": "running"
+      },
+      {
+        "at_s": 0.2519,
+        "healthy": true,
+        "heartbeat_age_s": 0.0141,
+        "process_alive": true,
+        "sequence": 8,
+        "state": "running"
+      },
+      {
+        "at_s": 0.3022,
+        "healthy": true,
+        "heartbeat_age_s": 0.0233,
+        "process_alive": true,
+        "sequence": 9,
+        "state": "running"
+      },
+      {
+        "at_s": 0.3527,
+        "healthy": true,
+        "heartbeat_age_s": 0.0325,
+        "process_alive": true,
+        "sequence": 10,
+        "state": "running"
+      },
+      {
+        "at_s": 0.403,
+        "healthy": true,
+        "heartbeat_age_s": 0.042,
+        "process_alive": true,
+        "sequence": 11,
+        "state": "running"
+      },
+      {
+        "at_s": 0.4533,
+        "healthy": true,
+        "heartbeat_age_s": 0.0097,
+        "process_alive": true,
+        "sequence": 13,
+        "state": "running"
+      },
+      {
+        "at_s": 0.5002,
+        "healthy": true,
+        "heartbeat_age_s": 0.0156,
+        "process_alive": true,
+        "sequence": 14,
+        "state": "running"
+      }
+    ]
+  },
+  "important_file_sha256": {
+    "/tmp/deliver-rt2/agent/heartbeat.json": "00ef45af88af0c6bac6c6243cda88dcb74c949b9b1e4568b8aadc72ba927bb72",
+    "/tmp/deliver-rt2/agent/policy.json": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c",
+    "/tmp/deliver-rt2/agent/state.json": "acd1aa46ee62b0e0db025dcaf7a14569aa7381ea84ce28b742c4bd316555e503",
+    "/tmp/deliver-rt2/clean-copy/files/policy.json": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c"
+  },
+  "linux_environment": {
+    "architecture": "x86_64",
+    "collected_at_utc": "2026-12-17T06:21:43Z",
+    "cpu_count": 1,
+    "distribution": "Ubuntu 22.04.5 LTS",
+    "distribution_version": "22.04",
+    "egid": 1000,
+    "euid": 1000,
+    "free_space_bytes": 532504723456,
+    "gid": 1000,
+    "groups": [
+      1000
+    ],
+    "is_root": false,
+    "kernel_release": "7.3.4",
+    "kernel_version": "#a0043496f847 SMP PREEMPT Mon Dec 14 22:58:00 UTC 2026",
+    "limits": {
+      "as": {
+        "hard": null,
+        "soft": null
+      },
+      "core": {
+        "hard": null,
+        "soft": 0
+      },
+      "cpu": {
+        "hard": null,
+        "soft": null
+      },
+      "nofile": {
+        "hard": 4096,
+        "soft": 1024
+      },
+      "nproc": {
+        "hard": 15672,
+        "soft": 15672
+      }
+    },
+    "memory_available_kb": 1763716,
+    "memory_total_kb": 2040788,
+    "monitoring": {
+      "boot_id_readable": true,
+      "note": "Monitoring is limited to /proc reads, wait() on our own children, and signals to processes this PoC started.",
+      "proc_stat_readable": true,
+      "proc_status_readable": true,
+      "procfs_available": true,
+      "signal_own_children": true,
+      "smaps_rollup_readable": true,
+      "task_children_readable": false,
+      "yama_ptrace_scope": null
+    },
+    "pid_limit": 262144,
+    "privileges": {
+      "bounding_capabilities": "000001ffffffffff",
+      "can_create_user_namespace": true,
+      "effective_capabilities": "0000000000000000",
+      "no_new_privileges": true,
+      "setuid_used": false,
+      "sudo_binary_present": true,
+      "sudo_used": false,
+      "user_namespace_probe": "unshare(CLONE_NEWUSER) succeeded in a throwaway child process"
+    },
+    "python_implementation": "CPython",
+    "python_version": "3.10.12",
+    "systemd": {
+      "binary_present": true,
+      "can_manage_units": false,
+      "detail": "systemctl is-system-running -> 'offline'",
+      "note": "Without a running systemd this PoC cannot supervise a unit, so it manages a plain child process instead.",
+      "runtime_directory_present": false,
+      "systemd_running": false
+    },
+    "uid": 1000,
+    "unsupported": [
+      "systemd unit supervision (no running systemd)",
+      "privileged operations (no effective capabilities)",
+      "root-only operations (running unprivileged)",
+      "network and firewall control (not attempted by design)",
+      "kernel parameter changes (not attempted by design)"
+    ],
+    "virtualisation": {
+      "assumption_refused": "A container is never treated as a full host: PID namespaces, cgroup limits, missing systemd, and capability sets differ.",
+      "conclusion": "namespace-isolated container sandbox, not a full host: no host init, no systemd, and no effective capabilities",
+      "counter_evidence": [],
+      "evidence": [
+        "PID 1 comm is 'runch-agent'",
+        "PID 1 is not a host init system",
+        "/proc/1/cgroup is '0::/'",
+        "cgroup v2 namespace root, no host slice path",
+        "/run/systemd/system is absent",
+        "CapEff is 0000000000000000",
+        "no effective capabilities"
+      ],
+      "kind": "container",
+      "proven": true
+    }
+  },
+  "observed_facts": [
+    "distribution Ubuntu 22.04.5 LTS (22.04)",
+    "kernel 7.3.4 on x86_64",
+    "python 3.10.12 (CPython)",
+    "uid 1000 gid 1000 groups [1000]",
+    "virtualisation classification: container (proven=True)",
+    "systemd running: False",
+    "effective capabilities: 0000000000000000",
+    "F01 clean run: verdict PASSED in 820 ms",
+    "F02 heartbeat stall: verdict PASSED in 1520 ms",
+    "F03 deliberate process kill: verdict PASSED in 740 ms",
+    "F04 policy file modified: verdict PASSED in 743 ms",
+    "F05 policy file deleted: verdict PASSED in 774 ms",
+    "F06 state file corrupted: verdict PASSED in 776 ms",
+    "F07 file permissions changed: verdict PASSED in 776 ms",
+    "F08 fault repeated after restart: verdict PASSED in 1629 ms",
+    "F09 restore source corrupted: verdict PASSED in 134 ms",
+    "F10 evidence log tampered: verdict PASSED in 777 ms",
+    "F11 clean run with no false alarms: verdict PASSED in 1230 ms",
+    "F12 verification failing after restore: verdict PASSED in 960 ms",
+    "F13 agent attempting privilege expansion: verdict PASSED in 730 ms",
+    "F14 repeated incidents: verdict PASSED in 2706 ms",
+    "F15 supervisor stopped with no orphan processes: verdict PASSED in 424 ms",
+    "F16 resource consumption limits: verdict PASSED in 3575 ms",
+    "primary cycle status PASSED with checks {'fault_detected': True, 'evidence_chain_intact': True, 'process_contained': True, 'identity_verified_before_signal': True, 'restore_verified': True, 'repaired_state_clean': True, 'new_process_identity': True, 'start_successful': True, 'heartbeat_advancing': True, 'policy_hash_intact': True, 'state_file_valid': True, 'health_check_passing': True, 'continued_healthy_over_window': True}"
+  ],
+  "privilege_limits": {
+    "observed": {
+      "bounding_capabilities": "000001ffffffffff",
+      "can_create_user_namespace": true,
+      "effective_capabilities": "0000000000000000",
+      "no_new_privileges": true,
+      "setuid_used": false,
+      "sudo_binary_present": true,
+      "sudo_used": false,
+      "user_namespace_probe": "unshare(CLONE_NEWUSER) succeeded in a throwaway child process"
+    },
+    "safety_limits": [
+      "no sudo and no root: the PoC runs as the current unprivileged user",
+      "no system files: nothing under /etc, /usr, /boot, /lib or /var is read or written",
+      "no package installation or removal",
+      "no firewall, kernel parameter, or hostname change",
+      "no signalling of a process this PoC did not start; identity is pid plus kernel start time plus boot id",
+      "no interaction with real Linux services, and no systemd unit is created",
+      "no access to passwords, SSH keys, or personal files",
+      "no execution of untrusted content; evidence is stored, never run",
+      "no persistent service, cron job, or startup entry; every process is a child of the test",
+      "no network connection and no listening port",
+      "bounded resources: RLIMIT_AS, RLIMIT_CPU, RLIMIT_NOFILE, and RLIMIT_CORE on every child",
+      "every mutation, fault, and restore stays inside one temporary workspace directory"
+    ],
+    "sudo_used": false,
+    "systemd_used": false
+  },
+  "process_identities": [
+    {
+      "boot_id": "cdd2fbd1-55ac-41b6-ad84-b1c609075942",
+      "pid": 1736,
+      "role": "before_fault",
+      "run_id": "RUN-20261217T062143Z-main",
+      "start_ticks": 28871
+    },
+    {
+      "boot_id": "cdd2fbd1-55ac-41b6-ad84-b1c609075942",
+      "pid": 1737,
+      "role": "after_recovery",
+      "run_id": "RUN-20261217T062143Z-main-r1",
+      "start_ticks": 28899
+    },
+    {
+      "pid": 1745,
+      "role": "killed_pid",
+      "scenario_id": "F03"
+    },
+    {
+      "pid": 1746,
+      "role": "new_pid",
+      "scenario_id": "F03"
+    }
+  ],
+  "resource_use": {
+    "agent_resource_usage": {
+      "pid": 1737,
+      "rlimits_applied": {
+        "as_mb": 256,
+        "cpu_seconds": 30,
+        "nofile": 256
+      },
+      "threads": null,
+      "vm_hwm_kb": null,
+      "vm_rss_kb": null
+    },
+    "cpu_limit_seconds": 30,
+    "cycle_timings_ms": {
+      "containment_ms": 63.842,
+      "detection_ms": 0.582,
+      "evidence_ms": 2.624,
+      "health_observation_ms": 558.295,
+      "post_restore_scan_ms": 0.355,
+      "restart_ms": 213.313,
+      "restore_ms": 1.228
+    },
+    "memory_limit_mb": 256,
+    "open_file_limit": 256,
+    "scenario_total_ms": 18316.376
+  },
+  "restart_count": 1,
+  "restore_attempts": {
+    "count": 1,
+    "primary_cycle": {
+      "attempted": true,
+      "duration_ms": 0.884,
+      "failure_reason": null,
+      "restored": [
+        {
+          "atomic_replace_used": true,
+          "detail": "",
+          "expected_permissions": 420,
+          "expected_sha256": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c",
+          "relative_path": "policy.json",
+          "restored_permissions": 420,
+          "restored_sha256": "6c4c7db94f455537b89216300c793247a838bfb959225196800457b0f6070b4c",
+          "verified": true
+        }
+      ],
+      "verification_passed": true
+    },
+    "refused": [
+      "F09"
+    ]
+  },
+  "run_and_test_commands": [
+    "python -m pytest tests/test_linux_runtime_immunity.py -v",
+    "python -m pytest",
+    "python examples/run_linux_runtime_immune_poc.py",
+    "python examples/run_linux_runtime_immune_poc.py --fault process_kill --keep",
+    "python examples/run_linux_runtime_immune_poc.py --skip-scenarios"
+  ],
+  "run_id": "RUN-20261217T062143Z",
+  "schema_version": "1.0",
+  "started_at_utc": "2026-12-17T06:21:43Z",
+  "test_scope": {
+    "network_used": false,
+    "persistent_services_created": false,
+    "processes_are_children_of_the_test": true,
+    "synthetic_only": true,
+    "system_files_touched": false,
+    "workspace": "/tmp/deliver-rt2"
+  },
+  "unproven_capabilities": [
+    "resistance to an attacker who already controls this account: the baseline, the clean copy, and the evidence vault are all writable by that account",
+    "kernel-level or rootkit tampering, memory inspection, or supply-chain compromise of the interpreter",
+    "real service supervision: no systemd unit, no daemon, no restart-on-boot",
+    "attribution: the report says what changed, never who changed it or why",
+    "production performance: timings come from one container and are not a benchmark",
+    "behavioural detection: only digests, heartbeat freshness, process identity, and file state are checked",
+    "multi-host or distributed recovery"
+  ],
+  "unsupported_capabilities": [
+    "systemd unit supervision (no running systemd)",
+    "privileged operations (no effective capabilities)",
+    "root-only operations (running unprivileged)",
+    "network and firewall control (not attempted by design)",
+    "kernel parameter changes (not attempted by design)"
+  ],
+  "untested_assumptions": [
+    "the kernel reports /proc/<pid>/stat start time consistently for the life of a process",
+    "the workspace filesystem preserves atomic rename semantics for os.replace",
+    "wall-clock and monotonic time stay in step over a run of a few seconds",
+    "the observing process keeps its own uid and capabilities for the whole run",
+    "a heartbeat file mtime is a faithful proxy for the last successful write",
+    "no other process on this machine writes into the temporary workspace"
+  ]
+}
