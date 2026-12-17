@@ -51,7 +51,7 @@ That discarded any heartbeat advancement between the successful startup heartbea
 
 ### Repair
 
-The health observer accepts an optional `baseline_sequence`. The recovery path supplies the sequence from the exact `StartResult.heartbeat` returned by the supervisor. Clean and report-only paths use the initial detection heartbeat as their baseline.
+The health observer accepts an optional `baseline_sequence`. The restart-recovery path supplies the sequence from the exact `StartResult.heartbeat` returned by the supervisor. Clean and report-only paths retain their existing observer-local baseline.
 
 The gate still requires the same minimum sequence advancement (two increments), a fresh heartbeat, matching process identity, a valid running state, healthy flag, intact policy, passing independent health check, and a sufficient observation window. No threshold was reduced and no failed trial was relabelled. The observer now includes the baseline, last sequence, and measured delta in its diagnostic detail.
 
