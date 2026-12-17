@@ -167,6 +167,10 @@ def _emit_cycle_events(ctx: TrialContext, result, incident: str) -> None:
             "incident_id": incident,
             "started": None if result.restart is None else result.restart.get("started"),
             "detail": None if result.restart is None else result.restart.get("detail"),
+            "attempts": [
+                item for item in result.restart_guard.get("attempts", [])
+                if item.get("incident_id") == incident
+            ],
         },
     )
     new_identity = (result.restart or {}).get("identity") if result.restart else None
