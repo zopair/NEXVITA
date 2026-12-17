@@ -4,105 +4,133 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#08111f">
-<meta name="description" content="NEXVITA — Living Intelligence Architecture. A research programme integrating digital intelligence, immunity, healthcare, and governed evolution.">
-<meta property="og:title" content="NEXVITA — Living Intelligence Architecture">
-<meta property="og:description" content="Evidence-bounded research and proof-of-concept components for an integrated digital architecture.">
-<title>NEXVITA — Living Intelligence Architecture</title>
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="NEXVITA explores controlled AI execution with evidence-based decisions, bounded execution, abstention, and functional verification. Research PoC.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NEXVITA — Controlled AI Execution with Verifiable Evidence">
+<meta property="og:description" content="Every Action Has a Boundary. Every Decision Leaves Evidence — for explicitly integrated execution paths.">
+<title>NEXVITA — Controlled AI Execution with Verifiable Evidence</title>
 <style>
-:root{--bg:#08111f;--panel:#101d30;--panel2:#13243a;--line:#29415d;--text:#eef5ff;--muted:#9fb1c7;--cyan:#67e8f9;--blue:#93c5fd;--green:#86efac;--amber:#fcd34d;--max:1160px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#17324b 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
-.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:.14em}.brand span{color:var(--cyan)}.navlinks{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.hero{padding:78px 0 54px;display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:800}.hero h1{font-size:clamp(42px,6vw,70px);line-height:1.04;letter-spacing:-.045em;margin:16px 0}.hero h1 em{font-style:normal;color:var(--cyan)}.lead{font-size:19px;color:#c2d0e0;max-width:650px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.button{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:9px;border:1px solid #42617e;background:#17324b;color:#fff;font-weight:700}.button.primary{background:#0e7490;border-color:#22d3ee}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.pill{border:1px solid var(--line);background:#0d1a2b;color:#cbd5e1;border-radius:999px;padding:5px 10px;font-size:12px}
-.hero-art{border:1px solid var(--line);background:linear-gradient(145deg,#11243a,#0b1727);border-radius:20px;padding:18px;box-shadow:0 24px 70px #0005}.hero-art img{width:100%;height:auto;display:block}
-section{padding:48px 0;border-top:1px solid #1d3047}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}.section-head h2{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0}.section-head p{color:var(--muted);max-width:510px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:linear-gradient(160deg,var(--panel),#0d1929);border:1px solid var(--line);border-radius:15px;padding:20px;min-height:200px}.card .num{font-size:12px;letter-spacing:.12em;color:var(--muted)}.card h3{margin:12px 0 8px;font-size:19px}.card p{margin:0;color:#aebfd2;font-size:14px}.status{display:inline-block;margin-top:18px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--green);font-weight:800}
-.cycle{background:#0c1929;border:1px solid var(--line);border-radius:18px;padding:18px}.cycle img{width:100%;height:auto;display:block}.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}.metric strong{display:block;font-size:28px;color:var(--cyan);line-height:1.2}.metric span{display:block;color:var(--muted);font-size:13px;margin-top:8px}
-.latency{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.latency article{padding:18px;border:1px solid var(--line);border-radius:13px;background:#0e1b2c}.latency strong{font-size:25px;color:var(--green)}.latency p{margin:4px 0;color:var(--muted);font-size:14px}
-.boundaries{display:grid;grid-template-columns:1fr 1fr;gap:14px}.boundary{border-radius:14px;padding:20px;border:1px solid var(--line);background:var(--panel)}.boundary h3{margin:0 0 10px}.boundary ul{margin:0;padding-left:20px;color:#b9c8d8}.boundary li{margin:7px 0}
-.links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.linkcard{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:12px}.linkcard strong{display:block;margin-bottom:5px}.linkcard span{font-size:13px;color:var(--muted)}
-footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);font-size:13px}.footerline{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:900px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.metrics{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.wrap{width:min(100% - 28px,var(--max))}.nav{align-items:flex-start;gap:15px;flex-direction:column}.navlinks{gap:13px}.hero{padding:48px 0 36px}.grid,.latency,.boundaries,.links{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.section-head{align-items:flex-start;flex-direction:column}}
+:root{--bg:#07111f;--panel:#0d1b2d;--panel2:#11243a;--line:#29445f;--text:#eff6ff;--muted:#a9bbce;--cyan:#67e8f9;--blue:#93c5fd;--green:#86efac;--amber:#fcd34d;--red:#fda4af;--max:1160px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% -12%,#163b55 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}.brand{font-weight:900;letter-spacing:.17em;color:var(--text);font-size:18px}.brand span{color:var(--cyan)}nav{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.hero{padding:82px 0 68px;display:grid;grid-template-columns:1.12fr .88fr;gap:48px;align-items:center}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.17em;font-size:11px;font-weight:850}.hero h1{font-size:clamp(44px,6.5vw,76px);line-height:1.02;letter-spacing:-.055em;margin:16px 0 18px}.hero h1 em{font-style:normal;color:var(--cyan)}.lead{font-size:19px;color:#c5d4e4;max-width:680px}.sublead{color:var(--muted);font-size:14px;max-width:650px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.button{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:9px;border:1px solid #46637d;background:#142c43;color:#fff;font-weight:750;font-size:14px}.button.primary{background:#087e98;border-color:#22d3ee}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:23px}.pill{border:1px solid var(--line);background:#0b1929;color:#cbd5e1;border-radius:999px;padding:5px 10px;font-size:11px}
+.visual{background:linear-gradient(145deg,#10243a,#0a1727);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 80px #0006}.visual h2{font-size:15px;margin:0 0 18px;color:#d9e8f6}.flow{display:grid;gap:10px}.node{padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:#102238}.node strong{display:block;font-size:13px}.node span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.arrow{text-align:center;color:#5c7d9c;font-size:19px;line-height:1}.outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.outcome{padding:12px 8px;text-align:center;border-radius:9px;font-size:11px;font-weight:850;border:1px solid}.allow{color:var(--green);border-color:#28664e;background:#103326}.probe{color:var(--amber);border-color:#705c2a;background:#302812}.abstain{color:var(--red);border-color:#71404c;background:#321c25}
+section{padding:54px 0;border-top:1px solid #1e3349}.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:25px}.section-head h2{font-size:clamp(27px,4vw,40px);line-height:1.1;letter-spacing:-.035em;margin:0}.section-head p{color:var(--muted);max-width:540px;margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:linear-gradient(155deg,var(--panel),#0a1727);border:1px solid var(--line);border-radius:14px;padding:21px}.card .tag{color:var(--cyan);font-size:10px;font-weight:850;letter-spacing:.14em}.card h3{font-size:18px;margin:9px 0}.card p{color:var(--muted);font-size:13px;margin:0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px}.metric strong{display:block;font-size:32px;line-height:1.15;color:var(--cyan)}.metric span{display:block;color:var(--muted);font-size:12px;margin-top:8px}.metric small{display:block;color:#d2deea;font-size:11px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:18px;background:#0b1929;border:1px solid var(--line);border-radius:12px;overflow:hidden}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #20364d}th{color:#d9e8f6;background:#11243a}td{color:#c1d0df}tr:last-child td{border-bottom:0}.note{margin-top:16px;color:var(--muted);font-size:12px;padding:14px 16px;border-left:2px solid var(--amber);background:#171c22}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.step{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px}.step b{display:block;color:var(--cyan);font-size:12px}.step span{display:block;font-size:13px;margin-top:7px;color:#c4d2e1}
+.boundaries{display:grid;grid-template-columns:1fr 1fr;gap:14px}.boundary{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:20px}.boundary h3{margin:0 0 10px;font-size:16px}.boundary ul{padding-left:18px;margin:0;color:var(--muted);font-size:13px}.boundary li{margin:7px 0}
+.cta{border:1px solid #28627a;background:linear-gradient(120deg,#0d2d40,#102238 70%);border-radius:18px;padding:30px;display:flex;justify-content:space-between;align-items:center;gap:24px}.cta h2{margin:0;font-size:clamp(25px,4vw,36px);line-height:1.15}.cta p{color:#bed0df;margin:10px 0 0;max-width:700px;font-size:14px}
+.resources{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.resource{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:11px}.resource b{display:block;font-size:13px}.resource span{font-size:11px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:27px 0 40px;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding:55px 0 45px}.grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.wrap{width:calc(100% - 28px)}header{align-items:flex-start;flex-direction:column;gap:13px}nav{gap:12px}.hero{padding:45px 0 36px}.grid,.boundaries,.resources{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}.section-head{align-items:flex-start;flex-direction:column}.cta{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="wrap nav">
+<header class="wrap">
   <a class="brand" href="#top" aria-label="NEXVITA home">NEX<span>VITA</span></a>
-  <nav class="navlinks" aria-label="Primary navigation">
-    <a href="#architecture">Architecture</a><a href="#runtime">Runtime PoC</a><a href="#evidence">Evidence</a><a href="#boundaries">Boundaries</a><a href="#resources">Resources</a>
-  </nav>
+  <nav aria-label="Primary navigation"><a href="#gate">The gate</a><a href="#evidence">Evidence</a><a href="#evaluation">Enterprise evaluation</a><a href="#limits">Scope</a><a href="#resources">Research</a></nav>
 </header>
 <main id="top">
   <div class="wrap hero">
     <div>
-      <div class="eyebrow">Living Intelligence Architecture · Research PoC</div>
-      <h1>Digital systems,<br><em>designed to recover.</em></h1>
-      <p class="lead">NEXVITA explores an integrated architecture for intelligence, digital immunity, healthcare, and governed evolution — inspired by living systems and evaluated through explicit engineering evidence.</p>
-      <div class="actions"><a class="button primary" href="../README.md">Explore the repository</a><a class="button" href="../POC_QUICKSTART.md">Run the PoC</a></div>
-      <div class="meta"><span class="pill">Python 3.10+</span><span class="pill">Zero runtime dependencies</span><span class="pill">Offline PoC</span><span class="pill">Not production-ready</span></div>
+      <div class="eyebrow">Controlled AI Execution · Verifiable Evidence · Research PoC</div>
+      <h1>Controlled execution<br><em>verifiable by design.</em></h1>
+      <p class="lead">An evidence-driven decision layer for AI agents and automated systems: bounded actions, safe probes, explicit abstention, and functional outcome verification.</p>
+      <p class="sublead">Every action routed through an integrated gate receives a decision boundary. The proposed NEXVITA + AEGIS architecture keeps execution control and evidence verification separate; no direct integration is implemented today.</p>
+      <div class="actions"><a class="button primary" href="ENTERPRISE_EVALUATION.md">Explore an enterprise evaluation</a><a class="button" href="ACCOUNTABLE_AI_EXECUTION.md">Review evidence and integration boundaries</a><a class="button" href="../README.md">Review the technical PoC</a></div>
+      <div class="meta"><span class="pill">Python Standard Library</span><span class="pill">SQLite evidence store</span><span class="pill">Zero runtime dependencies</span><span class="pill">Research PoC — not production-ready</span></div>
     </div>
-    <div class="hero-art"><img src="../assets/diagrams/nexvita-architecture.svg" alt="Diagram of the four NEXVITA systems and their governance boundary"></div>
+    <aside class="visual" aria-label="NEXVITA decision gate illustration">
+      <h2>One critical question before execution</h2>
+      <div class="flow">
+        <div class="node"><strong>AI agent proposes an action</strong><span>Command · workflow · operational change</span></div>
+        <div class="arrow">↓</div>
+        <div class="node"><strong>NEXVITA evaluates evidence and risk</strong><span>Diagnosis · authorization context · reversibility · side-effect risk</span></div>
+        <div class="arrow">↓</div>
+        <div class="outcomes">
+          <div class="outcome allow">ALLOW<br>Least destructive</div>
+          <div class="outcome probe">PROBE<br>Gather evidence</div>
+          <div class="outcome abstain">ABSTAIN<br>Escalate</div>
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <section id="architecture"><div class="wrap">
-    <div class="section-head"><h2>One architecture.<br>Four cooperating systems.</h2><p>The orchestrator coordinates work but cannot override immune controls or governance approval. Each pillar has a distinct responsibility and an explicit maturity boundary.</p></div>
+  <section id="gate"><div class="wrap">
+    <div class="section-head"><h2>Execution is a privilege.<br>Safety is the decision.</h2><p>Most automation emphasizes completing the task. NEXVITA's research focus is whether the proposed action is supported by evidence and whether avoidable side effects can be prevented.</p></div>
     <div class="grid">
-      <article class="card"><div class="num">01 / INTELLIGENCE</div><h3>Intelligence &amp; Creativity</h3><p>Exploration, self-discovery, knowledge fusion, hypothesis formation, capability discovery, and bounded experiments.</p><span class="status">Partial PoC components</span></article>
-      <article class="card"><div class="num">02 / IMMUNITY</div><h3>Digital Immune System</h3><p>Threat signals, evidence capture, containment, validated recovery, defensive memory, and maturity gates.</p><span class="status">Runtime PoC implemented</span></article>
-      <article class="card"><div class="num">03 / HEALTHCARE</div><h3>Digital Healthcare</h3><p>Health observations, synthetic diagnosis, bounded treatment plans, recovery checks, history, and replacement simulations.</p><span class="status">Synthetic / simulated</span></article>
-      <article class="card"><div class="num">04 / EVOLUTION</div><h3>Evolution &amp; Governance</h3><p>Module contracts, capability lifecycle, lineage, evidence review, compatibility, approval, and rollback planning.</p><span class="status">Partial PoC components</span></article>
+      <article class="card"><div class="tag">01 / JUSTIFIED ACTION</div><h3>Least-destructive execution</h3><p>Permit a bounded action only when the available evidence and policy support it. The current PoC requires an explicitly supplied executor for real execution.</p></article>
+      <article class="card"><div class="tag">02 / UNCERTAINTY</div><h3>Safe evidence gathering</h3><p>When the diagnosis is incomplete, request a non-destructive probe instead of guessing or escalating intervention.</p></article>
+      <article class="card"><div class="tag">03 / SAFETY FIRST</div><h3>Abstain and escalate</h3><p>When safety cannot be established, refuse the proposed action and preserve a structured decision record for human review.</p></article>
+      <article class="card"><div class="tag">04 / ACCOUNTABILITY</div><h3>Evidence trail</h3><p>Record trials, incidents, diagnoses, decisions, and verification results in a local SQLite evidence vault.</p></article>
+      <article class="card"><div class="tag">05 / VERIFY</div><h3>Outcome, not exit code</h3><p>Functional verification checks the intended condition and side effects. A successful process exit alone is not proof of recovery.</p></article>
+      <article class="card"><div class="tag">06 / LEARN WITH GUARDS</div><h3>Validated memory</h3><p>Context-matched memory may inform decisions only after the implemented validation, expiry, and revocation checks pass.</p></article>
     </div>
-  </div></section>
-
-  <section id="runtime"><div class="wrap">
-    <div class="section-head"><h2>The executable slice:<br>runtime immunity.</h2><p>The CLI manages one process it starts itself inside a named workspace. It does not supervise arbitrary production services or claim host-wide protection.</p></div>
-    <div class="cycle"><img src="../assets/diagrams/runtime-recovery-cycle.svg" alt="Bounded recovery cycle from detection and evidence through containment, restoration, verification, restart, and health proof"></div>
-    <p style="color:var(--muted);margin:16px 0 0">CLI: <code>doctor</code> · <code>init</code> · <code>inspect</code> · <code>run</code> · <code>status</code> · <code>test</code> · <code>report</code> · <code>stop</code></p>
   </div></section>
 
   <section id="evidence"><div class="wrap">
-    <div class="section-head"><h2>Measured results,<br>clearly scoped.</h2><p>The statistical reconciliation recomputed trial counts, incident counts, and detection latency from the original raw evidence. The campaign ran in a container.</p></div>
+    <div class="section-head"><h2>Early evidence.<br>Precisely bounded.</h2><p>Generation 2 compared four policy arms over ten deterministic synthetic scenarios, with five paired seed labels and 200 observations in total.</p></div>
     <div class="metrics">
-      <div class="metric"><strong>475</strong><span>Total trials · 21 scenarios</span></div>
-      <div class="metric"><strong>395</strong><span>Fault trials</span></div>
-      <div class="metric"><strong>475/475</strong><span>Fault incidents detected</span></div>
-      <div class="metric"><strong>0/40</strong><span>False alarms on clean trials</span></div>
-      <div class="metric"><strong>378</strong><span>Tests passed in reported local run</span></div>
+      <div class="metric"><strong>100%</strong><span>Collateral damage avoided by C and C-NoMem</span><small>Within the modeled cases in this synthetic benchmark only.</small></div>
+      <div class="metric"><strong>100%</strong><span>Scenario success for C with validated memory</span><small>50 of 50 observations; not equivalent to true recovery.</small></div>
+      <div class="metric"><strong>22.22%</strong><span>True recovery rate for C</span><small>10 of 45 fault scenarios; clean baseline excluded.</small></div>
     </div>
-    <div class="latency">
-      <article><strong>0.648 ms</strong><p>Trial-level mean · n=395 · 95% CI 0.633–0.662 ms</p></article>
-      <article><strong>0.676 ms</strong><p>Incident-level mean · n=475 · cluster-bootstrap 95% CI 0.660–0.692 ms</p></article>
-    </div>
-    <p style="color:var(--muted);font-size:13px;margin-top:16px">The previous 0.813 ms / n=425 claim was not reproducible and is withdrawn. Host validation: <strong>NOT EXECUTED</strong>.</p>
+    <table aria-label="Synthetic benchmark results">
+      <thead><tr><th>Policy arm</th><th>Scenario success</th><th>True recovery</th><th>Collateral damage avoided</th></tr></thead>
+      <tbody>
+        <tr><td>A — Reactive fixed</td><td>30%</td><td>11.11%</td><td>80%</td></tr>
+        <tr><td>B — Traditional self-healing</td><td>40%</td><td>22.22%</td><td>80%</td></tr>
+        <tr><td>C-NoMem — Safety gate</td><td>90%</td><td>11.11%</td><td>100%</td></tr>
+        <tr><td>C — Safety gate + validated memory</td><td>100%</td><td>22.22%</td><td>100%</td></tr>
+      </tbody>
+    </table>
+    <div class="note">These are deterministic scenario-oracle results from a benchmark authored within this PoC. Seed labels are not independent randomized samples. They do not establish field performance, statistical generalization, commercial superiority, or a real-world guarantee against harm. Independent benchmark design and external validation remain outstanding.</div>
   </div></section>
 
-  <section id="boundaries"><div class="wrap">
-    <div class="section-head"><h2>Evidence boundaries<br>are part of the design.</h2><p>Claims are limited to what the code, tests, recorded runs, and evidence can support.</p></div>
+  <section><div class="wrap">
+    <div class="section-head"><h2>Designed for evaluation<br>with engineering teams.</h2><p>A bounded technical evaluation can test the gate against one defined agent and one controlled execution pathway before considering any wider integration.</p></div>
+    <div class="steps">
+      <div class="step"><b>01 / SCOPE</b><span>Select one agent, action class, and controlled integration route.</span></div>
+      <div class="step"><b>02 / MODEL</b><span>Agree on threat assumptions, policies, and harmful-action definitions.</span></div>
+      <div class="step"><b>03 / TEST</b><span>Run safe, ambiguous, and harmful-action scenarios against baselines.</span></div>
+      <div class="step"><b>04 / MEASURE</b><span>Measure prevention, abstention quality, recovery, latency, and overhead.</span></div>
+      <div class="step"><b>05 / REVIEW</b><span>Document bypass paths, limitations, and production-readiness gaps.</span></div>
+    </div>
+  </div></section>
+
+  <section id="limits"><div class="wrap">
+    <div class="section-head"><h2>Trust starts with<br>honest boundaries.</h2><p>The PoC is deliberately explicit about what it does not enforce. These boundaries should be part of every technical review.</p></div>
     <div class="boundaries">
-      <article class="boundary"><h3 style="color:var(--green)">Demonstrated in the container</h3><ul><li>Bounded process identity and signal checks.</li><li>Evidence capture before repair.</li><li>Recovery blocked by tampered evidence or invalid restore source.</li><li>Post-restart health checks and bounded restart attempts.</li><li>475/475 fault incidents detected in the recorded campaign.</li></ul></article>
-      <article class="boundary"><h3 style="color:var(--amber)">Not demonstrated</h3><ul><li>Linux host or production-service protection.</li><li>Arbitrary third-party process supervision.</li><li>Resistance to a same-account attacker.</li><li>Kernel-level or privileged protection, systemd integration, or boot persistence.</li><li>Production readiness, ML detection, or biological equivalence.</li></ul></article>
+      <article class="boundary"><h3 style="color:var(--green)">Implemented in the PoC</h3><ul><li>Evidence-based deterministic diagnosis and explicit decision outcomes.</li><li>Safe-probe and abstention paths.</li><li>SQLite evidence records and local hash-chain checks.</li><li>Functional verification and bounded recovery logic.</li><li>Explicit wrapper interface with advisory behavior by default.</li></ul></article>
+      <article class="boundary"><h3 style="color:var(--amber)">Not established</h3><ul><li>Universal interception of agent actions or prevention of bypass.</li><li>Sandboxing, mandatory access control, or host-wide enforcement.</li><li>External immutable evidence anchoring or signed audit guarantees.</li><li>Calibrated diagnostic probabilities or proven causal diagnosis.</li><li>Production effectiveness, certification, or guaranteed harm prevention.</li></ul></article>
+    </div>
+  </div></section>
+
+  <section id="evaluation"><div class="wrap">
+    <div class="cta">
+      <div><div class="eyebrow">For AI platform · SRE · Security · Governance teams</div><h2>Evaluate the decision<br>before the action.</h2><p>NEXVITA is open to scoped technical discussions, independent benchmark review, and enterprise customization exploration. Start with a non-sensitive evaluation brief; do not submit secrets, customer data, or confidential architecture details in public issues.</p></div>
+      <div class="actions"><a class="button primary" href="ENTERPRISE_EVALUATION.md">Read evaluation brief</a><a class="button" href="https://github.com/zopair/NEXVITA/issues/new">Start a technical discussion</a></div>
     </div>
   </div></section>
 
   <section id="resources"><div class="wrap">
-    <div class="section-head"><h2>Research and engineering resources</h2><p>Canonical documents remain the source of truth. This page is a visual project introduction, not a live operations dashboard.</p></div>
-    <div class="links">
-      <a class="linkcard" href="../docs/MASTER_BLUEPRINT.md"><strong>Master blueprint</strong><span>Vision and four-system model</span></a>
-      <a class="linkcard" href="../ARCHITECTURE.md"><strong>Runtime architecture</strong><span>Components and recovery sequence</span></a>
-      <a class="linkcard" href="../USER_GUIDE.md"><strong>CLI user guide</strong><span>Commands, reports, troubleshooting</span></a>
-      <a class="linkcard" href="../reports/STATISTICAL_RECONCILIATION.md"><strong>Statistical reconciliation</strong><span>Raw-evidence-derived counts and intervals</span></a>
-      <a class="linkcard" href="../docs/IMPLEMENTATION_STATUS.md"><strong>Implementation status</strong><span>Implemented, partial, and planned work</span></a>
-      <a class="linkcard" href="../docs/INTELLECTUAL_PROPERTY.md"><strong>Authorship &amp; IP</strong><span>Disclosure and licensing boundaries</span></a>
-    </div>
-    <div style="margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:20px;background:#0e1b2c">
-      <div class="eyebrow">Proof of Concept &amp; Enterprise Customization Readiness</div>
-      <p style="margin:8px 0 0;color:#c2d0e0">Ready for technical review, reproducible PoC evaluation, and scoped customization planning. Not ready for production deployment. Real-host validation, independent security review, service integration, and production operational controls remain outside the delivered scope.</p>
+    <div class="section-head"><h2>Technical diligence</h2><p>Review the implementation, benchmark protocol, and trust boundaries before drawing conclusions.</p></div>
+    <div class="resources">
+      <a class="resource" href="../README.md"><b>Technical README</b><span>Architecture, integration, and project status</span></a>
+      <a class="resource" href="../reports/G2_EXECUTION_SAFETY_BENCHMARK.md"><b>Benchmark report</b><span>Protocol, results, and interpretation limits</span></a>
+      <a class="resource" href="../reports/g2-execution-safety-benchmark.json"><b>Raw observations</b><span>Machine-readable synthetic benchmark data</span></a>
+      <a class="resource" href="THREAT_MODEL.md"><b>Threat model</b><span>Assumptions, bypass paths, and exclusions</span></a>
+      <a class="resource" href="IMPLEMENTATION_STATUS.md"><b>Implementation status</b><span>Implemented, partial, and planned work</span></a>
+      <a class="resource" href="INTELLECTUAL_PROPERTY.md"><b>Authorship &amp; IP</b><span>Project attribution and licensing position</span></a>
     </div>
   </div></section>
 </main>
-<footer><div class="wrap footerline"><span><strong>NEXVITA — Living Intelligence Architecture</strong><br>Original Project Concept, Architecture &amp; Direction: ALY HUSSEIN ZOPAIR — علي حسين زبير</span><span>Research PoC · No project-wide open-source license is granted<br>Concept videos illustrate vision, not implementation status.</span></div></footer>
+<footer><div class="wrap foot"><span><strong>NEXVITA — Controlled AI Execution with Verifiable Evidence</strong><br>Original Project Concept, Architecture &amp; Direction: ALY HUSSEIN ZOPAIR — علي حسين زبير</span><span>Research PoC · No project-wide open-source license is granted.<br>Every Action Has a Boundary. Every Decision Leaves Evidence.</span></div></footer>
 </body>
 </html>
