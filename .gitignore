@@ -11,3 +11,8 @@ artifacts/*
 
 # Local tooling
 .DS_Store
+
+# Python build artifacts
+*.egg-info/
+build/
+dist/
