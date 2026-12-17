@@ -193,7 +193,7 @@ def _incidents_from_events(
                 "incident_id": incident_id,
                 "trial_id": events[0].get("trial_id"),
                 "scenario_id": events[0].get("scenario_id"),
-                "status": verdict_event.get("data", {}).get("status"),
+                "incident_status": verdict_event.get("data", {}).get("status"),
                 "checks": verdict_event.get("data", {}).get("checks", trial.get("checks", {})),
                 "failures": verdict_event.get("data", {}).get("failures", []),
                 "detection": {
@@ -203,9 +203,9 @@ def _incidents_from_events(
                 "containment": stages.get("contain", {}).get("data"),
                 "restore": stages.get("restore", {}).get("data"),
                 "restart": {"started": (restart_event.get("data") or {}).get("started")},
-                "health": {"checks": health_event.get("data", {}).get("checks", {}), "passed": trial.get("health_passed")},
+                "health": {"checks": health_event.get("data", {}).get("checks", {}), "passed": health_event.get("data", {}).get("passed")},
                 "timings_ms": {"detection_ms": trial.get("detection_ms"), "recovery_ms": trial.get("recovery_ms")},
-                "final_result": trial.get("final_result"),
+                "trial_final_result": trial.get("final_result"),
                 "environment": environment,
             }
         )
@@ -410,6 +410,13 @@ def main(argv: list[str] | None = None) -> int:
             record["timestamp_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             scenario_records.append(record)
             trial_records.append(record)
+            events.append(
+                event="trial_verdict",
+                scenario_id=spec.scenario_id,
+                trial_id=trial_id,
+                incident_id=None,
+                data={"trial_final_result": record["final_result"]},
+            )
 
             status = record["final_result"]
             print(f"  {trial_id} {status:<12} {record.get('failure_cause') or ''}".rstrip())
