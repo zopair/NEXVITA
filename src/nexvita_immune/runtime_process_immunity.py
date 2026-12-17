@@ -510,7 +510,6 @@ def run_runtime_immunity_cycle(
             identity_alive=supervisor.is_alive,
             observation_seconds=observation_seconds,
             stall_threshold_s=stall_threshold_s,
-            baseline_sequence=(detection.heartbeat or {}).get("sequence"),
             health_check=lambda: run_external_health_check(
                 workspace_path, expected_policy_sha256=expected_policy
             ),
@@ -728,7 +727,6 @@ def run_runtime_immunity_cycle(
             identity_alive=supervisor.is_alive,
             observation_seconds=observation_seconds,
             stall_threshold_s=stall_threshold_s,
-            baseline_sequence=(detection.heartbeat or {}).get("sequence"),
             health_check=lambda: run_external_health_check(
                 workspace_path, expected_policy_sha256=expected_policy
             ),
