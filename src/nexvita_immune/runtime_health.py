@@ -258,7 +258,12 @@ def observe_health(
     baseline_sequence: int | None = None,
     health_check: Callable[[], tuple[bool, dict[str, Any]]] | None = None,
 ) -> HealthResult:
-    """Watch the process for an observation window and judge every health signal."""
+    """Watch the process for an observation window and judge every health signal.
+
+    When supplied, ``baseline_sequence`` is the heartbeat sequence captured by
+    the supervisor at process start. Measuring from that point avoids dropping
+    progress that occurs before this observer's first poll.
+    """
     started_at = time.perf_counter()
     samples: list[HealthSample] = []
     deadline = time.monotonic() + max(observation_seconds, 0.0)
