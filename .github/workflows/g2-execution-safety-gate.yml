@@ -37,7 +37,7 @@ jobs:
         run: python -c "import json; d=json.load(open('reports/g2-execution-safety-benchmark.json')); assert len(d['raw_results']) == 200; assert set(d['summary']) == {'A','B','C-NoMem','C'}"
 
       - name: Preserve raw benchmark report
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: nexvita-g2-raw-benchmark
           path: reports/g2-execution-safety-benchmark.json
