@@ -218,12 +218,8 @@ def _systemd_facts() -> dict[str, Any]:
 
 def _monitoring_facts() -> dict[str, Any]:
     status = _status_fields()
-    task_children = None
-    try:
-        entries = os.listdir(f"/proc/self/task/{os.getpid()}/children")
-        task_children = bool(entries)
-    except OSError:
-        task_children = False
+    # /proc/<pid>/task/<tid>/children is a file listing child pids, not a directory.
+    task_children = _read_text(f"/proc/self/task/{os.getpid()}/children") is not None
     ptrace_scope = _read_text("/proc/sys/kernel/yama/ptrace_scope")
     return {
         "procfs_available": os.path.isdir("/proc/self"),

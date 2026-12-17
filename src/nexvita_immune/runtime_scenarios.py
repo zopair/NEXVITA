@@ -92,6 +92,7 @@ class Trial:
     vault: QuarantineVault
     incident_id: str
     extra: dict[str, Any] = field(default_factory=dict)
+    last_cycle: ImmunityCycleResult | None = None
 
     @property
     def expected_policy_sha256(self) -> str:
@@ -117,7 +118,7 @@ class Trial:
             "check_permissions": True,
         }
         options.update(kwargs)
-        return run_runtime_immunity_cycle(
+        result = run_runtime_immunity_cycle(
             workspace=self.workspace,
             supervisor=self.supervisor,
             baseline=self.baseline,
@@ -125,6 +126,8 @@ class Trial:
             incident_id=self.incident_id,
             **options,
         )
+        self.last_cycle = result
+        return result
 
 
 def _new_trial(
@@ -771,6 +774,10 @@ def run_scenario(
     verdict = FAILED
     try:
         actual = function(trial)
+        if trial.last_cycle is not None:
+            actual.setdefault(
+                "detection_ms", round(trial.last_cycle.timings_ms.get("detection_ms", 0.0), 3)
+            )
         matched, problems = _matches(expected, actual)
         verdict = PASSED if matched else FAILED
         details["mismatches"] = problems
