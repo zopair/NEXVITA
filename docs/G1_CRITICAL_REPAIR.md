@@ -1,6 +1,6 @@
 # Generation 1 Critical Repair — H20, H18, and Heartbeat Evidence
 
-**Status:** Repair implementation on an isolated branch; pending full CI verification.  
+**Status:** Targeted CI unit tests passed on implementation commit 8dc467f8. This verifies the implemented regression fixes at the test level only. No new H01-H21 campaign or full end-to-end verification of the updated trial-verdict package has been executed.  
 **Base:** `main` at the PR base SHA.  
 **Scope:** Generation 1 Linux process-level immunity path only.  
 **Protected:** `main`, all previously committed Generation 1 evidence and campaign artifacts, and the entire `zopair/AEGIS` repository.
@@ -80,5 +80,12 @@ This is a contract proposal only. It adds no runtime adapter, AEGIS dependency, 
 - Do not write to, copy code from, or add a dependency on AEGIS.
 
 The current branch is a repair candidate until CI and the fresh scenario campaign complete. Unit-test success will establish only the tested behavior in the CI environment; it will not establish a new Linux-host campaign result or production readiness.
+
+Evidence state at commit `8dc467f8`:
+
+- HISTORICAL RESULT - the Generation 1 H18, H20, and heartbeat results in the H01-H21 bundle are unchanged and remain as recorded.
+- NOT EXECUTED - a new H01-H21 campaign.
+- NOT EXECUTED - full end-to-end verification of the updated trial-verdict package through the verifier.
+- PROPOSAL ONLY - `schemas/neutral-execution-receipt.schema.json`; it has no runtime integration.
 
 **Original project concept, architecture, and direction:** **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
