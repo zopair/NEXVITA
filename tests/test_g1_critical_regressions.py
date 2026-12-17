@@ -122,7 +122,18 @@ def test_h18_incident_records_keep_incident_and_trial_results_separate():
     for index, status in enumerate(statuses, start=1):
         incident_id = f"INC-H18-T001-r{index}"
         for stage in stages:
-            data = {"status": status, "checks": {}, "failures": []} if stage == "verdict" else {}
+            if stage == "verdict":
+                data = {"status": status, "checks": {}, "failures": [], "timings_ms": {"restart_ms": index}}
+            elif stage == "health":
+                data = {
+                    "passed": status == "PASSED",
+                    "checks": {"heartbeat_advancing": status == "PASSED"},
+                    "samples": [{"sequence": index}],
+                }
+            elif stage == "restart":
+                data = {"attempts": [{"attempt": index, "incident_id": incident_id}]}
+            else:
+                data = {}
             event_log.append({
                 "seq": sequence,
                 "event": stage,
