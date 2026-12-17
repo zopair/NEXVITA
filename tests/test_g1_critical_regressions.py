@@ -302,6 +302,7 @@ def test_neutral_receipt_schema_is_proposal_only_and_separates_evidence_domains(
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
 
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+    assert schema["properties"]["contract_status"]["const"] == "proposal_only"
     required = set(schema["required"])
     assert {"proposed_action", "decision", "executor_invocation", "functional_verification", "evidence", "integrity"} <= required
     assert set(schema["properties"]["decision"]["properties"]["outcome"]["enum"]) == {
