@@ -2,8 +2,11 @@
 
 **Component:** `nexvita-immune` (package `src/nexvita_immune`)
 **Tool version:** 1.0.0
-**Status of this document:** current, measured on the environment recorded in
-[EXPERIMENTAL_RESULTS.md](EXPERIMENTAL_RESULTS.md)
+**Scope of this document:** feature register for the runtime CLI as delivered on
+`poc/linux-runtime-immune-tool-v1`. Its 353-test count is a historical tool-branch baseline;
+the later independent validation campaign and reconciled 378-test local suite are
+recorded in [STATISTICAL_RECONCILIATION.md](reports/STATISTICAL_RECONCILIATION.md) and
+[RELEASE_READINESS.md](RELEASE_READINESS.md).
 **Original Project Concept, Architecture & Direction:** **ALY HUSSEIN ZOPAIR — علي حسين زبير**
 
 This register exists to stop the project from over-claiming. Every feature carries

@@ -2,6 +2,11 @@
 
 This directory contains the canonical narrative specifications, project continuity, research plans, and governance records. The root `REPOSITORY_MAP.md` defines section ownership.
 
+## Project presentation
+
+- `index.html` is a dependency-free static project showcase. It is not a runtime dashboard or operational control surface.
+- `../RELEASE_READINESS.md` records the release scope, evidence summary, limitations, and publication checklist.
+
 ## Canonical documents
 
 | Document | Owns |

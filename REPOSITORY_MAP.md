@@ -21,6 +21,10 @@
 NEXVITA/
 ├── AGENTS.md                  # Mandatory agent rules and review protocol
 ├── README.md                  # Public project entry point
+├── RELEASE_READINESS.md       # Release evidence, scope, and acceptance checklist
+├── assets/                    # Original project presentation assets
+│   ├── diagrams/              # Editable architecture and validation SVGs
+│   └── promo/                 # Short conceptual videos (not implementation evidence)
 ├── REPOSITORY_MAP.md          # This map: ownership, status, and file placement
 ├── FEATURES.md                # Linux runtime immunity tool: feature register with evidence and limits
 ├── ARCHITECTURE.md            # Linux runtime immunity tool: components, cycle, diagrams
@@ -50,7 +54,8 @@ NEXVITA/
 │   └── README.md
 ├── examples/                   # Runnable, bounded demonstrations
 │   └── README.md
-├── docs/                       # Canonical architecture, subsystem, and governance docs
+├── docs/                       # Canonical docs and static project showcase
+│   ├── index.html              # Static visual project introduction (not an operations UI)
 │   └── README.md
 ├── artifacts/                  # Generated local/CI outputs; do not commit bulk outputs
 ├── reports/                    # Reviewed experiment/implementation reports committed in Git
