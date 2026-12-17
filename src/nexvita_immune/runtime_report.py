@@ -203,6 +203,10 @@ def build_run_report(
             ],
         },
         "restart_count": restart_count,
+        "restart_attempts": (
+            primary_cycle.restart_guard.get("attempts", []) if primary_cycle is not None else []
+        ),
+        "timeline": _timeline(primary_cycle, started_at_utc, finished_at_utc),
         "heartbeat_results": heartbeat_results,
         "file_hashes_before_after": file_hashes_before_after,
         "health_check_results": {
@@ -250,6 +254,70 @@ def build_run_report(
     if extra_notes:
         report["extra_notes"] = extra_notes
     return report
+
+
+_TIMELINE_STAGES = (
+    ("detection_ms", "fault detected"),
+    ("evidence_ms", "evidence captured"),
+    ("containment_ms", "process contained"),
+    ("restore_ms", "files restored"),
+    ("post_restore_scan_ms", "repaired state verified"),
+    ("restart_ms", "process restarted"),
+    ("health_observation_ms", "health verified"),
+)
+
+
+def _timeline(
+    primary_cycle: Any | None, started_at_utc: str, finished_at_utc: str
+) -> list[dict[str, Any]]:
+    """Ordered stage timeline for one incident.
+
+    Offsets are the measured stage durations accumulated in cycle order, so the
+    timeline reports what the run measured and nothing more. Absolute anchors are
+    the run's own start and finish stamps.
+    """
+    timeline: list[dict[str, Any]] = [
+        {"order": 0, "stage": "run started", "offset_ms": 0.0, "at_utc": started_at_utc}
+    ]
+    if primary_cycle is None:
+        timeline.append(
+            {"order": 1, "stage": "run finished", "offset_ms": 0.0, "at_utc": finished_at_utc}
+        )
+        return timeline
+    offset = 0.0
+    order = 1
+    timings = primary_cycle.timings_ms
+    for key, label in _TIMELINE_STAGES:
+        if key not in timings:
+            continue
+        duration = float(timings[key])
+        offset += duration
+        timeline.append(
+            {
+                "order": order,
+                "stage": label,
+                "offset_ms": round(offset, 3),
+                "duration_ms": round(duration, 3),
+            }
+        )
+        order += 1
+    timeline.append(
+        {
+            "order": order,
+            "stage": f"verdict {primary_cycle.status}",
+            "offset_ms": round(offset, 3),
+            "detail": list(primary_cycle.failures),
+        }
+    )
+    timeline.append(
+        {
+            "order": order + 1,
+            "stage": "run finished",
+            "offset_ms": round(offset, 3),
+            "at_utc": finished_at_utc,
+        }
+    )
+    return timeline
 
 
 def _collect_identities(scenario_results: Iterable[Any], primary_cycle: Any | None) -> list[dict[str, Any]]:

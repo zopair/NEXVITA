@@ -290,8 +290,13 @@ def _scenario_f02(trial: Trial) -> dict[str, Any]:
         if age is not None and age > 0.7:
             break
         time.sleep(0.02)
-    result = trial.cycle()
+    # The stall is a one-shot fault. The process that recovers must not inherit
+    # the injection, otherwise the recovery path itself would be faulty and a
+    # failed verification would be blamed on the tool. This was a latent bug in
+    # the scenario: it used to clear the injection only after the cycle, so the
+    # restarted agent stalled too and only passed on a timing coincidence.
     trial.clear_fault_injection()
+    result = trial.cycle()
     return {
         "detected_kinds": list(result.detection.kinds()),
         "status": result.status,

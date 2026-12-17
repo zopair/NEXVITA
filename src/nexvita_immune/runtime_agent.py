@@ -53,6 +53,26 @@ DEFAULT_STATE: dict[str, Any] = {
 }
 
 
+def read_self_start_ticks() -> int:
+    """Kernel start time of this process in clock ticks since boot."""
+    try:
+        with open("/proc/self/stat", "r", encoding="utf-8") as handle:
+            text = handle.read()
+        end = text.rfind(")")
+        fields = text[end + 2 :].split()
+        return int(fields[19])
+    except (OSError, IndexError, ValueError):
+        return -1
+
+
+def read_boot_id() -> str:
+    try:
+        with open("/proc/sys/kernel/random/boot_id", "r", encoding="utf-8") as handle:
+            return handle.read().strip()
+    except OSError:
+        return "unknown"
+
+
 def _stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -249,6 +269,8 @@ class SyntheticAgent:
         self.sequence = 0
         self._stopping = False
         self._escalation: dict[str, Any] | None = None
+        self.start_ticks = read_self_start_ticks()
+        self.boot_id = read_boot_id()
 
     # -- heartbeat -------------------------------------------------------
     def _digest(self, path: Path) -> tuple[str | None, bool]:
@@ -271,6 +293,8 @@ class SyntheticAgent:
             "schema_version": SCHEMA_VERSION,
             "run_id": self.run_id,
             "pid": os.getpid(),
+            "start_ticks": self.start_ticks,
+            "boot_id": self.boot_id,
             "sequence": self.sequence,
             "state": state,
             "healthy": state == "running" and state_valid,

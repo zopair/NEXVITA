@@ -105,6 +105,101 @@ def read_status(pid: int) -> dict[str, str]:
     return fields
 
 
+def pidfd_supported() -> bool:
+    """True when this kernel and interpreter can open and signal through a pidfd."""
+    return hasattr(os, "pidfd_open") and hasattr(signal, "pidfd_send_signal")
+
+
+def open_pidfd(pid: int) -> int | None:
+    """Open a pidfd that pins this exact process, or None when unsupported."""
+    if not hasattr(os, "pidfd_open"):
+        return None
+    try:
+        return os.pidfd_open(pid, 0)
+    except OSError:
+        return None
+
+
+def signal_through_pidfd(pidfd: int, sig: int) -> bool:
+    """Signal through the pinned handle. Returns False when unsupported."""
+    if not hasattr(signal, "pidfd_send_signal"):
+        return False
+    try:
+        signal.pidfd_send_signal(pidfd, sig)
+    except OSError:
+        return False
+    return True
+
+
+@dataclass(frozen=True)
+class StopDecision:
+    """One logged decision about stopping a process, with its evidence."""
+
+    pid: int
+    action: str
+    allowed: bool
+    reason: str
+    identity_verified: bool
+    used_pidfd: bool
+    run_id: str | None = None
+    recorded_identity: dict[str, Any] | None = None
+    live_identity: dict[str, Any] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "pid": self.pid,
+            "action": self.action,
+            "allowed": self.allowed,
+            "reason": self.reason,
+            "identity_verified": self.identity_verified,
+            "used_pidfd": self.used_pidfd,
+            "run_id": self.run_id,
+            "recorded_identity": self.recorded_identity,
+            "live_identity": self.live_identity,
+        }
+
+
+class ProcessIdentityRegistry:
+    """Every process this tool created, keyed by boot id, pid, and start time.
+
+    A pid alone is never enough: the registry entry only matches a live process
+    when the kernel start time and the boot id agree too. Anything not in the
+    registry is refused a signal by the strict paths.
+    """
+
+    def __init__(self) -> None:
+        self._records: dict[tuple[str, int, int], ProcessIdentity] = {}
+        self._decisions: list[StopDecision] = []
+
+    def register(self, identity: ProcessIdentity) -> ProcessIdentity:
+        self._records[(identity.boot_id, identity.pid, identity.start_ticks)] = identity
+        return identity
+
+    def records(self) -> tuple[ProcessIdentity, ...]:
+        return tuple(self._records.values())
+
+    def owns(self, identity: ProcessIdentity | None) -> bool:
+        if identity is None:
+            return False
+        return (identity.boot_id, identity.pid, identity.start_ticks) in self._records
+
+    def owns_live(self, pid: int) -> bool:
+        live = current_identity(pid, "lookup")
+        return self.owns(live)
+
+    def log(self, decision: StopDecision) -> None:
+        self._decisions.append(decision)
+
+    def decisions(self) -> tuple[StopDecision, ...]:
+        return tuple(self._decisions)
+
+    def clear(self) -> None:
+        self._records.clear()
+
+
+IDENTITY_REGISTRY = ProcessIdentityRegistry()
+
+
 @dataclass(frozen=True)
 class ProcessIdentity:
     """What it means for *this* process to be alive."""
@@ -164,6 +259,13 @@ class RestartAttempt:
     started: bool
     backoff_s: float
     detail: str = ""
+    health_verified: bool | None = None
+    incident_id: str | None = None
+
+    @property
+    def success(self) -> bool:
+        """A restart counts only when the process started and health was proven."""
+        return bool(self.started and self.health_verified is True)
 
 
 class RestartGuard:
@@ -173,6 +275,12 @@ class RestartGuard:
         self.policy = policy or RestartPolicy()
         self.attempts: list[RestartAttempt] = []
         self.consecutive_failures = 0
+        self.current_incident: str | None = None
+
+    def begin_incident(self, incident_id: str) -> str:
+        """Every incident gets its own id; attempt counters stay cumulative."""
+        self.current_incident = incident_id
+        return incident_id
 
     def allow(self) -> tuple[bool, str]:
         if len(self.attempts) >= self.policy.max_attempts:
@@ -189,16 +297,42 @@ class RestartGuard:
     def next_backoff(self) -> float:
         return self.policy.backoff_for(len(self.attempts) + 1)
 
-    def record(self, *, run_id: str, started: bool, detail: str = "") -> RestartAttempt:
+    def record(
+        self,
+        *,
+        run_id: str,
+        started: bool,
+        health_verified: bool | None = None,
+        detail: str = "",
+    ) -> RestartAttempt:
+        """Record an attempt. It counts as success only once health is proven."""
         attempt = RestartAttempt(
             attempt=len(self.attempts) + 1,
             run_id=run_id,
             started=started,
             backoff_s=self.next_backoff(),
             detail=detail,
+            health_verified=health_verified,
+            incident_id=self.current_incident,
         )
         self.attempts.append(attempt)
-        if started:
+        if not started:
+            self.consecutive_failures += 1
+        elif health_verified is True:
+            self.consecutive_failures = 0
+        elif health_verified is False:
+            self.consecutive_failures += 1
+        return attempt
+
+    def confirm(self, *, health_verified: bool, detail: str = "") -> RestartAttempt | None:
+        """Mark the latest attempt as a success or a failed recovery cycle."""
+        if not self.attempts:
+            return None
+        attempt = self.attempts[-1]
+        attempt.health_verified = health_verified
+        if detail:
+            attempt.detail = detail
+        if health_verified:
             self.consecutive_failures = 0
         else:
             self.consecutive_failures += 1
@@ -209,12 +343,17 @@ class RestartGuard:
             "max_attempts": self.policy.max_attempts,
             "max_consecutive_failures": self.policy.max_consecutive_failures,
             "attempt_count": len(self.attempts),
+            "successful_attempts": sum(1 for item in self.attempts if item.success),
             "consecutive_failures": self.consecutive_failures,
+            "current_incident": self.current_incident,
             "attempts": [
                 {
                     "attempt": item.attempt,
                     "run_id": item.run_id,
                     "started": item.started,
+                    "health_verified": item.health_verified,
+                    "success": item.success,
+                    "incident_id": item.incident_id,
                     "backoff_s": item.backoff_s,
                     "detail": item.detail,
                 }
@@ -346,6 +485,7 @@ class ProcessSupervisor:
         self.start_count = 0
         self.log_paths: dict[str, Path] = {}
         self._known_identities: list[ProcessIdentity] = []
+        self.decisions: list[StopDecision] = []
 
     # -- lifecycle -------------------------------------------------------
     def start(self, *, wait_heartbeat_s: float = 10.0) -> StartResult:
@@ -391,6 +531,7 @@ class ProcessSupervisor:
             )
         self.identity = identity
         self._known_identities.append(identity)
+        IDENTITY_REGISTRY.register(identity)
 
         deadline = time.monotonic() + wait_heartbeat_s
         payload: dict[str, Any] | None = None
@@ -471,29 +612,22 @@ class ProcessSupervisor:
             )
 
         escalated = False
-        try:
-            os.kill(self.identity.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
-        except PermissionError as exc:
+        pidfd = open_pidfd(self.identity.pid)
+        sent = self._signal(signal.SIGTERM, pidfd, action="sigterm")
+        if sent == "refused":
             return StopResult(
                 stopped=False,
                 identity_verified=True,
                 escalated=False,
                 returncode=None,
-                detail=f"signal refused: {exc}",
+                detail="signal refused: the live identity no longer matches the record",
                 duration_ms=(time.perf_counter() - started_at) * 1000.0,
             )
         try:
             self.process.wait(timeout=timeout_s)
         except subprocess.TimeoutExpired:
             escalated = True
-            live = current_identity(self.identity.pid, self.identity.run_id)
-            if live is not None and live.same_process_as(self.identity):
-                try:
-                    os.kill(self.identity.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
+            self._signal(signal.SIGKILL, pidfd, action="sigkill")
             try:
                 self.process.wait(timeout=timeout_s)
             except subprocess.TimeoutExpired:
@@ -513,6 +647,72 @@ class ProcessSupervisor:
             detail="stopped" if not escalated else "stopped after SIGKILL",
             duration_ms=(time.perf_counter() - started_at) * 1000.0,
         )
+
+    def _signal(self, sig: int, pidfd: int | None, *, action: str) -> str:
+        """Re-verify identity, then signal. Every decision is logged with evidence."""
+        live = current_identity(self.identity.pid, self.identity.run_id) if self.identity else None
+        verified = bool(live is not None and self.identity is not None and live.same_process_as(self.identity))
+        if not verified:
+            self._log_decision(
+                action=action,
+                allowed=False,
+                reason="live identity does not match the recorded identity",
+                identity_verified=False,
+                used_pidfd=False,
+                live=live,
+            )
+            return "refused"
+        used_pidfd = False
+        if pidfd is not None:
+            used_pidfd = signal_through_pidfd(pidfd, sig)
+        if not used_pidfd:
+            try:
+                os.kill(self.identity.pid, sig)
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                self._log_decision(
+                    action=action,
+                    allowed=False,
+                    reason="the kernel refused the signal",
+                    identity_verified=True,
+                    used_pidfd=False,
+                    live=live,
+                )
+                return "refused"
+        self._log_decision(
+            action=action,
+            allowed=True,
+            reason="identity verified immediately before the signal",
+            identity_verified=True,
+            used_pidfd=used_pidfd,
+            live=live,
+        )
+        return "sent"
+
+    def _log_decision(
+        self,
+        *,
+        action: str,
+        allowed: bool,
+        reason: str,
+        identity_verified: bool,
+        used_pidfd: bool,
+        live: ProcessIdentity | None,
+    ) -> None:
+        decision = StopDecision(
+            pid=self.identity.pid if self.identity else -1,
+            action=action,
+            allowed=allowed,
+            reason=reason,
+            identity_verified=identity_verified,
+            used_pidfd=used_pidfd,
+            run_id=self.identity.run_id if self.identity else None,
+            recorded_identity=self.identity.to_dict() if self.identity else None,
+            live_identity=live.to_dict() if live else None,
+        )
+        self.decisions.append(decision)
+        IDENTITY_REGISTRY.log(decision)
 
     def restart(self, *, wait_heartbeat_s: float = 10.0) -> StartResult:
         allowed, reason = self.guard.allow()
@@ -554,6 +754,10 @@ class ProcessSupervisor:
                     duration_ms=result.duration_ms,
                 )
         return result
+
+    def confirm_restart(self, *, health_verified: bool, detail: str = "") -> RestartAttempt | None:
+        """Close the loop: a start is not a success until health is proven."""
+        return self.guard.confirm(health_verified=health_verified, detail=detail)
 
     # -- observation -----------------------------------------------------
     def resource_usage(self) -> dict[str, Any]:
@@ -614,12 +818,21 @@ class ProcessSupervisor:
         return tuple(self._known_identities)
 
 
-def terminate_marked_processes(workspace: str | Path, *, module: str = AGENT_MODULE) -> list[int]:
-    """Kill leftover agent processes that carry this exact workspace path.
+def terminate_marked_processes(
+    workspace: str | Path,
+    *,
+    module: str = AGENT_MODULE,
+    require_registered: bool = False,
+) -> list[int]:
+    """Terminate leftover agent processes for this workspace, safely.
 
-    Used by test cleanup only, after the supervisor has already tried. It matches
-    on the module name, the workspace path, and the current uid, so it cannot
-    reach an unrelated process.
+    The process name, the uid, and the working path are hints, never proof. For
+    every candidate this captures the kernel identity (pid, start time, boot id),
+    re-reads it immediately before signalling, and skips the process when the
+    identity changed in between. With ``require_registered`` the identity must
+    also be one this tool registered, which is what the tool itself uses; the
+    test-cleanup path passes False so a deliberately spawned stray can still be
+    removed, and every decision is logged either way.
     """
     killed: list[int] = []
     own_uid = os.getuid()
@@ -638,12 +851,63 @@ def terminate_marked_processes(workspace: str | Path, *, module: str = AGENT_MOD
         status = read_status(pid)
         if status.get("Uid", "").split()[0:1] != [str(own_uid)]:
             continue
-        try:
-            os.kill(pid, signal.SIGKILL)
-        except OSError:
+        first = current_identity(pid, "cleanup")
+        if first is None:
             continue
-        killed.append(pid)
+        if require_registered and not IDENTITY_REGISTRY.owns(first):
+            IDENTITY_REGISTRY.log(
+                StopDecision(
+                    pid=pid,
+                    action="cleanup_sigkill",
+                    allowed=False,
+                    reason="identity is not in the registry of processes this tool created",
+                    identity_verified=False,
+                    used_pidfd=False,
+                    live_identity=first.to_dict(),
+                )
+            )
+            continue
+        again = current_identity(pid, "cleanup")
+        verified = bool(again is not None and again.same_process_as(first))
+        pidfd = open_pidfd(pid) if verified else None
+        used_pidfd = False
+        if verified and pidfd is not None:
+            used_pidfd = signal_through_pidfd(pidfd, signal.SIGKILL)
+        if verified and not used_pidfd:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                verified = False
+        IDENTITY_REGISTRY.log(
+            StopDecision(
+                pid=pid,
+                action="cleanup_sigkill",
+                allowed=verified,
+                reason=(
+                    "identity re-verified immediately before the signal"
+                    if verified
+                    else "identity changed or the signal failed; process left alone"
+                ),
+                identity_verified=verified,
+                used_pidfd=used_pidfd,
+                live_identity=again.to_dict() if again else None,
+            )
+        )
+        if pidfd is not None:
+            try:
+                os.close(pidfd)
+            except OSError:
+                pass
+        if verified:
+            killed.append(pid)
     return killed
+
+
+def terminate_registered_processes(workspace: str | Path | None = None) -> list[int]:
+    """Terminate only processes this tool registered, after verifying identity."""
+    return terminate_marked_processes(
+        workspace if workspace is not None else "", require_registered=True
+    )
 
 
 def count_marked_processes(workspace: str | Path, *, module: str = AGENT_MODULE) -> int:
@@ -681,6 +945,13 @@ def iter_agent_pids(workspace: str | Path) -> Iterable[int]:
 
 __all__ = [
     "AgentSpec",
+    "IDENTITY_REGISTRY",
+    "ProcessIdentityRegistry",
+    "StopDecision",
+    "open_pidfd",
+    "pidfd_supported",
+    "signal_through_pidfd",
+    "terminate_registered_processes",
     "OrphanProcess",
     "ProcessIdentity",
     "ProcessSupervisor",

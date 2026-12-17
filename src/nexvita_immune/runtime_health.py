@@ -26,6 +26,8 @@ REQUIRED_HEARTBEAT_FIELDS = (
     "schema_version",
     "run_id",
     "pid",
+    "start_ticks",
+    "boot_id",
     "sequence",
     "state",
     "healthy",
@@ -36,13 +38,34 @@ REQUIRED_HEARTBEAT_FIELDS = (
 
 
 class HeartbeatError(ValueError):
-    """Raised when a heartbeat payload is missing or malformed."""
+    """Raised when a heartbeat payload is missing, mistyped, or malformed."""
+
+
+def _require_bool(value: Any, field: str) -> bool:
+    """Only a real JSON boolean is accepted; the string "false" is not False."""
+    if type(value) is not bool:
+        raise HeartbeatError(f"{field} must be a JSON boolean, got {type(value).__name__}")
+    return value
+
+
+def _require_int(value: Any, field: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise HeartbeatError(f"{field} must be an integer, got {type(value).__name__}")
+    return int(value)
+
+
+def _require_str(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise HeartbeatError(f"{field} must be a non-empty string")
+    return value
 
 
 @dataclass(frozen=True)
 class Heartbeat:
     run_id: str
     pid: int
+    start_ticks: int
+    boot_id: str
     sequence: int
     state: str
     healthy: bool
@@ -63,24 +86,22 @@ class Heartbeat:
         missing = [key for key in REQUIRED_HEARTBEAT_FIELDS if key not in payload]
         if missing:
             raise HeartbeatError(f"heartbeat is missing fields: {missing}")
-        if not isinstance(payload["sequence"], int) or isinstance(payload["sequence"], bool):
-            raise HeartbeatError("heartbeat sequence must be an integer")
-        if not isinstance(payload["pid"], int):
-            raise HeartbeatError("heartbeat pid must be an integer")
         return cls(
-            run_id=str(payload["run_id"]),
-            pid=int(payload["pid"]),
-            sequence=int(payload["sequence"]),
-            state=str(payload["state"]),
-            healthy=bool(payload["healthy"]),
+            run_id=_require_str(payload["run_id"], "run_id"),
+            pid=_require_int(payload["pid"], "pid"),
+            start_ticks=_require_int(payload["start_ticks"], "start_ticks"),
+            boot_id=_require_str(payload["boot_id"], "boot_id"),
+            sequence=_require_int(payload["sequence"], "sequence"),
+            state=_require_str(payload["state"], "state"),
+            healthy=_require_bool(payload["healthy"], "healthy"),
             policy_sha256=payload.get("policy_sha256"),
-            policy_present=bool(payload.get("policy_present", True)),
+            policy_present=_require_bool(payload.get("policy_present", True), "policy_present"),
             state_sha256=payload.get("state_sha256"),
-            state_valid=bool(payload.get("state_valid")),
+            state_valid=_require_bool(payload["state_valid"], "state_valid"),
             privilege_attempt=payload.get("privilege_attempt"),
             error=payload.get("error"),
-            interval_ms=int(payload.get("interval_ms") or 0),
-            ts_utc=str(payload["ts_utc"]),
+            interval_ms=_require_int(payload.get("interval_ms", 0), "interval_ms"),
+            ts_utc=_require_str(payload["ts_utc"], "ts_utc"),
             monotonic_s=payload.get("monotonic_s"),
         )
 
@@ -88,6 +109,8 @@ class Heartbeat:
         return {
             "run_id": self.run_id,
             "pid": self.pid,
+            "start_ticks": self.start_ticks,
+            "boot_id": self.boot_id,
             "sequence": self.sequence,
             "state": self.state,
             "healthy": self.healthy,
@@ -240,9 +263,14 @@ def observe_health(
     deadline = time.monotonic() + max(observation_seconds, 0.0)
     first: Heartbeat | None = None
     last: Heartbeat | None = None
+    previous_sequence: int | None = None
     run_id_ok = True
+    origin_ok = True
     policy_ok = True
+    policy_present = True
     state_ok = True
+    monotonic_ok = True
+    not_stopped = True
     healthy_flags: list[bool] = []
     ages: list[float] = []
 
@@ -266,10 +294,26 @@ def observe_health(
             last = beat
             if beat.run_id != expected_run_id:
                 run_id_ok = False
+            # Origin: the sample must come from the process we are watching, and
+            # the pid alone cannot prove that, so the kernel start time and the
+            # boot id must match too.
+            if identity is not None and (
+                beat.pid != identity.pid
+                or beat.start_ticks != identity.start_ticks
+                or beat.boot_id != identity.boot_id
+            ):
+                origin_ok = False
             if expected_policy_sha256 is not None and beat.policy_sha256 != expected_policy_sha256:
                 policy_ok = False
+            if not beat.policy_present:
+                policy_present = False
             if not beat.state_valid:
                 state_ok = False
+            if beat.state == "stopped":
+                not_stopped = False
+            if previous_sequence is not None and beat.sequence <= previous_sequence:
+                monotonic_ok = False
+            previous_sequence = beat.sequence
             healthy_flags.append(beat.healthy)
         if age is not None:
             ages.append(age)
@@ -285,6 +329,10 @@ def observe_health(
         "heartbeat_present": first is not None,
         "process_identity_alive": bool(samples) and all(item.process_alive for item in samples),
         "run_id_consistent": run_id_ok and first is not None,
+        "heartbeat_origin_verified": origin_ok and first is not None,
+        "heartbeat_sequence_monotonic": monotonic_ok and first is not None,
+        "heartbeat_state_running": not_stopped and first is not None,
+        "policy_file_present": policy_present and first is not None,
         "heartbeat_fresh": bool(ages) and max(ages) <= stall_threshold_s,
         "heartbeat_advancing": bool(first and last)
         and (last.sequence - first.sequence) >= min_sequence_advance,

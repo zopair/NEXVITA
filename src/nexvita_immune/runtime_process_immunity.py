@@ -75,6 +75,24 @@ POLICY_NAME = "policy.json"
 STATE_NAME = "state.json"
 EVIDENCE_DIRNAME = "evidence"
 
+# Containment policies. `stop_and_restore` signals the managed process after
+# verifying its identity; `report_only` never signals anything.
+STOP_AND_RESTORE = "stop_and_restore"
+REPORT_ONLY = "report_only"
+CONTAINMENT_POLICIES = (STOP_AND_RESTORE, REPORT_ONLY)
+
+# Checks that only exist because the process was contained and restarted. A
+# report-only run leaves them unevaluated on purpose, and must not read that as
+# UNVERIFIED: it never signals anything, so it has nothing to contain or restart.
+_REPORT_ONLY_SKIPPED_CHECKS = frozenset(
+    {
+        "process_contained",
+        "identity_verified_before_signal",
+        "new_process_identity",
+        "start_successful",
+    }
+)
+
 
 def _stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -401,10 +419,12 @@ class ImmunityCycleResult:
     timings_ms: dict[str, float]
     evidence_bytes: int
     process_evidence_path: str | None
+    containment_policy: str = STOP_AND_RESTORE
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "status": self.status,
+            "containment_policy": self.containment_policy,
             "checks": self.checks,
             "failures": list(self.failures),
             "detection": self.detection.to_dict(),
@@ -445,10 +465,24 @@ def run_runtime_immunity_cycle(
     stall_threshold_s: float = 1.0,
     check_permissions: bool = True,
     restart: bool = True,
+    containment_policy: str = STOP_AND_RESTORE,
 ) -> ImmunityCycleResult:
-    """Run one full runtime immunity cycle for a supervised agent."""
+    """Run one full runtime immunity cycle for a supervised agent.
+
+    ``containment_policy`` is ``stop_and_restore`` (signal the managed process
+    after verifying its identity) or ``report_only`` (never signal it: capture
+    evidence, repair the files, and prove the process that kept running is
+    healthy). ``report_only`` therefore never restarts anything, and it does not
+    claim containment.
+    """
+    if containment_policy not in CONTAINMENT_POLICIES:
+        raise ValueError(
+            f"unknown containment policy {containment_policy!r}; "
+            f"known: {list(CONTAINMENT_POLICIES)}"
+        )
     workspace_path = Path(workspace)
     expected_policy = baseline.require_entry(POLICY_NAME).sha256
+    supervisor.guard.begin_incident(incident_id)
     timings: dict[str, float] = {}
 
     started = time.perf_counter()
@@ -502,6 +536,7 @@ def run_runtime_immunity_cycle(
             timings_ms=timings,
             evidence_bytes=0,
             process_evidence_path=None,
+            containment_policy=containment_policy,
         )
 
     # 2. Evidence before repair.
@@ -550,9 +585,11 @@ def run_runtime_immunity_cycle(
         evidence_chain_intact = False
     timings["evidence_ms"] = (time.perf_counter() - started) * 1000.0
 
-    # 3. Containment.
+    # 3. Containment. A report-only run never signals the process it watches.
     started = time.perf_counter()
-    containment = contain_process(supervisor)
+    containment: ContainmentResult | None = (
+        None if containment_policy == REPORT_ONLY else contain_process(supervisor)
+    )
     timings["containment_ms"] = (time.perf_counter() - started) * 1000.0
 
     # 4. Restore, only from a clean copy that still verifies.
@@ -597,8 +634,10 @@ def run_runtime_immunity_cycle(
     checks: dict[str, bool | None] = {
         "fault_detected": detection.alarm,
         "evidence_chain_intact": evidence_chain_intact,
-        "process_contained": containment.contained,
-        "identity_verified_before_signal": containment.identity_verified,
+        "process_contained": None if containment is None else containment.contained,
+        "identity_verified_before_signal": (
+            None if containment is None else containment.identity_verified
+        ),
         "restore_verified": (
             True
             if not restore_required
@@ -614,7 +653,7 @@ def run_runtime_immunity_cycle(
         "continued_healthy_over_window": None,
     }
     failures: list[str] = []
-    if not containment.contained:
+    if containment is not None and not containment.contained:
         failures.append("containment did not complete")
     if not evidence_chain_intact:
         failures.append("evidence chain is not intact, so the record is not trusted")
@@ -626,13 +665,45 @@ def run_runtime_immunity_cycle(
     restart_dict: dict[str, Any] | None = None
     health: HealthResult | None = None
     gate_ok = (
-        containment.contained
+        containment is not None
+        and containment.contained
         and evidence_chain_intact
         and repaired_state_clean
         and bool(checks["restore_verified"])
     )
 
-    if restart and gate_ok:
+    if restart and containment_policy == REPORT_ONLY:
+        # Nothing was signalled, so there is nothing to restart. Prove instead
+        # that the process that kept running is healthy on the repaired files.
+        restart_dict = {
+            "started": False,
+            "detail": "report_only: the managed process was not signalled and was not restarted",
+            "policy": containment_policy,
+        }
+        started = time.perf_counter()
+        health = observe_health(
+            heartbeat_file=heartbeat_path(workspace_path),
+            expected_run_id=identity.run_id if identity else "",
+            expected_policy_sha256=expected_policy,
+            identity=identity,
+            identity_alive=supervisor.is_alive,
+            observation_seconds=observation_seconds,
+            stall_threshold_s=stall_threshold_s,
+            health_check=lambda: run_external_health_check(
+                workspace_path, expected_policy_sha256=expected_policy
+            ),
+        )
+        timings["health_observation_ms"] = (time.perf_counter() - started) * 1000.0
+        checks["heartbeat_advancing"] = health.checks.get("heartbeat_advancing", False)
+        checks["policy_hash_intact"] = health.checks.get("policy_hash_intact", False)
+        checks["state_file_valid"] = health.checks.get("state_file_valid", False)
+        checks["health_check_passing"] = health.checks.get("external_health_check", False)
+        checks["continued_healthy_over_window"] = bool(
+            health.checks.get("observed_over_window") and health.passed
+        )
+        if not health.passed:
+            failures.append(health.reason or "health verification after repair failed")
+    elif restart and gate_ok:
         started = time.perf_counter()
         previous_identity = identity
         start_result = supervisor.restart()
@@ -680,6 +751,11 @@ def run_runtime_immunity_cycle(
             checks["continued_healthy_over_window"] = bool(
                 health.checks.get("observed_over_window") and health.passed
             )
+            # A start is not a success: the attempt is only counted as one after
+            # the health checks above have run.
+            supervisor.confirm_restart(
+                health_verified=health.passed, detail=health.reason or "health verified"
+            )
             if not health.passed:
                 failures.append(health.reason or "post-restart health verification failed")
     else:
@@ -688,9 +764,14 @@ def run_runtime_immunity_cycle(
         allowed, reason = supervisor.guard.allow()
         restart_dict = {"started": False, "detail": reason if not allowed else "not attempted"}
 
+    applicable = {
+        name: value
+        for name, value in checks.items()
+        if not (containment_policy == REPORT_ONLY and name in _REPORT_ONLY_SKIPPED_CHECKS)
+    }
     if failures:
         status = FAILED
-    elif any(value is None for value in checks.values()):
+    elif any(value is None for value in applicable.values()):
         status = UNVERIFIED
     else:
         status = PASSED
@@ -711,6 +792,7 @@ def run_runtime_immunity_cycle(
         timings_ms=timings,
         evidence_bytes=sum(item.evidence_size_bytes for item in records),
         process_evidence_path=process_evidence_path,
+        containment_policy=containment_policy,
     )
 
 
@@ -754,8 +836,7 @@ __all__ = [
     "FAILED",
     "FILE_ADDED",
     "FaultFinding",
-    "HEARTBEAT_MISSING",
-    "HEARTBEAT_STALLED",
+    "HEARTBEAT_MISSING",    "HEARTBEAT_STALLED",
     "ImmunityCycleResult",
     "NO_ACTION",
     "PASSED",
@@ -765,10 +846,12 @@ __all__ = [
     "POLICY_MODIFIED",
     "PRIVILEGE_ATTEMPT",
     "PROCESS_DEAD",
+    "REPORT_ONLY",
     "RESTORE_SOURCE_CORRUPTED",
     "RUN_IDENTITY_MISMATCH",
     "STATE_CORRUPTED",
     "STATE_DELETED",
+    "STOP_AND_RESTORE",
     "UNVERIFIED",
     "capture_process_evidence",
     "contain_process",
