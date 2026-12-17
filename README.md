@@ -26,6 +26,25 @@ The design priority is harm prevention. Before an agent asks whether it *can* ex
 
 **3. Zero external dependencies.** Runtime code imports only `hashlib`, `json`, `sqlite3`, `uuid`, `shlex`, `dataclasses`, `datetime` and `pathlib`. `pyproject.toml` declares `dependencies = []`. Storage is a single SQLite file, so the whole gate runs offline on a laptop or inside CI with no service, no container and no paid component.
 
+## Research framing
+
+**The research question.** Agent-safety work usually splits into detection (can a bad action be told from a good one?) and isolation (can the runtime be contained?). NEXVITA asks a narrower question that can be tested: for a command an agent proposes, routed through one authorized integration point, can a deterministic gate decide from stated evidence whether to run the least destructive action, request a non-destructive probe first, or refuse and escalate, and can the result of that action be verified rather than assumed?
+
+**What it borrows from biological immunity and healing.** The design uses immune-system ideas as constraints, not as decoration:
+
+- **Differential diagnosis.** Symptoms, supporting evidence, contradicting evidence and a stated confidence, the way a clinician weighs findings before treating.
+- **Adaptive memory with expiry.** A past incident becomes reusable knowledge only after independent validation, it carries a validity window, and it can be revoked. Nothing the system concludes about itself counts as trusted evidence.
+- **Containment before treatment.** A refusal or a probe request changes nothing on the system, and the gate prefers a bounded non-destructive probe over a treatment it cannot justify.
+- **Recovery confirmed by function.** Healing is verified by the tissue working again, not by the absence of a pain signal. Here exit code 0 is non-authoritative: recovery is recorded only when the symptom is absent, no unacceptable side effect appeared, and every supplied functional check passed.
+
+**Inside the boundary, and only there.** The gate sees what is routed through `ExecutionGuard.execute`. In this release that is one exact command shape (`systemctl restart <context.service>`), compound shell syntax is rejected, and nothing runs unless the integrator injects an executor callback. Everything else an agent can do, through another shell, SDK, browser, MCP connector or process API, is outside the gate. The diagnosis, containment and recovery described above describe this path only.
+
+**What was tested, and what that is worth.** 19 focused tests cover the gate, the verifier, the vault, the memory rules and the wrapper, and the full suite runs in CI on every pull request, on `main` and on `v*` tags. The four-arm comparison above is a synthetic scenario simulator with 200 observations: it measures this implementation against scenario oracles the repository defines itself. It is not a field measurement, not a production benchmark, and not a comparison against any commercial product.
+
+**Current research model versus the wider vision.** What exists is the single gate described above: one command shape, advisory by default, a local SQLite vault, synthetic evaluation. The wider NEXVITA programme in [docs/MASTER_BLUEPRINT.md](docs/MASTER_BLUEPRINT.md) and [docs/IMMUNE_SYSTEM.md](docs/IMMUNE_SYSTEM.md) describes layered immunity across inputs, memory, tools, modules and permissions. That layer is design and documentation: it is not implemented as a running system in this release, and nothing here should be read as a claim that it is.
+
+**Where enterprise integration could fit.** The gate is a library, so integration is code-level: route an agent's command execution through `ExecutionGuard`, inject the executor, and supply the functional checks and policy inputs (authority, reversibility, side-effect risk) that fit the environment. Evidence stays in a local SQLite file the integrator can export. There is no hosted service, plugin, dashboard or multi-tenant control plane, and any enterprise deployment would have to be built on top and evaluated separately.
+
 ## How the gate decides
 
 ```mermaid
