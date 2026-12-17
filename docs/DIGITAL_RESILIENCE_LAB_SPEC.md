@@ -1,7 +1,7 @@
 # NEXVITA Digital Resilience Lab — Technical Specification
 
-**Version:** 0.4.0  
-**Status:** Local synthetic PoC with cohort evaluation, append-only GDM ledger, and a sandboxed runtime integrity / self-healing cycle  
+**Version:** 0.5.0  
+**Status:** Local synthetic PoC with cohort evaluation, append-only GDM ledger, a sandboxed file-level integrity cycle, and a process-level runtime immunity cycle  
 **Owner / authorship:** ALY HUSSEIN ZOPAIR — علي حسين زبير
 
 ## 1. Purpose
@@ -34,6 +34,13 @@ The current slice is a small rule-based simulator. It is not machine learning, a
 - Verified restore from the clean copy through a temporary write and an atomic replace.
 - Immunity report as JSON, with observation and inference in separate fields.
 - A standalone end-to-end scenario and 16 sandboxed tests.
+
+### Included in v0.5 — process-level runtime immunity increment
+- Read-only Linux environment inspection with evidence for every classification and an explicit refusal to assume a container is a full host.
+- A synthetic agent process with a run identity, an atomic heartbeat, a synthetic policy and state file, an independent health check, and a clean stop.
+- A supervisor that starts, identifies, stops, and restarts that process, applies resource ceilings in the child, and refuses to signal a process it did not start.
+- Detection of sixteen fault conditions, evidence capture including process evidence, containment, verified restore, guarded restart, and post-restart proof of health.
+- A JSON run report that separates observed facts, evidence-backed conclusions, untested assumptions, and unproven capabilities.
 
 ### Explicitly deferred
 - Cryptographic signatures, signer identity, trusted timestamps, and independent evidence attestations.
@@ -178,6 +185,8 @@ Passing tests proves only the implemented simulator behavior, not the scientific
 
 Implemented in v0.4: the runtime integrity and self-healing increment (section 13), which is the file-level analogue of the healthcare recovery path and the first increment that acts on real bytes inside a sandbox instead of pure data structures.
 
+Implemented in v0.5: the process-level runtime immunity increment (section 17). It supervises a real child process, proves its identity, and refuses to call a restart a recovery without a new identity, an advancing heartbeat, matching hashes, a passing independent health check, and a healthy observation window.
+
 ## 13. Runtime integrity and self-healing increment (v0.4.0)
 
 This increment adds the first part of the Digital Immune System that acts on real
@@ -293,6 +302,147 @@ Out of scope: kernel-level or rootkit attacks, memory tampering, supply-chain co
 
 It does not claim endpoint protection, anti-malware capability, tamper-proof storage, attribution, or resistance to an attacker with account-level control. It demonstrates a detect, preserve, restore, and report cycle that verifies its own work and refuses to report success it cannot prove.
 
+## 17. Process-level runtime immunity increment (v0.5.0)
+
+Restoring files is not restoring a system, and restarting a process is not proof of
+recovery. This increment is about the running process: it detects a fault in a live
+agent, preserves the evidence, contains it, restores trusted state, restarts the
+process under a guard, and then proves the new process is healthy.
+
+### 17.1 Modules and ownership
+
+| Module | Responsibility |
+|---|---|
+| `src/nexvita_immune/linux_env.py` | Read-only environment inspection: distribution, kernel, Python, uid/gid, memory, disk, virtualisation evidence, systemd availability, monitoring capability, privilege limits |
+| `src/nexvita_immune/runtime_agent.py` | The synthetic agent process, its policy/state/heartbeat protocol, its health check, and its fault-injection switches |
+| `src/nexvita_immune/runtime_supervisor.py` | Process identity, start/stop/restart, resource ceilings, restart guard, orphan detection |
+| `src/nexvita_immune/runtime_health.py` | Heartbeat parsing, freshness and advance checks, the observation window, the independent health check |
+| `src/nexvita_immune/runtime_process_immunity.py` | Detection, process evidence, containment, restore-before-restart gating, verdicts |
+| `src/nexvita_immune/runtime_scenarios.py` | The F01-F16 fault matrix with expected versus actual results |
+| `src/nexvita_immune/runtime_report.py` | The JSON run report and its validation |
+
+`examples/run_linux_runtime_immune_poc.py` is the end-to-end runnable.
+`tests/test_linux_runtime_immunity.py` owns the tests. The baseline, monitor,
+quarantine, and restore behaviour is reused from the v0.4 modules; no second
+implementation of hashing, evidence storage, or restore exists.
+
+### 17.2 Environment facts, not assumptions
+
+`collect_environment()` reads `/etc/os-release`, `uname`, `/proc/meminfo`,
+`/proc/self/status`, `statvfs`, and `/proc/sys/kernel/pid_max`, and probes
+`systemctl` and `unshare(CLONE_NEWUSER)` (the namespace probe runs in a throwaway
+child process, never in the observer).
+
+Virtualisation classification requires at least two independent agreeing signals
+(PID 1 is not an init system, `/proc/1/cgroup` is a namespace root, no
+`/run/systemd/system`, `CapEff` is zero, `/.dockerenv` present). With fewer
+signals the classification is `unknown` and `proven` is false. The classification
+is never `host` unless the evidence says so, and the report always carries the
+evidence list next to the conclusion.
+
+### 17.3 The synthetic agent
+
+Files live under `<workspace>/agent/`: `policy.json`, `state.json`, and
+`heartbeat.json`. The heartbeat is written atomically from a temporary file kept
+outside the watched directory, so an integrity scan never sees a half-written
+file. It carries the run id, pid, monotonic sequence, state, health flag, the
+policy and state digests, a privilege-attempt record, and a timestamp.
+
+Fault switches, all one-shot and all inside the workspace: `--stall-after`,
+`--crash-after`, `--exit-after`, `--privilege-attempt`, `--memory-pressure-mb`.
+SIGTERM writes a final `stopped` heartbeat and exits 0.
+
+The privilege-expansion fault attempts credential syscalls only (`setuid(0)`,
+`seteuid(0)`, `setgid(0)`, `setgroups([0])`). They cannot read or write any file,
+so a denied attempt touches nothing. If one ever succeeded the agent records it,
+stops, and the test asserts that it did not.
+
+### 17.4 Identity, containment, and the signal rule
+
+Identity is the pid plus the kernel start time of that pid (field 22 of
+`/proc/<pid>/stat`) plus the boot id. The supervisor signals a pid only when the
+live identity equals the recorded identity. A reused pid, a foreign process, or a
+process that is already gone results in no signal, and the outcome says which
+case applied.
+
+Resource ceilings are applied inside the child with `setrlimit`: `RLIMIT_AS`,
+`RLIMIT_CPU`, `RLIMIT_NOFILE`, `RLIMIT_CORE`. No privilege is needed for that.
+
+Restart is bounded by `RestartPolicy`: a maximum attempt count, a maximum number
+of consecutive failures, and exponential backoff capped at a fixed ceiling. A
+refused restart is reported as a refusal, never as a silent retry.
+
+### 17.5 Verdicts
+
+A recovery is `PASSED` only when all of these hold:
+
+1. a new process identity (different pid or different start time);
+2. a successful start;
+3. an advancing heartbeat across the observation window;
+4. the policy hash matching the trusted baseline;
+5. a valid state file;
+6. a passing independent health check run as a separate process;
+7. a healthy observation window with no regression;
+8. an intact evidence chain;
+9. a verified restore, when a file was damaged.
+
+`FAILED` when any of them is false, `UNVERIFIED` when one could not be evaluated,
+and `NO_ACTION` when no fault was detected at all. The restart happens only after
+detection, evidence capture, and restore all verify, so a repaired file is never
+used before it is checked.
+
+### 17.6 The fault matrix
+
+| Scenario | Fault | Expected result |
+|---|---|---|
+| F01 | clean run | no alarm, no restart, agent healthy |
+| F02 | heartbeat stall | `heartbeat_stalled` detected, contained, restarted, heartbeat advancing |
+| F03 | deliberate process kill | `process_dead` detected, restarted, alive |
+| F04 | policy file modified | `policy_modified`, evidence stored, policy restored, restarted |
+| F05 | policy file deleted | `policy_deleted`, policy restored |
+| F06 | state file corrupted | `state_corrupted`, state restored |
+| F07 | permissions changed | `permissions_changed`, mode restored to 0644 |
+| F08 | fault repeated after restart | two recoveries, two restart attempts |
+| F09 | restore source corrupted | restore refused, `FAILED`, no restart, damaged file left as found |
+| F10 | evidence log tampered | `evidence_log_tampered`, evidence not trusted, `FAILED` |
+| F11 | clean run, no false alarms | zero alarms over three cycles |
+| F12 | verification failing after restore | `FAILED`, heartbeat not advancing, never `PASSED` |
+| F13 | privilege expansion attempt | attempt recorded and denied, escalation not achieved, recovery passes |
+| F14 | repeated incidents | three recoveries, restart count 3, guard respected |
+| F15 | supervisor stopped, no orphans | zero orphans, stray process detected then terminated |
+| F16 | resource consumption limits | agent dies at the RLIMIT_AS ceiling, recovery passes |
+
+### 17.7 Trust boundary and known limits
+
+- This supervises a synthetic child process, not a service. There is no systemd
+  unit, no daemon, no restart on boot, and no supervision of a process the PoC
+  did not start.
+- The evidence vault, the clean copy, and the baseline all live under the same
+  account as the agent. An attacker who controls that account can rewrite them
+  together; the chain is tamper-evident, not tamper-proof.
+- Detection covers digests, heartbeat freshness, process identity, and file state.
+  It is not behavioural detection, not intrusion detection, and not attribution.
+- Container facts matter: without a running systemd, "restart the service" is not
+  available, so this PoC restarts a plain child process and says so.
+- Timings come from one container and are not a benchmark.
+
+## 18. Runtime immunity test plan
+
+`tests/test_linux_runtime_immunity.py` covers: environment facts and their
+evidence, the refusal to claim a full host, pid-reuse identity, the refusal to
+signal a foreign process, start/stop leaving no process behind, heartbeat
+parsing, health observation for healthy and stalled agents, the external health
+check against a tampered policy, policy and state validation boundaries,
+detection of each injected fault, detection quiet on a clean agent, evidence not
+trusted because it exists (both the log and the evidence bytes), the full
+recovery cycle, `NO_ACTION` on a clean agent, refusal of a corrupted restore
+source, failure when post-restore verification fails, no restart when evidence is
+untrusted, containment reporting, restart-guard limits, supervisor restart
+refusal, orphan detection and its negative control, the full F01-F16 matrix,
+expectation matching, and the run report's completeness, separation of claims,
+and rejection of a surviving process.
+
 ---
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
+

@@ -5,7 +5,7 @@
 **Current milestone:** Integrated NEXVITA PoC — immune, healthcare, governance, orchestration, and intelligence slices
 **Latest full CI on main:** [Run #180](https://github.com/zopair/NEXVITA/actions/runs/46592488660) — 242 tests passed
 **Open implementation PRs:** None
-**Unmerged work in progress:** `poc/immune-runtime-self-healing-v1` — runtime integrity / self-healing PoC, 16 new local tests, 258 tests passing locally on 2026-12-17. Not merged, no PR opened. See the section at the end of this file.
+**Unmerged work in progress:** `poc/immune-runtime-self-healing-v1` — file-level runtime integrity / self-healing PoC (16 new local tests). `poc/linux-runtime-immune-system-v1` — process-level runtime immunity PoC on top of it (37 new local tests, 295 tests passing locally on 2026-12-17). Neither is merged and no PR was opened. See the sections at the end of this file.
 
 ## Repository structure and process controls
 
@@ -460,3 +460,35 @@ Explicitly not claimed:
 - No resistance to an attacker who controls the same account: the baseline, the clean copy, and the vault are all writable by that account. SHA-256 is integrity, not authentication, and read-only mode is not a boundary.
 - No behavioural detection, no malware analysis, no attribution, no network, no privilege escalation, no real system file, and no persistent service.
 - No automatic activation of a proposed defence rule; admission still requires the existing evidence-gated GDM path plus tests and review.
+
+## Linux runtime immunity PoC — isolated branch `poc/linux-runtime-immune-system-v1`
+
+- **Branch:** `poc/linux-runtime-immune-system-v1`, created from `poc/immune-runtime-self-healing-v1`. Not merged; `main` and the previous branch are untouched.
+- **Status:** implemented and tested locally in a Linux container. Not reviewed, not promoted, not a production control.
+- **New modules in `src/nexvita_immune/`:**
+  - `linux_env.py` — read-only environment inspection with evidence for each classification and an explicit refusal to assume a container is a full host.
+  - `runtime_agent.py` — the synthetic agent process: policy, state, atomic heartbeat, independent health check, one-shot fault switches, clean stop.
+  - `runtime_supervisor.py` — pid plus kernel start time plus boot id identity, start/stop/restart, child resource ceilings, restart guard, orphan detection.
+  - `runtime_health.py` — heartbeat parsing and freshness, observation window, separate-process health check.
+  - `runtime_process_immunity.py` — detection, process evidence, containment, restore-before-restart gating, verdicts.
+  - `runtime_scenarios.py` — the F01-F16 fault matrix with expected versus actual results.
+  - `runtime_report.py` — JSON run report with observed facts, evidence-backed conclusions, untested assumptions, and unproven capabilities kept apart.
+- **Runnable:** `examples/run_linux_runtime_immune_poc.py`.
+- **Tests:** `tests/test_linux_runtime_immunity.py` — 37 tests.
+- **Local result:** 295 tests passed (258 pre-existing + 37 new) on Python 3.10.12, Ubuntu 22.04.5, kernel 7.3.4, no runtime dependency added.
+- **Report:** `reports/LINUX_RUNTIME_IMMUNITY_POC.md`, with one recorded run in `reports/linux-runtime-immunity-run.json`.
+
+Verified in this increment:
+
+- A real child process is started, identified, stopped, and restarted; identity is pid plus kernel start time plus boot id, so a reused pid is never signalled.
+- Sixteen synthetic fault scenarios each produced their expected result, including clean runs with zero false alarms.
+- A restart is accepted as recovery only with a new identity, an advancing heartbeat, matching policy hash, valid state, a passing separate-process health check, a healthy observation window, and an intact evidence chain.
+- A corrupted clean copy and a tampered evidence log both produced `FAILED`, not success, and neither triggered a restart.
+- Restart loops are bounded by attempt count, consecutive-failure count, and capped exponential backoff.
+- Cleanup leaves no process carrying the workspace marker.
+
+Explicitly not claimed:
+
+- No resistance to an attacker who controls the same account; the baseline, clean copy, and evidence vault are all writable by that account.
+- No service supervision: this environment has no running systemd, so a plain child process is supervised and the report says so.
+- No behavioural detection, no attribution, no network, no privilege change, no system file touched, no persistent service.
