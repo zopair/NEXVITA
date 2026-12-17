@@ -1,10 +1,11 @@
 # NEXVITA Implementation Status
 
-**Updated:** 2026-12-01  
+**Updated:** 2026-12-17  
 **Current branch:** `main` (consolidated through [PR #31](https://github.com/zopair/NEXVITA/pull/31))  
 **Current milestone:** Integrated NEXVITA PoC — immune, healthcare, governance, orchestration, and intelligence slices
-**Latest full CI:** [Run #180](https://github.com/zopair/NEXVITA/actions/runs/46592488660) — 242 tests passed
+**Latest full CI on main:** [Run #180](https://github.com/zopair/NEXVITA/actions/runs/46592488660) — 242 tests passed
 **Open implementation PRs:** None
+**Unmerged work in progress:** `poc/immune-runtime-self-healing-v1` — runtime integrity / self-healing PoC, 16 new local tests, 258 tests passing locally on 2026-12-17. Not merged, no PR opened. See the section at the end of this file.
 
 ## Repository structure and process controls
 
@@ -430,3 +431,32 @@ Branch: `poc/module-contract-validator`.
 - Adds deterministic synthetic experiment protocol generation with fixed seeds, sample bounds, primary metrics, and guardrails.
 - Produces a SHA-256 protocol digest and explicit interpretation limits.
 - Protocol-only: no execution, external data, or statistical-significance claims.
+
+## Runtime integrity self-healing PoC — isolated branch `poc/immune-runtime-self-healing-v1`
+
+- **Branch:** `poc/immune-runtime-self-healing-v1`, created from `main` at `790b2b9`. Not merged; `main` untouched.
+- **Status:** implemented and tested locally in a Linux sandbox. Not reviewed, not promoted, and not a production control.
+- **New modules in `src/nexvita_immune/`:**
+  - `runtime_baseline.py` — scope-relative path safety, SHA-256 hashing, sealed golden manifest, independent clean copy.
+  - `runtime_monitor.py` — read-only scan for modified, deleted, added, and permission-changed files, with a re-hash confirmation pass.
+  - `runtime_quarantine.py` — evidence capture with `O_CREAT|O_EXCL`, read-only evidence, hash-chained append-only log.
+  - `runtime_healing.py` — verified restore through a temporary write and an atomic `os.replace`.
+  - `runtime_immunity.py` — immunity report assembly/validation and the end-to-end cycle.
+- **Runnable scenario:** `examples/run_immune_runtime_scenario.py`.
+- **Tests:** `tests/test_runtime_self_healing.py` — 16 tests covering the 14 required cases plus the permission-change branch and the measured full cycle.
+- **Local result:** 258 tests passed (242 pre-existing + 16 new) on Python 3.10.12, Ubuntu 22.04, no runtime dependency added.
+- **Report:** `reports/IMMUNE_RUNTIME_POC_LINUX.md` (environment, commands, counts, scenario output, timings, evidence files, limits, and what was not tested).
+
+Verified in this increment:
+
+- A golden baseline over an explicit file list, sealed with a manifest digest and validated before every use.
+- Detection of modified (including same-size), deleted, and unauthorised added files, and of permission changes when enabled.
+- Quarantine that preserves the infected bytes byte-for-byte, never overwrites earlier evidence, and keeps evidence non-executable.
+- Restore that refuses a corrupted clean copy, never follows a symlink, and verifies the restored digest and permission bits before reporting success.
+- An immunity report whose evidence and inference are separate fields, with the proposed defence rule left inactive.
+
+Explicitly not claimed:
+
+- No resistance to an attacker who controls the same account: the baseline, the clean copy, and the vault are all writable by that account. SHA-256 is integrity, not authentication, and read-only mode is not a boundary.
+- No behavioural detection, no malware analysis, no attribution, no network, no privilege escalation, no real system file, and no persistent service.
+- No automatic activation of a proposed defence rule; admission still requires the existing evidence-gated GDM path plus tests and review.
