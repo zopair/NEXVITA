@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or discuss this research software, please cite the project and identify the exact version or commit you used."
+title: "NEXVITA: Living Intelligence Architecture"
+type: software
+authors:
+  - family-names: Zopair
+    given-names: "Aly Hussein"
+    name: "ALY HUSSEIN ZOPAIR"
+version: 0.1.0
+date-released: 2026-12-17
+url: "https://github.com/zopair/NEXVITA"
+repository-code: "https://github.com/zopair/NEXVITA"
+abstract: >-
+  NEXVITA is a research programme exploring a bio-inspired digital architecture
+  integrating intelligence and creativity, digital immunity, digital healthcare,
+  and governed evolution. The repository contains partial proof-of-concept
+  implementations and synthetic evaluations. It is not a production security
+  product or a biologically equivalent system.

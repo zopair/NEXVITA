@@ -20,10 +20,18 @@ This directory contains the canonical narrative specifications, project continui
 | `MODULE_CONTRACT.md` | Shared module interface and lifecycle requirements |
 | `POC_AND_EXPERIMENTS.md` | Experiment roadmap and evidence requirements |
 | `DECISIONS_AND_GLOSSARY.md` | Confirmed decisions, open decisions, terminology |
-| `INTELLECTUAL_PROPERTY.md` | Authorship and disclosure boundaries |
+| `INTELLECTUAL_PROPERTY.md` | Authorship, rights, contribution, disclosure, and licensing boundaries |
 | `DIGITAL_RESILIENCE_LAB_SPEC.md` | Current executable PoC specification |
 | `IMPLEMENTATION_STATUS.md` | Verified implementation, CI, and limitations |
 | `SPONSORSHIP_AND_IMPACT_STRATEGY.md` | Sponsor-readiness and impact research |
+
+## Root-level governance documents
+
+- `../COPYRIGHT.md` — original-materials rights notice.
+- `../CITATION.cff` — machine-readable citation metadata.
+- `../THIRD_PARTY_NOTICES.md` — declared dependency and third-party notice inventory.
+- `../RELEASE_READINESS.md` — release and publication acceptance gates.
+- `../PAGES_DEPLOYMENT.md` — GitHub Pages publication procedure.
 
 ## Documentation rules
 - Update the canonical document; do not create a competing version.

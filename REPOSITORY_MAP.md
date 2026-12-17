@@ -21,6 +21,15 @@
 NEXVITA/
 ├── AGENTS.md                  # Mandatory agent rules and review protocol
 ├── README.md                  # Public project entry point
+├── index.html                 # GitHub Pages root redirect to the showcase
+├── COPYRIGHT.md               # Rights notice for original project materials
+├── CITATION.cff               # Software citation metadata
+├── THIRD_PARTY_NOTICES.md     # Build, test, and runtime dependency inventory
+├── CONTRIBUTING.md            # Contribution and IP policy
+├── SECURITY.md                # Security reporting policy
+├── SUPPORT.md                 # Support and maturity boundaries
+├── PAGES_DEPLOYMENT.md        # Static-site publication instructions
+├── .nojekyll                  # Keep GitHub Pages static output predictable
 ├── RELEASE_READINESS.md       # Release evidence, scope, and acceptance checklist
 ├── assets/                    # Original project presentation assets
 │   ├── diagrams/              # Editable architecture and validation SVGs
@@ -56,6 +65,8 @@ NEXVITA/
 │   └── README.md
 ├── docs/                       # Canonical docs and static project showcase
 │   ├── index.html              # Static visual project introduction (not an operations UI)
+│   ├── IMPLEMENTATION_STATUS.md # Consolidated current-state register
+│   ├── RELEASE_ATTESTATION.md  # Technical evidence attestation (not certification)
 │   └── README.md
 ├── artifacts/                  # Generated local/CI outputs; do not commit bulk outputs
 ├── reports/                    # Reviewed experiment/implementation reports committed in Git

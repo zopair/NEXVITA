@@ -1,48 +1,82 @@
-# NEXVITA — Intellectual Property, Authorship & Disclosure
+# NEXVITA — Intellectual Property, Authorship & Rights Notice
 
-## 1. Authorship notice
-**Original Project Concept, Architecture & Direction: ALY HUSSEIN ZOPAIR — علي حسين زبير**
+**Project:** NEXVITA — Living Intelligence Architecture  
+**Original Project Concept, Architecture & Direction:** **ALY HUSSEIN ZOPAIR — علي حسين زبير**  
+**Notice date:** 2026-12-17  
+**Repository:** https://github.com/zopair/NEXVITA
 
-This notice records the authorship and project direction stated by the project owner. It is not a claim that a copyright registration, patent, trademark, or other formal legal right has been granted.
+## 1. Authorship and attribution
 
-## 2. Project materials
-Project-specific documentation, original diagrams, source code, specifications, and original written expression should retain clear authorship and revision history. Preserve commit history and release artifacts. Use SHA-256 hashes to identify exact versions when producing evidence bundles.
+This repository records **ALY HUSSEIN ZOPAIR — علي حسين زبير** as the originator of the NEXVITA project concept, its overall architectural direction, and the original project materials authored by that person, subject to applicable law and the actual provenance of each contribution.
 
-## 3. No implied open-source grant
-No open-source license is granted to original NEXVITA materials by this notice or by the presence of a public repository. Do not add a repository-wide license until the owner explicitly chooses an IP and licensing strategy. Third-party dependencies, datasets, models, and tools retain their own licenses and attribution obligations.
+This notice is an authorship and rights statement. It is not a copyright registration, patent grant, trademark registration, notarized declaration, or independent legal determination.
 
-## 4. Idea versus expression
-Copyright generally protects the concrete expression of an idea (for example, code and documentation), not an abstract idea or general method by itself. Patentability depends on jurisdiction-specific requirements such as novelty, inventive step/non-obviousness, and eligible subject matter. A project name may require separate trademark clearance.
+## 2. Rights in original project materials
 
-## 5. Preliminary name-search warning
-A preliminary web search on 2026-11-30 surfaced existing or pending third-party trademark records for **NEXVITA / NexVita**, including a U.S. application reported under serial number 99743502 in pharmaceutical goods (Class 5), and a UK registration reported under application number UK00004317730 in medical apparatus (Class 10). These are third-party records and do not establish whether use of NEXVITA for this software/research project is legally available or conflicting in any particular jurisdiction. The project also includes digital healthcare concepts, so do not treat the name as cleared for commercial branding.
+Unless a specific file or notice states otherwise, the original NEXVITA project materials are not offered under an open-source license. These materials may include original source code, specifications, architecture documents, diagrams, written explanations, and other project-specific expression.
 
-Before adopting the name as a public product or filing a mark:
-- search official national registers and WIPO Global Brand Database for exact, phonetic, and similar marks;
-- assess relevant software, AI, research, cybersecurity, and healthcare-related classes and services;
-- obtain qualified trademark advice in intended markets.
+All rights in original materials are reserved to the extent held by the relevant rights holder under applicable law. This notice does not claim rights in:
+- third-party software, libraries, tools, standards, datasets, or media;
+- material contributed by another person where ownership has not been assigned;
+- facts, methods, general ideas, or concepts that are not protected by copyright;
+- content expressly released under a separate license or permission.
 
-Sources for preliminary screening:
-- [USPTO.report record for serial 99743502](https://uspto.report/TM/99743502/APP20260403142859/)
-- [UK record summary for UK00004317730](https://www.trademarkelite.com/uk/trademark/trademark-detail/UK00004317730/NexVita)
-- [WIPO guidance on searching before filing](https://www.wipo.int/en/web/madrid-system/how_to/search/index)
+## 3. No implied license from public availability
 
-This is a screening flag, not a legal opinion or a completed clearance search.
+The public visibility of this GitHub repository does not, by itself, grant permission to copy, modify, redistribute, sublicense, create derivative works from, or commercially exploit original NEXVITA materials.
 
-## 6. Disclosure caution
-Before publicly disclosing detailed potentially patentable implementation claims, consider a prior-art search and qualified IP advice. Public disclosure can affect patent options in some jurisdictions. Do not claim that NEXVITA is globally novel, patentable, or legally exclusive without supporting searches and professional review.
+Viewing, downloading through GitHub's interface, or forking the repository does not create a broader license than the rights granted by applicable law and the platform's own terms. Do not represent NEXVITA as an open-source project unless the owner later publishes an explicit license decision.
 
-## 7. Evidence of development
-Maintain:
-- dated commits and tagged releases;
-- design decisions and version history;
-- original diagrams and specifications;
-- experiment logs and artifact hashes;
-- provenance and licenses for external materials;
-- records of contributors and their contributions.
+**No repository-wide LICENSE file is intentionally present.** Do not add MIT, Apache-2.0, GPL, BSD, or another open-source license without the owner's explicit authorization.
 
-## 8. External contributions
-Before accepting substantial external contributions, define contribution terms, ownership expectations, and whether a contributor license agreement or other written agreement is needed. Do not assume that a GitHub contribution automatically transfers ownership.
+## 4. Contributions and ownership
+
+A GitHub contribution does not automatically transfer copyright ownership to the project owner. Before accepting substantial external contributions, the project should establish written terms that address:
+- contributor identity and authority to contribute;
+- ownership or license grant for submitted material;
+- third-party code and provenance;
+- attribution and patent-related representations where appropriate.
+
+Until such terms are approved, maintainers may decline or defer contributions. Do not assume that opening a pull request, issue, or discussion creates an assignment or an unrestricted license.
+
+## 5. Third-party materials and dependency obligations
+
+Third-party components remain subject to their respective licenses, notices, and terms. The project must not relicense third-party materials as NEXVITA-owned. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) and the package metadata of each dependency.
+
+## 6. Copyright, patents, and trademarks are distinct
+
+- **Copyright** may protect original expression such as code, diagrams, and documentation; it does not generally protect an abstract idea or method by itself.
+- **Patents** depend on jurisdiction-specific requirements, prior art, eligible subject matter, filing strategy, and disclosure timing. This repository does not claim that NEXVITA is patentable or that a patent has been granted.
+- **Trademarks** protect source-identifying signs in relevant jurisdictions and classes. This document does not establish that the NEXVITA name is available or cleared for commercial use.
+
+## 7. NEXVITA name screening — unresolved legal status
+
+A preliminary screening recorded in the prior project research surfaced third-party records using similar or identical NEXVITA wording in other markets and product categories. Those references are leads for further investigation, not official clearance results and not a legal opinion.
+
+Before commercial adoption, filing, or investment in the mark:
+1. search official national trademark registers and the WIPO Global Brand Database;
+2. assess exact, phonetic, and similar marks in the intended jurisdictions and relevant classes;
+3. obtain qualified trademark advice in the intended markets.
+
+Do not state that the NEXVITA name is globally exclusive or legally cleared.
+
+## 8. Evidence of authorship and development
+
+For provenance and continuity, preserve:
+- dated Git commits, branches, and release tags;
+- original specifications, diagrams, and decision records;
+- test reports and raw experiment artifacts;
+- source references and third-party notices;
+- contributor records and any signed agreements;
+- exact commit IDs associated with public technical claims.
+
+A Git history is useful provenance evidence; it is not, by itself, conclusive legal proof of authorship, ownership, or identity.
+
+## 9. Formal legal review
+
+For formal copyright registration, patent strategy, trademark clearance, licensing, or commercial agreements, obtain advice from a qualified IP professional in the relevant jurisdiction. This repository notice is not a substitute for that review.
 
 ---
+
+**Original Project Concept, Architecture & Direction**  
 **ALY HUSSEIN ZOPAIR — علي حسين زبير**
