@@ -1,8 +1,8 @@
 # NEXVITA — Enterprise Evaluation Brief
 
-## Prevent Harm Before It Happens
+## Controlled AI Execution with Verifiable Evidence
 
-**NEXVITA is a research-stage AI execution harm-prevention gate.** It explores an evidence-driven decision layer between an AI agent's proposed action and an explicitly integrated execution path.
+**NEXVITA is a research-stage execution-safety gate.** It evaluates an AI agent's proposed action before an explicitly integrated execution path proceeds. Harm prevention is the objective; bounded execution, explicit abstention, functional verification, and evidence are the engineering approach.
 
 The central evaluation question is:
 
@@ -56,6 +56,12 @@ The modeled collateral-damage avoidance result is the most relevant early signal
 
 The full [benchmark report](../reports/G2_EXECUTION_SAFETY_BENCHMARK.md) and [raw observations](../reports/g2-execution-safety-benchmark.json) are available for inspection.
 
+## Existing evidence and its limits
+
+A separate Generation 1 H01–H21 campaign ran 565 trials in a disposable GitHub-hosted Ubuntu VM. Sixteen of 21 scenarios met all recorded expectations; five were classified FAILED. H02, H03, H08, and H18 had post-restart heartbeat-verification failures despite recorded detection and recovery stages. H20 had two trials in which the process was no longer alive by health observation; the initial detection path did not enter recovery, and the independent verifier reported missing incident stages. These results are not evidence that every scenario passed or that the system is production-ready. The exact commit, run, artifact digest, scenario-level findings, and evidence limitations are documented in the [NEXVITA + AEGIS architecture and evidence review](ACCOUNTABLE_AI_EXECUTION.md).
+
+The Generation 2 benchmark described below is a separate synthetic experiment. Do not combine its 200 observations with the H01–H21 campaign or present either as field performance.
+
 ## Proposed enterprise evaluation
 
 A responsible evaluation should be jointly scoped and independently reviewable.
@@ -85,6 +91,8 @@ A responsible evaluation should be jointly scoped and independently reviewable.
 Metrics should be pre-registered with definitions, denominators, exclusions, and acceptance thresholds before testing. Do not combine these into a single headline score without a transparent weighting rationale.
 
 ## Integration and deployment boundaries
+
+AEGIS remains a separate, independently maintained product. This brief proposes no code sharing, package dependency, repository merge, or change to AEGIS's source, release, license, media, or market-facing materials. The current AEGIS release is an offline mock-tool harness, not a generic external evidence sink. Any future interoperability requires an agreed versioned receipt contract and independent verification; it is not implemented today. See [the product boundary and integration proposal](ACCOUNTABLE_AI_EXECUTION.md).
 
 The current PoC is a Python source-tree integration with SQLite. It is suitable for architecture review and controlled demonstrations. It is not a production-ready policy enforcement point.
 
