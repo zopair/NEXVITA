@@ -446,3 +446,37 @@ and rejection of a surviving process.
 
 Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — علي حسين زبير**.
 
+## Linux runtime immunity tool surface (branch `poc/linux-runtime-immune-tool-v1`)
+
+The runtime immunity PoC now ships as a local command, not a script. The contract:
+
+| Command | Purpose | Exit codes |
+|---|---|---|
+| `nexvita-immune doctor` | Host facts, container evidence, and the explicit list of capabilities this host cannot support | 0 |
+| `nexvita-immune init --workspace DIR` | Create the workspace, the synthetic agent files, the configuration, the sealed baseline and the verified clean copy. Refuses to overwrite without `--force`. | 0, 1 |
+| `nexvita-immune inspect --workspace DIR` | Configuration, baseline hashes, evidence records, chain state, incident files | 0, 1 |
+| `nexvita-immune run --workspace DIR [--fault …] [--duration S]` | One immunity cycle, with an optional injected fault | 0, 1, 2, 3 |
+| `nexvita-immune status --workspace DIR` | The managed process, its last heartbeat, and the last verdict | 0, 1 |
+| `nexvita-immune test [--scenario F0n …]` | The F01–F16 fault matrix, or a named subset | 0, 2 |
+| `nexvita-immune report --workspace DIR [--incident ID] [--json]` | One incident report | 0, 1 |
+| `nexvita-immune stop --workspace DIR` | Stop only the processes this tool started and registered | 0, 1 |
+
+Exit codes: 0 healthy or recovered, 1 usage or configuration problem, 2 recovery or
+verification failed, 3 detected and contained but not recovered. Argument-parser errors
+are mapped to 1 so a bare 2 never means "bad arguments".
+
+Invariants the tool must keep, and which the tests assert:
+
+- It signals only processes it created and recorded, after re-verifying pid, start time
+  and boot id immediately before each signal.
+- It writes evidence before it repairs anything, and refuses to restart when the evidence
+  chain does not verify.
+- It restores only from a clean copy that still matches the sealed baseline, and it
+  re-scans the repaired state before starting anything again.
+- It counts a restart as successful only after every post-restart health check passes.
+- It writes only inside the workspace it is given: no system file, no service, no port,
+  no global setting, no `sudo`.
+- A capability the host cannot provide is reported `UNSUPPORTED` and never simulated.
+
+The tool's own documents are `FEATURES.md`, `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`,
+`EXPERIMENTAL_RESULTS.md` and `USER_GUIDE.md` at the repository root.

@@ -5,7 +5,7 @@
 **Current milestone:** Integrated NEXVITA PoC — immune, healthcare, governance, orchestration, and intelligence slices
 **Latest full CI on main:** [Run #180](https://github.com/zopair/NEXVITA/actions/runs/46592488660) — 242 tests passed
 **Open implementation PRs:** None
-**Unmerged work in progress:** `poc/immune-runtime-self-healing-v1` — file-level runtime integrity / self-healing PoC (16 new local tests). `poc/linux-runtime-immune-system-v1` — process-level runtime immunity PoC on top of it (37 new local tests, 295 tests passing locally on 2026-12-17). Neither is merged and no PR was opened. See the sections at the end of this file.
+**Unmerged work in progress:** `poc/immune-runtime-self-healing-v1` — file-level runtime integrity / self-healing PoC (16 new local tests). `poc/linux-runtime-immune-system-v1` — process-level runtime immunity PoC on top of it (37 new local tests, 295 tests passing locally on 2026-12-17). `poc/linux-runtime-immune-tool-v1` — the runtime immunity tool on top of that: three engineering fixes, a runnable `nexvita-immune` CLI, 58 new tests, an operational experiment and the tool's own documentation (353 tests passing locally on 2026-12-17). None is merged and no PR was opened. See the sections at the end of this file.
 
 ## Repository structure and process controls
 
@@ -492,3 +492,18 @@ Explicitly not claimed:
 - No resistance to an attacker who controls the same account; the baseline, clean copy, and evidence vault are all writable by that account.
 - No service supervision: this environment has no running systemd, so a plain child process is supervised and the report says so.
 - No behavioural detection, no attribution, no network, no privilege change, no system file touched, no persistent service.
+
+## Linux Runtime Immunity Tool (branch `poc/linux-runtime-immune-tool-v1`)
+
+Implemented and locally verified on 2026-12-17:
+
+- A runnable `nexvita-immune` command with eight subcommands (`doctor`, `init`, `inspect`, `run`, `status`, `test`, `report`, `stop`), help for each, documented exit codes (0/1/2/3) and a console-script entry point. No third-party runtime dependency, no network, no service, no `sudo`.
+- Process identity recorded for every process the tool creates (pid, `/proc` start time, boot id, run id), re-verified immediately before every signal, with pidfd signalling where the kernel supports it and a verified-pid fallback where it does not. A process the tool did not create and record is never signalled.
+- Heartbeat validation that rejects wrong types (a string `"false"` is not a boolean), a stale pid, a heartbeat from a different process, duplicate and stalled samples, and a sample whose origin cannot be proven.
+- Restart accounting that counts an attempt as successful only after every post-restart health check passes, enforces the attempt ceiling, applies bounded backoff, and attributes attempts to their incident.
+- Containment policy `stop_and_restore` (default) or `report_only` (never signals the managed process), passed into the cycle and recorded in every report.
+- One JSON incident report per incident with a stage timeline, SHA-256 of evidence and important files, restart attempt list, every named check and the final process state.
+- NEXVITA Operational Immunity Experiment v1: sixteen scenarios reproduced 16/16, a longer clean run with a stated window and 61 samples, repeated faults blocked at the ceiling, a bystander process untouched, and zero orphans after cleanup.
+- 58 new tests (39 CLI, 19 engineering fixes); the full suite is 353 passing locally, with no earlier test edited to make it pass.
+
+Not claimed: supervision of third-party or production services, resistance to an attacker holding the same Unix account, multi-process supervision, kernel-level integrity, remote evidence, ML detection, systemd integration, or any cross-platform support. `doctor` reports each of these as unsupported where the host cannot provide it.
