@@ -6,6 +6,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "contract_status",
     "schema_version",
     "receipt_id",
     "correlation_id",
@@ -429,6 +430,10 @@
           }
         }
       }
+    },
+    "contract_status": {
+      "const": "proposal_only",
+      "description": "This contract is a proposal and does not imply a deployed integration."
     }
   },
   "$defs": {
