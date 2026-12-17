@@ -37,7 +37,7 @@ New bundles now use distinct fields:
 - `incident_status`: the status from that incident's own verdict event.
 - `trial_final_result`: the final result of the parent scenario trial.
 
-Each trial also writes a hash-chained `trial_verdict` event. The incident's health result is sourced from its own health event. The independent verifier cross-checks incident status against the incident verdict event, trial result against the trial-verdict event, and consistency of the parent result across all incidents belonging to one trial.
+Each trial also writes a hash-chained `trial_verdict` event. The incident's health result, heartbeat samples, restart attempts, and timings are sourced from its own events rather than reused from the parent trial. The independent verifier cross-checks incident status against the incident verdict event, trial result against the trial-verdict event, and consistency of the parent result across all incidents belonging to one trial.
 
 A successful incident inside a failed parent trial is valid and expected in H18; the verifier accepts that distinction. It rejects a disagreement between either recorded result and its corresponding event. Historical bundles using the older `status` / `final_result` keys remain readable through compatibility fallbacks; old evidence is not rewritten.
 
