@@ -135,13 +135,26 @@ def test_h18_incident_records_keep_incident_and_trial_results_separate():
 
     incidents = run_experiment._incidents_from_events(
         event_log,
-        [{"trial_id": "H18-T001", "final_result": "FAILED"}],
+        [{"trial_id": "H18-T001", "final_result": "FAILED", "restart_attempt_list": []}],
         "LINUX_HOST",
     )
 
     assert [item["incident_status"] for item in incidents] == list(statuses)
     assert [item["trial_final_result"] for item in incidents] == ["FAILED"] * 3
     assert all("status" not in item and "final_result" not in item for item in incidents)
+    assert [item["health"]["passed"] for item in incidents] == [True, True, False]
+
+    heartbeats = run_experiment._heartbeats_from_events(
+        event_log, [{"trial_id": "H18-T001", "heartbeat_samples": [{"sequence": 99}]}]
+    )
+    assert [item["samples"][0]["sequence"] for item in heartbeats] == [1, 2, 3]
+
+    recoveries = run_experiment._recoveries_from_events(
+        event_log, [{"trial_id": "H18-T001", "final_result": "FAILED", "restart_attempt_list": []}]
+    )
+    assert [item["incident_status"] for item in recoveries] == list(statuses)
+    assert [item["trial_final_result"] for item in recoveries] == ["FAILED"] * 3
+    assert [item["verified"] for item in recoveries] == [True, True, False]
 
 
 def test_verifier_detects_incident_trial_attribution_mismatch(tmp_path):
@@ -271,3 +284,20 @@ def test_heartbeat_advancement_uses_the_startup_baseline(tmp_path):
     assert result.health_check_detail["heartbeat_baseline_sequence"] == 1
     assert result.health_check_detail["heartbeat_last_sequence"] == 5
     assert result.health_check_detail["heartbeat_sequence_advance"] == 4
+
+
+def test_neutral_receipt_schema_is_proposal_only_and_separates_evidence_domains():
+    schema_path = ROOT / "schemas" / "neutral-execution-receipt.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+
+    assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+    required = set(schema["required"])
+    assert {"proposed_action", "decision", "executor_invocation", "functional_verification", "evidence", "integrity"} <= required
+    assert set(schema["properties"]["decision"]["properties"]["outcome"]["enum"]) == {
+        "allow", "probe", "abstention"
+    }
+    evidence = schema["properties"]["evidence"]["properties"]
+    assert {"source_evidence", "caller_context"} == set(evidence)
+    integrity = schema["properties"]["integrity"]["properties"]
+    assert {"local_digest", "external_anchor"} == set(integrity)
+    assert "nexvita_evidence_verify" not in schema_path.read_text(encoding="utf-8")
