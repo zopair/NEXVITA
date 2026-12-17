@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zopair/NEXVITA/actions/workflows/docs-verification.yml"><img alt="Presentation and documentation verification" src="https://github.com/zopair/NEXVITA/actions/workflows/docs-verification.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/zopair/NEXVITA/actions/workflows/ci.yml"><img alt="CI: tests and presentation checks" src="https://github.com/zopair/NEXVITA/actions/workflows/ci.yml/badge.svg?branch=v0.1.0"></a>
 </p>
 
 # NEXVITA - Controlled Execution. Verifiable Recovery.
@@ -13,6 +13,8 @@ NEXVITA is an execution safety gate. It sits between an AI agent and the system 
 The design priority is harm prevention. Before an agent asks whether it *can* execute a command, NEXVITA asks whether it *should*, and it treats a justified refusal as a correct outcome.
 
 **Status:** research proof of concept, Generation 2 of the NEXVITA programme. Python standard library plus SQLite, zero runtime dependencies. It is not a production firewall, a sandbox, or a security certification. Read [Non-Claims](#non-claims) before relying on anything here.
+
+**Release:** [v0.1.0](https://github.com/zopair/NEXVITA/releases/tag/v0.1.0), with the history in [CHANGELOG.md](CHANGELOG.md).
 
 **Original concept, architecture and direction:** ALY HUSSEIN ZOPAIR - علي حسين زبير.
 
@@ -117,13 +119,13 @@ Read the interpretation before quoting a number:
 
 This branch carries the Generation 2 execution gate. NEXVITA also holds the wider four-system research architecture and the Generation 1 Linux runtime immunity tool; those are documented in [ARCHITECTURE.md](ARCHITECTURE.md), [docs/MASTER_BLUEPRINT.md](docs/MASTER_BLUEPRINT.md), [POC_QUICKSTART.md](POC_QUICKSTART.md), [USER_GUIDE.md](USER_GUIDE.md), [docs/index.html](docs/index.html) and the [repository map](REPOSITORY_MAP.md).
 
-For machine readers: [llms.txt](llms.txt), [REPRODUCIBILITY.md](REPRODUCIBILITY.md), [CITATION.cff](CITATION.cff), [NOTICE](NOTICE), [SECURITY.md](SECURITY.md).
+For machine readers: [llms.txt](llms.txt), [REPRODUCIBILITY.md](REPRODUCIBILITY.md), [CITATION.cff](CITATION.cff), [NOTICE](NOTICE), [SECURITY.md](SECURITY.md). For contributors and reviewers: [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [CODEOWNERS](.github/CODEOWNERS), the [CycloneDX SBOM](sbom/) and [release checksums](release/SHA256SUMS).
 
-## License state
+## License
 
-No open-source license is granted for this repository. `pyproject.toml` records the project as a proprietary prototype, and [docs/INTELLECTUAL_PROPERTY.md](docs/INTELLECTUAL_PROPERTY.md) section 3 says not to add a repository-wide license until the owner chooses a licensing strategy.
+NEXVITA is proprietary. Copyright (c) 2026 ALY HUSSEIN ZOPAIR - علي حسين زبير, all rights reserved. No use, copying, modification or distribution is permitted without a written license, and publication grants nothing: [LICENSE](LICENSE) is the operative notice.
 
-[docs/LICENSE_PROPOSAL_APACHE_2_0.md](docs/LICENSE_PROPOSAL_APACHE_2_0.md) holds an Apache-2.0 text as a **proposal only**. It is not in force and it grants nothing until the copyright holder adopts it. Author rights and third-party attributions are recorded in [NOTICE](NOTICE).
+Commercial and evaluation licenses are available by agreement, and a signed agreement governs them: [LICENSING.md](LICENSING.md). Author rights and third-party attributions are recorded in [NOTICE](NOTICE); the name caution is in [docs/INTELLECTUAL_PROPERTY.md](docs/INTELLECTUAL_PROPERTY.md) section 5.
 
 ---
 

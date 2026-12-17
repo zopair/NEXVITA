@@ -8,11 +8,18 @@ ALY HUSSEIN ZOPAIR - علي حسين زبير.
 
 License status
 --------------
-No open-source license is granted for this repository. pyproject.toml records the
-project as a proprietary prototype, and docs/INTELLECTUAL_PROPERTY.md section 3
-states that no repository-wide license should be added until the copyright holder
-chooses a licensing strategy. docs/LICENSE_PROPOSAL_APACHE_2_0.md contains an
-Apache-2.0 text as a proposal only. It is not in force and grants nothing.
+This repository is proprietary. Copyright (c) 2026 ALY HUSSEIN ZOPAIR - علي حسين
+زبير. All rights reserved. Publication grants no license: no use, copying,
+modification, sublicensing or distribution is permitted without a written
+license from the copyright holder.
+
+LICENSE holds the operative notice. LICENSING.md describes the commercial and
+evaluation routes; a signed written agreement governs any license, and that file
+is a description, not an offer or a contract.
+
+Third-party components, where present, keep their own terms; see below. The name
+NEXVITA is not cleared for commercial use; see docs/INTELLECTUAL_PROPERTY.md
+section 5.
 
 Third-party material
 --------------------
