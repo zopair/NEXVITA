@@ -88,3 +88,11 @@ reconciliation.
 
 **Not changed:** any raw evidence file, the archive, the earlier branches, `main`.
 **Still NOT EXECUTED:** every host test.
+
+
+## 2026-12-17 — Heartbeat observation semantics
+
+- The post-merge CI run exposed intermittent false failures when the health observer read the same current heartbeat more than once between agent writes.
+- Repeated observations are now treated as non-regressions; only a decreasing sequence fails monotonicity. Required forward progress remains enforced separately by the minimum sequence-advance check.
+- Added a deterministic regression test with repeated sequence reads and a bounded advancing sequence.
+- This changes observation semantics only; it does not weaken the heartbeat freshness or progress requirements.

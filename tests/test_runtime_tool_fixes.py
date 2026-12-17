@@ -290,7 +290,7 @@ def test_heartbeat_with_a_stale_pid_is_rejected_as_unproven_origin(make_trial):
     assert health.checks["heartbeat_origin_verified"] is False
 
 
-def test_stalled_heartbeat_is_detected_and_duplicates_are_rejected(make_trial):
+def test_stalled_heartbeat_is_detected_without_misclassifying_repeated_reads(make_trial):
     trial = make_trial(extra_args=("--stall-after", "2"))
     start = trial.start()
     deadline = time.monotonic() + 5.0
@@ -312,7 +312,8 @@ def test_stalled_heartbeat_is_detected_and_duplicates_are_rejected(make_trial):
     )
     assert health.passed is False
     assert health.checks["heartbeat_fresh"] is False
-    assert health.checks["heartbeat_sequence_monotonic"] is False
+    assert health.checks["heartbeat_sequence_monotonic"] is True
+    assert health.checks["heartbeat_advancing"] is False
 
 
 def test_heartbeat_from_a_different_run_is_rejected(make_trial):

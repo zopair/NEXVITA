@@ -311,7 +311,10 @@ def observe_health(
                 state_ok = False
             if beat.state == "stopped":
                 not_stopped = False
-            if previous_sequence is not None and beat.sequence <= previous_sequence:
+            # A poll may read the same current heartbeat more than once. That is
+            # not a sequence regression; progress across the observation window
+            # is checked separately by heartbeat_advancing below.
+            if previous_sequence is not None and beat.sequence < previous_sequence:
                 monotonic_ok = False
             previous_sequence = beat.sequence
             healthy_flags.append(beat.healthy)
