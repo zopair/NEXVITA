@@ -1,0 +1,2 @@
+# Integrations
+ExecutionGuard is advisory by default and sees only routed calls. Injecting an executor callback explicitly delegates execution authority to integrator code. No network notifier is included.

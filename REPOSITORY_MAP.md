@@ -188,3 +188,12 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 - `src/nexvita_immune/runtime_report.py`: JSON run report and its validation.
 - `tests/test_linux_runtime_immunity.py`: sandboxed tests for the process-level runtime immunity cycle.
 - `examples/run_linux_runtime_immune_poc.py`: runnable end-to-end runtime immunity run.
+
+
+## Generation 2 Execution Safety Gate (isolated branch)
+- `src/nexvita/`: G2 decision gate, separate from existing immune and healthcare packages.
+- `src/nexvita/core/`: diagnosis, safe decision gate, functional verifier, SQLite evidence vault.
+- `src/nexvita/integrations/`: advisory Agent wrapper and JSON abstention serializer; no network transport.
+- `schemas/execution_safety_gate.sql`: trials/incidents/diagnoses/decisions/verifications/memory/evidence schema.
+- `benchmarks/run_experiment.py`: paired-seed four-arm synthetic comparison.
+- `docs/THREAT_MODEL.md`: G2 trust and bypass limits; `docs/archive/generation-1-index.md`: non-destructive G1 index.

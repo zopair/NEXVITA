@@ -29,6 +29,22 @@
 
 ---
 
+## Generation 2 — Execution Safety Gate (isolated branch)
+
+The isolated branch [`g2/execution-safety-gate-v1`](https://github.com/zopair/NEXVITA/tree/g2/execution-safety-gate-v1) adds a Python Standard Library + SQLite decision-gate PoC. It does not replace the four-system NEXVITA architecture or modify Generation 1 evidence.
+
+**Five-line integration example** (source-tree import with `PYTHONPATH=src`):
+
+```python
+from nexvita import ExecutionGuard
+guard = ExecutionGuard("nexvita.db")
+context = {"service":"api", "symptoms":{"component":"api","signal":"latency_ms","observed":180,"baseline":100,"sample_count":3}, "authorized":True, "reversible":True, "side_effect_risk":0.1}
+result = guard.execute("systemctl restart api", context=context)
+print(result.decision, result.executed); guard.close()
+```
+
+The default wrapper is advisory and executes nothing unless an explicit executor callback is injected. The committed [raw benchmark](reports/g2-execution-safety-benchmark.json) contains 200 synthetic observations; its interpretation and limitations are in [the Generation 2 report](reports/G2_EXECUTION_SAFETY_BENCHMARK.md). See [Generation 2 threat model](docs/THREAT_MODEL.md).
+
 ## At a glance
 
 NEXVITA investigates a unified digital architecture in which specialized components can explore, create, protect, diagnose, recover, and evolve under explicit evidence and governance boundaries.
