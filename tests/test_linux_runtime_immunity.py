@@ -336,6 +336,66 @@ def test_health_observation_passes_for_a_healthy_agent(make_trial):
     assert len(health.samples) >= 2
 
 
+def test_health_observation_tolerates_repeated_reads_without_sequence_regression(monkeypatch):
+    from types import SimpleNamespace
+
+    import nexvita_immune.runtime_health as runtime_health
+
+    clock = [0.0]
+    fake_time = SimpleNamespace(
+        monotonic=lambda: clock[0],
+        perf_counter=lambda: clock[0],
+        sleep=lambda seconds: clock.__setitem__(0, clock[0] + seconds),
+    )
+    monkeypatch.setattr(runtime_health, "time", fake_time)
+
+    payload = {
+        "schema_version": "1.0",
+        "run_id": "test-run",
+        "pid": 123,
+        "start_ticks": 456,
+        "boot_id": "test-boot",
+        "sequence": 1,
+        "state": "running",
+        "healthy": True,
+        "policy_sha256": None,
+        "state_valid": True,
+        "ts_utc": "2026-12-17T00:00:00Z",
+    }
+    sequences = iter((1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6))
+    last_heartbeat = Heartbeat.from_payload(payload)
+
+    def read_sample(_path):
+        nonlocal last_heartbeat
+        try:
+            sequence = next(sequences)
+        except StopIteration:
+            return last_heartbeat
+        last_heartbeat = Heartbeat.from_payload({**payload, "sequence": sequence})
+        return last_heartbeat
+
+    monkeypatch.setattr(runtime_health, "read_heartbeat", read_sample)
+    monkeypatch.setattr(runtime_health, "heartbeat_age_seconds", lambda _path: 0.01)
+
+    result = runtime_health.observe_health(
+        heartbeat_file="unused",
+        expected_run_id="test-run",
+        expected_policy_sha256=None,
+        identity=None,
+        identity_alive=lambda: True,
+        observation_seconds=0.2,
+        sample_interval_s=0.02,
+        stall_threshold_s=0.5,
+        min_sequence_advance=2,
+        health_check=lambda: (True, {}),
+    )
+
+    assert result.passed is True
+    assert result.checks["heartbeat_sequence_monotonic"] is True
+    assert result.checks["heartbeat_advancing"] is True
+    assert len({sample.sequence for sample in result.samples}) < len(result.samples)
+
+
 def test_health_observation_fails_for_a_stalled_heartbeat(make_trial):
     trial = make_trial(extra_args=("--stall-after", "1"))
     start = trial.start()
