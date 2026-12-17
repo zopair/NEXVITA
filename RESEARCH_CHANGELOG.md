@@ -54,3 +54,37 @@
 7. Early campaign attempts were killed by the 115-second call cap and left incomplete
    bundles. They were deleted, not merged, and the campaign was re-run in four
    self-contained groups. The committed bundles are complete and verified.
+
+## 2026-12-17 — Statistical reconciliation (derived document)
+
+**Why:** the validation documents mixed two units. "Fault trials" and "fault incidents"
+were used interchangeably, and the detection latency figure had been taken from one
+bundle's metrics and labelled as the whole campaign.
+
+**Recomputed from the raw evidence** (archive SHA-256 `37930d5f...` unchanged before and
+after):
+
+- 475 trials; 40 clean, 25 cleanup (H16), 15 capability-refusal (H19), **395 fault trials**.
+- **475 fault incidents**, not 425: H12 runs three incidents per trial (25 trials, 50
+  extra) as well as H18 (15 trials, 30 extra). 395 + 50 + 30 = 475. Total incidents 515,
+  all unique, 0 duplicates.
+- 475 of 475 fault incidents detected; 0 undetected; 0 false alarms on the 40 clean trials.
+- Detection latency, trial level: n=395, mean 0.648 ms, 95% CI 0.633-0.662, median 0.615,
+  range 0.481-1.692, stdev 0.147.
+- Detection latency, incident level: n=475, mean 0.676 ms, cluster bootstrap (10 000
+  resamples over Trial IDs, seed 20261217) 95% CI 0.660-0.692, median 0.634, range
+  0.481-2.091, stdev 0.181.
+- The previously published 0.813 ms with n=425 does not reproduce: it was the H01-H06
+  bundle's metrics, not the campaign, and 425 was neither unit.
+
+**Added:** `reports/STATISTICAL_RECONCILIATION.md`,
+`research/evidence/statistical-reconciliation-2026-12-17.json`,
+`tests/test_statistical_reconciliation.py` (13 tests that recompute the numbers from the
+archive and fail if a document drifts from the data).
+
+**Changed:** `SCIENTIFIC_VALIDATION.md`, `PORTABLE_RUNTIME_VALIDATION.md`,
+`research/evidence/README.md` - corrected counts and latency, with a pointer to the
+reconciliation.
+
+**Not changed:** any raw evidence file, the archive, the earlier branches, `main`.
+**Still NOT EXECUTED:** every host test.

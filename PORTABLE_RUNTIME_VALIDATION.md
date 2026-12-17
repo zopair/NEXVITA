@@ -38,7 +38,10 @@ signalled, and every process the trial starts is stopped before it ends.
 ## 3. Executed scenarios and results
 
 475 trials, 21 scenarios, 475 met their recorded expectation (100%), 0 failures,
-0 orphan processes after any trial, 0 false alarms on clean trials.
+0 orphan processes after any trial, 0 false alarms on 40 clean trials. The 475 trials hold
+**515 incidents** (395 fault trials, 475 fault incidents, 40 clean incidents); the two
+units are counted separately in
+[reports/STATISTICAL_RECONCILIATION.md](reports/STATISTICAL_RECONCILIATION.md).
 
 | ID | Scenario | Trials | Met | Detection ms (mean / median / min–max) | Recovery ms (mean) | Restarts (mean) |
 |---|---|---|---|---|---|---|
@@ -64,9 +67,14 @@ signalled, and every process the trial starts is stopped before it ends.
 | H20 | resource consumption limits | 15 | 15 | 0.741 / 0.684 / 0.632–1.270 | 360.2 | 1 |
 | H21 | load, latency and stability | 15 | 15 | 0.666 / 0.623 / 0.570–1.265 | 391.2 | 1 |
 
-Detection across all 425 fault trials: mean 0.813 ms, 95% CI 0.783–0.844, median
-0.771 ms, range 0.625–1.832 ms, stdev 0.175 ms. Recovery is dominated by the
-observation window and the restart, not by detection.
+Detection over the whole campaign, recomputed from the raw evidence: at **trial level**
+395 fault trials, mean **0.648 ms**, 95% CI 0.633–0.662, median 0.615 ms, range
+0.481–1.692 ms, stdev 0.147 ms; at **incident level** 475 fault incidents, mean
+**0.676 ms**, cluster-bootstrap 95% CI 0.660–0.692, median 0.634 ms, range
+0.481–2.091 ms, stdev 0.181 ms. Recovery is dominated by the observation window and the
+restart, not by detection. Trials and incidents are different units: H12 and H18 each run
+three incidents per trial. See
+[reports/STATISTICAL_RECONCILIATION.md](reports/STATISTICAL_RECONCILIATION.md).
 
 ### Trial counts, and why they are not all 30
 

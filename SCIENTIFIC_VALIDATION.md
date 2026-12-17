@@ -52,8 +52,9 @@ orphans; 0 false alarms on the 40 clean trials (H01 and H17).
 
 | Measure | Result |
 |---|---|
-| Detection rate on fault trials | 425/425 (Wilson 95% lower bound 0.991) |
-| Detection latency | mean 0.813 ms, 95% CI 0.783–0.844, median 0.771 ms, range 0.625–1.832 ms, stdev 0.175 ms (n=425) |
+| Detection rate | **475 of 475 fault incidents** detected across **395 fault trials** (0 undetected) |
+| Detection latency, trial level | mean **0.648 ms**, 95% CI 0.633–0.662, median 0.615 ms, range 0.481–1.692 ms, stdev 0.147 ms (n=395) |
+| Detection latency, incident level | mean **0.676 ms**, cluster-bootstrap 95% CI 0.660–0.692, median 0.634 ms, range 0.481–2.091 ms, stdev 0.181 ms (n=475) |
 | Recovery latency | ~360–400 ms per single-restart cycle; H18 (three incidents) 847 ms mean; H12 (ceiling reached) 50 ms because recovery is refused |
 | Recovery success rate | 100% where recovery was expected; 0 false successes in H11 (25/25 correctly counted as failed recovery) |
 | Restart attempts | 1 per single fault; 2 then refusal in H12; 3 in H18 |
@@ -63,7 +64,10 @@ orphans; 0 false alarms on the 40 clean trials (H01 and H17).
 | CPU/memory overhead | supervisor CPU per cycle recorded in H21; agent peak RSS recorded per trial |
 
 Per-scenario detail, including the exact `n` for each scenario, is in
-[PORTABLE_RUNTIME_VALIDATION.md](PORTABLE_RUNTIME_VALIDATION.md).
+[PORTABLE_RUNTIME_VALIDATION.md](PORTABLE_RUNTIME_VALIDATION.md). The counts and the
+latency statistics above were recomputed from the raw evidence and replace an earlier
+figure that mixed trials with incidents; see
+[reports/STATISTICAL_RECONCILIATION.md](reports/STATISTICAL_RECONCILIATION.md).
 
 ### Why the trial counts differ
 
