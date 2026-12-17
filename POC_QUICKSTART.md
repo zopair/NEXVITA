@@ -48,6 +48,33 @@ real system file. The breach is a synthetic write performed by the script itself
 See `docs/DIGITAL_RESILIENCE_LAB_SPEC.md` section 13 for the design and section 13.7
 for the trust limits, and `reports/IMMUNE_RUNTIME_POC_LINUX.md` for measured results.
 
+## Run the runtime immunity PoC (process level)
+
+    PYTHONPATH=src python examples/run_linux_runtime_immune_poc.py
+
+It inspects the Linux environment, creates a temporary workspace, creates a synthetic
+agent process with a policy, a state file, and an atomic heartbeat, builds a trusted
+baseline, starts the process, injects one synthetic fault, detects it, records
+evidence, contains the process, restores policy and state, restarts it, proves a new
+advancing heartbeat with a passing independent health check, verifies the evidence
+log, writes a JSON report, and cleans up. It exits non-zero when recovery or
+verification did not pass.
+
+    PYTHONPATH=src python examples/run_linux_runtime_immune_poc.py --fault process_kill --keep
+    PYTHONPATH=src python examples/run_linux_runtime_immune_poc.py --skip-scenarios
+    PYTHONPATH=src python -m pytest tests/test_linux_runtime_immunity.py -v
+
+`--fault` selects one of `policy_modified`, `policy_deleted`, `state_corrupted`,
+`permissions_changed`, `process_kill`, `heartbeat_stall`. By default the F01-F16
+fault matrix also runs. `--keep` keeps the workspace, `--json-report PATH` chooses
+where the run report goes.
+
+Everything happens as the current unprivileged user inside one temporary workspace:
+no sudo, no system file, no service, no network, no listening port, and every child
+process is bounded by RLIMIT_AS, RLIMIT_CPU, and RLIMIT_NOFILE. See
+`docs/DIGITAL_RESILIENCE_LAB_SPEC.md` section 17 for the design and
+`reports/LINUX_RUNTIME_IMMUNITY_POC.md` for measured results.
+
 ## What the experiment does
 
 1. Generation A receives synthetic training examples.

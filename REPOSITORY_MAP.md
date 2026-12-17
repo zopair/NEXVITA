@@ -98,6 +98,7 @@ NEXVITA/
 - `docs/SPONSORSHIP_AND_IMPACT_STRATEGY.md` — sponsor-readiness research.
 - `POC_QUICKSTART.md` — run the current local PoC.
 - `reports/IMMUNE_RUNTIME_POC_LINUX.md` — Linux/Python environment, commands, measured test counts, scenario results, performance, evidence files, and limits for the runtime integrity self-healing PoC.
+- `reports/LINUX_RUNTIME_IMMUNITY_POC.md` — the process-level runtime immunity report, with one recorded JSON run beside it in `reports/linux-runtime-immunity-run.json`.
 
 Do not create a second master blueprint, a second immune specification, or a duplicate implementation-status file. Update the canonical owner.
 
@@ -115,6 +116,15 @@ Do not create a second master blueprint, a second immune specification, or a dup
 - `src/nexvita_immune/runtime_immunity.py`: immunity report assembly/validation and the end-to-end detect/quarantine/restore/verify cycle.
 - `tests/test_runtime_self_healing.py`: sandboxed tests for the runtime integrity cycle.
 - `examples/run_immune_runtime_scenario.py`: runnable end-to-end runtime integrity scenario.
+- `src/nexvita_immune/linux_env.py`: read-only Linux environment inspection with evidence-backed classification and stated limits.
+- `src/nexvita_immune/runtime_agent.py`: synthetic supervised agent process (policy, state, atomic heartbeat, health check, fault switches).
+- `src/nexvita_immune/runtime_supervisor.py`: process identity (pid + kernel start time + boot id), start/stop/restart, child resource ceilings, restart guard, orphan detection.
+- `src/nexvita_immune/runtime_health.py`: heartbeat freshness and advance, observation window, separate-process health check.
+- `src/nexvita_immune/runtime_process_immunity.py`: runtime detection, process evidence, containment, restore-before-restart gating, recovery verdicts.
+- `src/nexvita_immune/runtime_scenarios.py`: the F01-F16 fault matrix with expected versus actual results.
+- `src/nexvita_immune/runtime_report.py`: JSON run report and its validation.
+- `tests/test_linux_runtime_immunity.py`: sandboxed tests for the process-level runtime immunity cycle.
+- `examples/run_linux_runtime_immune_poc.py`: runnable end-to-end runtime immunity run.
 - `src/nexvita_healthcare/simulation.py`: synthetic health diagnostics, snapshot-bound recovery, and organ-replacement simulation; no live side effects.
 - `src/nexvita_healthcare/history.py`: immutable synthetic medical/recovery history snapshots with event and snapshot hash chaining.
 - `src/nexvita_healthcare/immune_recovery.py`: ledger-backed transplant gate that binds the selected generation and ledger head to a receipt and immutable history event.
@@ -156,3 +166,12 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 - `src/nexvita_immune/runtime_immunity.py`: immunity report assembly/validation and the end-to-end detect/quarantine/restore/verify cycle.
 - `tests/test_runtime_self_healing.py`: sandboxed tests for the runtime integrity cycle.
 - `examples/run_immune_runtime_scenario.py`: runnable end-to-end runtime integrity scenario.
+- `src/nexvita_immune/linux_env.py`: read-only Linux environment inspection with evidence-backed classification and stated limits.
+- `src/nexvita_immune/runtime_agent.py`: synthetic supervised agent process (policy, state, atomic heartbeat, health check, fault switches).
+- `src/nexvita_immune/runtime_supervisor.py`: process identity (pid + kernel start time + boot id), start/stop/restart, child resource ceilings, restart guard, orphan detection.
+- `src/nexvita_immune/runtime_health.py`: heartbeat freshness and advance, observation window, separate-process health check.
+- `src/nexvita_immune/runtime_process_immunity.py`: runtime detection, process evidence, containment, restore-before-restart gating, recovery verdicts.
+- `src/nexvita_immune/runtime_scenarios.py`: the F01-F16 fault matrix with expected versus actual results.
+- `src/nexvita_immune/runtime_report.py`: JSON run report and its validation.
+- `tests/test_linux_runtime_immunity.py`: sandboxed tests for the process-level runtime immunity cycle.
+- `examples/run_linux_runtime_immune_poc.py`: runnable end-to-end runtime immunity run.
