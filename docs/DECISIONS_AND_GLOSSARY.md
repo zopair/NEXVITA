@@ -131,3 +131,13 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 **Rationale:** A maturity report alone does not prove which module manifest or artifact was reviewed. The combined bundle prevents an approval for one report from being reused for a different module artifact.
 
 **Boundary:** The result approves promotion review only. It does not activate or execute the module. Artifact bytes and GitHub review payloads are supplied by the caller; the PoC does not fetch or execute them. Reviewer identity remains GitHub-account attribution, not proof of legal identity or independence.
+
+
+## Generation 2 decision — Execution Safety Gate (2026-12-17)
+
+| ID | Decision | Boundary | Status |
+|---|---|---|---|
+| D-EXEC-001 | Isolated `src/nexvita` package on `g2/execution-safety-gate-v1` | Preserve G1 and main | Implemented on branch |
+| D-EXEC-002 | ExecutionGuard advisory by default; executor callback required | No implicit command execution | Implemented |
+| D-EXEC-003 | SQLite hash chain is local tamper evidence only | No external trust anchor | Documented |
+| D-EXEC-004 | Recovery requires independent functional checks | Exit code is non-authoritative | Implemented |

@@ -1,0 +1,35 @@
+# NEXVITA
+
+> NEXVITA is a research proof of concept for an execution safety gate between an AI agent and system commands. It returns EXECUTE_LEAST_DESTRUCTIVE, REQUEST_SAFE_PROBE or ABSTAIN_AND_ESCALATE, verifies recovery functionally rather than by exit code, and records evidence in SQLite. Python standard library only, no runtime dependencies.
+
+## What this is
+
+- A decision gate plus verifier plus local evidence vault. Generation 2 of the NEXVITA research programme.
+- Not a production firewall, sandbox or mandatory access control layer. It mediates only commands routed through its own wrapper.
+
+## Core implementation
+
+- [Gate and diagnosis](src/nexvita/core/diagnostic_gate.py): deterministic rules, stated confidence method, safe-probe suggestion.
+- [Three-way decision](src/nexvita/core/safe_abstention.py): the single authoritative decision function and its thresholds.
+- [Functional verifier](src/nexvita/core/functional_verifier.py): symptom absence, side-effect absence, functional checks. Exit code zero is non-authoritative.
+- [Evidence vault](src/nexvita/core/evidence_vault.py): SQLite store with a local SHA-256 chain and verify_chain().
+- [Agent wrapper](src/nexvita/integrations/ai_agent_guard.py): ExecutionGuard. Accepts only `systemctl restart <service>`; advisory unless an executor is injected.
+
+## Machine-readable contracts
+
+- [SQLite schema](schemas/execution_safety_gate.sql): tables, CHECK constraints, decision and outcome enums.
+- [Module and evidence JSON schemas](contracts/README.md): 13 JSON Schema files for module, evidence, checkpoint, trust, maturity and healthcare contracts.
+- [Benchmark data](reports/g2-execution-safety-benchmark.json): 200 synthetic observations with an embedded limitations block.
+
+## Proof limits
+
+- All reported comparison rates are synthetic scenario-oracle rates from this repository's simulator, not field or production measurements.
+- Seeds are paired deterministic repetitions, not independent random samples; no population-level claim is justified.
+- The hash chain detects accidental or partial modification only; it is not a signature, trusted timestamp or external anchor.
+- [Threat model](docs/THREAT_MODEL.md) and [Non-Claims](README.md#non-claims) are the authoritative limits.
+
+## Verify
+
+- `PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_execution_safety_gate.py' -v`
+- `PYTHONPATH=src python3 benchmarks/run_experiment.py --output /tmp/g2-benchmark.json`
+- [REPRODUCIBILITY.md](REPRODUCIBILITY.md) has the three-command check; [CITATION.cff](CITATION.cff) carries authorship.

@@ -7,7 +7,7 @@ name = "nexvita-immune-poc"
 version = "0.1.0"
 description = "Zero-budget synthetic demonstrator for validated inherited digital defense memory."
 requires-python = ">=3.10"
-license = { text = "Proprietary project prototype; third-party dependencies retain their own licenses." }
+license = { text = "Proprietary. Copyright ALY HUSSEIN ZOPAIR. All rights reserved. See LICENSE and LICENSING.md." }
 authors = [{ name = "ALY HUSSEIN ZOPAIR" }]
 dependencies = []
 

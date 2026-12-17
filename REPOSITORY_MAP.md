@@ -21,10 +21,22 @@
 NEXVITA/
 ├── AGENTS.md                  # Mandatory agent rules and review protocol
 ├── README.md                  # Public project entry point
+├── llms.txt                   # Machine-readable project index for AI agents
+├── REPRODUCIBILITY.md         # Three commands that regenerate the reported results
+├── CITATION.cff               # Citation metadata for the project and its author
+├── LICENSE                    # Proprietary notice: all rights reserved
+├── LICENSING.md               # Commercial and evaluation license routes
+├── NOTICE                     # Authorship, license state and third-party attribution
+├── SECURITY.md                # How to report a vulnerability and what is out of scope
 ├── RELEASE_READINESS.md       # Release evidence, scope, and acceptance checklist
 ├── assets/                    # Original project presentation assets
+│   ├── nexvita-banner.svg     # README banner (hand-authored SVG, no generated imagery)
 │   ├── diagrams/              # Editable architecture and validation SVGs
 │   └── promo/                 # Short conceptual videos (not implementation evidence)
+├── scripts/                   # Repository checks; standard library only
+│   ├── verify_presentation.py # Banner, citation, link and version checks
+│   ├── generate_sbom.py       # CycloneDX 1.5 bill of materials
+│   └── release_checksums.py   # SHA-256 checksums for the released artifacts
 ├── REPOSITORY_MAP.md          # This map: ownership, status, and file placement
 ├── FEATURES.md                # Linux runtime immunity tool: feature register with evidence and limits
 ├── ARCHITECTURE.md            # Linux runtime immunity tool: components, cycle, diagrams
@@ -63,6 +75,8 @@ NEXVITA/
 │   ├── README.md
 │   └── workflows/
 │       ├── README.md
+│       ├── ci.yml             # Tests, presentation checks, benchmark, SBOM and checksums
+│       ├── g2-execution-safety-gate.yml
 │       └── immune-poc-tests.yml
 ├── pyproject.toml              # Python package and test configuration
 └── .gitignore
@@ -87,6 +101,12 @@ NEXVITA/
 ## 4. Existing canonical documents
 
 - `README.md` — public overview and status.
+- `llms.txt` — machine-readable index: what the project is, where the core lives, which contracts exist, the proof limits, and how to run the test.
+- `REPRODUCIBILITY.md` — the three commands that regenerate the reported results.
+- `CITATION.cff` — citation metadata; `NOTICE` — authorship, license state and attribution; `SECURITY.md` — vulnerability reporting and out-of-scope limits.
+- `LICENSE` and `LICENSING.md` — the proprietary notice and the commercial and evaluation routes.
+- `CHANGELOG.md` — released history; `CONTRIBUTING.md` — test, evidence and contribution rules.
+- `sbom/` — CycloneDX bill of materials; `release/SHA256SUMS` — checksums for the released artifacts.
 - `AGENTS.md` — mandatory instructions for AI agents and contributors.
 - `docs/PROJECT_CONTEXT.md` — continuity and current implementation facts.
 - `docs/MASTER_BLUEPRINT.md` — complete vision and system model.
@@ -188,3 +208,12 @@ Original Project Concept, Architecture & Direction: **ALY HUSSEIN ZOPAIR — ع�
 - `src/nexvita_immune/runtime_report.py`: JSON run report and its validation.
 - `tests/test_linux_runtime_immunity.py`: sandboxed tests for the process-level runtime immunity cycle.
 - `examples/run_linux_runtime_immune_poc.py`: runnable end-to-end runtime immunity run.
+
+
+## Generation 2 Execution Safety Gate (isolated branch)
+- `src/nexvita/`: G2 decision gate, separate from existing immune and healthcare packages.
+- `src/nexvita/core/`: diagnosis, safe decision gate, functional verifier, SQLite evidence vault.
+- `src/nexvita/integrations/`: advisory Agent wrapper and JSON abstention serializer; no network transport.
+- `schemas/execution_safety_gate.sql`: trials/incidents/diagnoses/decisions/verifications/memory/evidence schema.
+- `benchmarks/run_experiment.py`: paired-seed four-arm synthetic comparison.
+- `docs/THREAT_MODEL.md`: G2 trust and bypass limits; `docs/archive/generation-1-index.md`: non-destructive G1 index.

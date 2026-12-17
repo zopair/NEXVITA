@@ -507,3 +507,13 @@ Implemented and locally verified on 2026-12-17:
 - 58 new tests (39 CLI, 19 engineering fixes); the full suite is 353 passing locally, with no earlier test edited to make it pass.
 
 Not claimed: supervision of third-party or production services, resistance to an attacker holding the same Unix account, multi-process supervision, kernel-level integrity, remote evidence, ML detection, systemd integration, or any cross-platform support. `doctor` reports each of these as unsupported where the host cannot provide it.
+
+
+## Generation 2 Execution Safety Gate — isolated branch (2026-12-17)
+Branch: `g2/execution-safety-gate-v1`; this work is not part of main. Implemented on
+this branch: standard-library `src/nexvita`, SQLite trial/incident separation,
+deterministic evidence diagnosis, three-way gate, functional verifier, advisory
+ExecutionGuard, JSON abstention event, and four-arm synthetic benchmark. Limits:
+heuristic scores are not calibrated probabilities; benchmark rates are synthetic;
+local hashes are not externally anchored; unwrapped Agent tools are not intercepted;
+no Host or production protection is claimed. See `docs/THREAT_MODEL.md`.

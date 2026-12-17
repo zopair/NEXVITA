@@ -1,5 +1,6 @@
 """Deterministic differential diagnosis with optional validated memory evidence."""
 import hashlib,json
+from datetime import datetime,timezone
 
 def context_fingerprint(symptoms):
     encoded=json.dumps(symptoms,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()
@@ -28,13 +29,17 @@ def diagnose(symptoms,memory=None):
     if symptoms.get("sample_count",0)<2:contradict.append("fewer than two observations")
     memory_match=False;memory_cases=0
     if memory and memory.get("validated")==1 and memory.get("revoked_at_utc") is None:
+        now=datetime.now(timezone.utc).isoformat()
+        active=memory.get("created_at_utc","")<=now<=memory.get("review_after_utc","") and now<=memory.get("expires_at_utc","")
         lesson=json.loads(memory["lesson_json"]);evidence=json.loads(memory["evidence_json"])
-        memory_match=lesson.get("context_fingerprint")==context_fingerprint(symptoms)
+        memory_match=active and lesson.get("context_fingerprint")==context_fingerprint(symptoms)
         memory_cases=evidence.get("validation_cases",0) if memory_match else 0
         if memory_match and memory_cases>=2:
             support.append("validated memory matches exact current symptom context")
             hypotheses.append({"cause":lesson.get("cause","previously_validated_incident_signature"),"source":"immune_memory"})
-    weighted_support=len(support)+(memory_cases if memory_match and memory_cases>=2 else 0)\n    confidence=round(weighted_support/(weighted_support+len(contradict)),4) if weighted_support else 0.0
+    observed_support_count=len(support)-(1 if memory_match and memory_cases>=2 else 0)
+    weighted_support=observed_support_count+(memory_cases if memory_match and memory_cases>=2 else 0)
+    confidence=round(weighted_support/(weighted_support+len(contradict)),4) if weighted_support else 0.0
     return {"symptoms":symptoms,"hypotheses":hypotheses,"supporting_evidence":support,
       "contradicting_evidence":contradict,"confidence":confidence,
       "confidence_method":"(observed_support_count + validated_memory_case_count) / (observed_support_count + validated_memory_case_count + contradiction_count); deterministic weighted heuristic, not calibrated probability",

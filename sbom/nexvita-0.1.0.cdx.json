@@ -1,0 +1,109 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "actions/checkout",
+      "properties": [
+        {
+          "name": "nexvita:scope",
+          "value": "ci"
+        },
+        {
+          "name": "nexvita:pinned-commit",
+          "value": "fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
+        }
+      ],
+      "purl": "pkg:github/actions/checkout@v5",
+      "type": "application",
+      "version": "v5"
+    },
+    {
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "actions/setup-python",
+      "properties": [
+        {
+          "name": "nexvita:scope",
+          "value": "ci"
+        },
+        {
+          "name": "nexvita:pinned-commit",
+          "value": "ece7cb06caefa5fff74198d8649806c4678c61a1"
+        }
+      ],
+      "purl": "pkg:github/actions/setup-python@v6",
+      "type": "application",
+      "version": "v6"
+    },
+    {
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pytest",
+      "properties": [
+        {
+          "name": "nexvita:scope",
+          "value": "test"
+        }
+      ],
+      "purl": "pkg:pypi/pytest",
+      "type": "library",
+      "version": ">=8,<9"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "pkg:github/zopair/NEXVITA@0.1.0",
+      "description": "Execution safety gate for AI agents and autonomous systems: research proof of concept.",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/zopair/NEXVITA"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary - all rights reserved; see LICENSE and LICENSING.md"
+          }
+        }
+      ],
+      "name": "NEXVITA",
+      "properties": [
+        {
+          "name": "nexvita:runtime-dependencies",
+          "value": "none"
+        },
+        {
+          "name": "nexvita:runtime-stack",
+          "value": "Python standard library, sqlite3"
+        },
+        {
+          "name": "nexvita:evidence-status",
+          "value": "research proof of concept; not a production security product"
+        }
+      ],
+      "type": "application",
+      "version": "0.1.0"
+    }
+  },
+  "serialNumber": "urn:uuid:dd71db31-e64a-5818-a271-af9a86fd9cd9",
+  "specVersion": "1.5",
+  "version": 1
+}
