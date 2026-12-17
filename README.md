@@ -10,12 +10,12 @@
   <img alt="Research PoC" src="https://img.shields.io/badge/status-research%20PoC-64748b">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776ab">
   <img alt="Runtime dependencies" src="https://img.shields.io/badge/runtime%20dependencies-zero-15803d">
-  <img alt="Test report" src="https://img.shields.io/badge/local%20tests-378%20passed-15803d">
+  <img alt="Test report" src="https://img.shields.io/badge/local%20tests-379%20passed-15803d">
   <a href="https://github.com/zopair/NEXVITA/actions/workflows/immune-poc-tests.yml"><img alt="GitHub Actions" src="https://img.shields.io/badge/CI-GitHub%20Actions-2088ff?logo=githubactions&logoColor=white"></a>
 </p>
 
 <p align="center">
-  <a href="docs/index.html">Project showcase</a> ·
+  <a href="docs/index.html">Project showcase source</a> ·
   <a href="POC_QUICKSTART.md">Quick start</a> ·
   <a href="ARCHITECTURE.md">Runtime architecture</a> ·
   <a href="docs/MASTER_BLUEPRINT.md">Master blueprint</a> ·
@@ -35,7 +35,7 @@ NEXVITA investigates a unified digital architecture in which specialized compone
 
 The project is organized around four cooperating systems and a coordinating orchestrator. Each system has a defined responsibility; no orchestrator path may bypass immune or governance gates.
 
-![NEXVITA four-system architecture](assets/diagrams/nexvita-architecture.svg)
+![NEXVITA four-system architecture](docs/assets/diagrams/nexvita-architecture.svg)
 
 | System | Responsibility | Current implementation status |
 |---|---|---|
@@ -50,7 +50,7 @@ The most complete runnable slice is the `nexvita-immune` CLI. It supervises one 
 
 The bounded recovery cycle is:
 
-![Runtime immunity cycle](assets/diagrams/runtime-recovery-cycle.svg)
+![Runtime immunity cycle](docs/assets/diagrams/runtime-recovery-cycle.svg)
 
 1. Detect a defined integrity or health fault.
 2. Preserve incident evidence before repair.
@@ -97,7 +97,7 @@ For the complete command guide, report interpretation, exit codes, and troublesh
 
 The independent validation campaign was executed in an **unprivileged Linux container**, not on a full Linux host. The host-specific campaign remains **NOT EXECUTED**.
 
-![Validation summary](assets/diagrams/validation-summary.svg)
+![Validation summary](docs/assets/diagrams/validation-summary.svg)
 
 | Measure | Reconciled result |
 |---|---:|
@@ -108,7 +108,7 @@ The independent validation campaign was executed in an **unprivileged Linux cont
 | Fault incidents detected | 475 / 475 |
 | Clean trials | 40 |
 | False alarms on clean trials | 0 |
-| Test suite | 378 passed, 0 failed (reported local run) |
+| Test suite | 379 passed, 0 failed (GitHub Actions run #186) |
 
 ### Detection latency — corrected from raw evidence
 

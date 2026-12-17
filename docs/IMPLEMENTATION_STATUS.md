@@ -1,11 +1,12 @@
 # NEXVITA Implementation Status
 
 **Updated:** 2026-12-17  
-**Current branch:** `main` (consolidated through [PR #31](https://github.com/zopair/NEXVITA/pull/31))  
-**Current milestone:** Integrated NEXVITA PoC — immune, healthcare, governance, orchestration, and intelligence slices
-**Latest full CI on main:** [Run #180](https://github.com/zopair/NEXVITA/actions/runs/46592488660) — 242 tests passed
-**Open implementation PRs:** None
-**Unmerged work in progress:** `poc/immune-runtime-self-healing-v1` — file-level runtime integrity / self-healing PoC (16 new local tests). `poc/linux-runtime-immune-system-v1` — process-level runtime immunity PoC on top of it (37 new local tests, 295 tests passing locally on 2026-12-17). `poc/linux-runtime-immune-tool-v1` — the runtime immunity tool on top of that: three engineering fixes, a runnable `nexvita-immune` CLI, 58 new tests, an operational experiment and the tool's own documentation (353 tests passing locally on 2026-12-17). None is merged and no PR was opened. See the sections at the end of this file.
+**Current branch:** `main` (runtime immunity consolidated through [PR #32](https://github.com/zopair/NEXVITA/pull/32); heartbeat observation correction through [PR #33](https://github.com/zopair/NEXVITA/pull/33))  
+**Current milestone:** Integrated NEXVITA research PoC with reconciled Linux runtime immunity evidence and public technical presentation  
+**Latest full hosted CI:** [PR #33 run #186](https://github.com/zopair/NEXVITA/actions/runs/50011489024) — **379 tests passed, 0 failed**  
+**Open implementation PRs:** None  
+**Unmerged work in progress:** None in the v1 runtime-immunity scope. Earlier isolated runtime PoC branches and the statistical validation branch were consolidated into `main`. Host-specific validation remains **NOT EXECUTED**.
+
 
 ## Repository structure and process controls
 
@@ -434,8 +435,8 @@ Branch: `poc/module-contract-validator`.
 
 ## Runtime integrity self-healing PoC — isolated branch `poc/immune-runtime-self-healing-v1`
 
-- **Branch:** `poc/immune-runtime-self-healing-v1`, created from `main` at `790b2b9`. Not merged; `main` untouched.
-- **Status:** implemented and tested locally in a Linux sandbox. Not reviewed, not promoted, and not a production control.
+- **Branch:** `poc/immune-runtime-self-healing-v1`, created from `main` at `790b2b9`. Originally isolated from `main`; subsequently consolidated through [PR #32](https://github.com/zopair/NEXVITA/pull/32).
+- **Status:** implemented and tested locally in a Linux sandbox. At initial delivery, this branch was isolated; it was later consolidated through PR #32. It remains a research PoC, not a production control.
 - **New modules in `src/nexvita_immune/`:**
   - `runtime_baseline.py` — scope-relative path safety, SHA-256 hashing, sealed golden manifest, independent clean copy.
   - `runtime_monitor.py` — read-only scan for modified, deleted, added, and permission-changed files, with a re-hash confirmation pass.
@@ -463,8 +464,8 @@ Explicitly not claimed:
 
 ## Linux runtime immunity PoC — isolated branch `poc/linux-runtime-immune-system-v1`
 
-- **Branch:** `poc/linux-runtime-immune-system-v1`, created from `poc/immune-runtime-self-healing-v1`. Not merged; `main` and the previous branch are untouched.
-- **Status:** implemented and tested locally in a Linux container. Not reviewed, not promoted, not a production control.
+- **Branch:** `poc/linux-runtime-immune-system-v1`, created from `poc/immune-runtime-self-healing-v1`. Originally isolated from the prior PoC branch; subsequently consolidated through [PR #32](https://github.com/zopair/NEXVITA/pull/32).
+- **Status:** implemented and tested locally in a Linux container. At initial delivery, this branch was isolated; it was later consolidated through PR #32. It remains a research PoC, not a production control.
 - **New modules in `src/nexvita_immune/`:**
   - `linux_env.py` — read-only environment inspection with evidence for each classification and an explicit refusal to assume a container is a full host.
   - `runtime_agent.py` — the synthetic agent process: policy, state, atomic heartbeat, independent health check, one-shot fault switches, clean stop.
@@ -499,7 +500,7 @@ Implemented and locally verified on 2026-12-17:
 
 - A runnable `nexvita-immune` command with eight subcommands (`doctor`, `init`, `inspect`, `run`, `status`, `test`, `report`, `stop`), help for each, documented exit codes (0/1/2/3) and a console-script entry point. No third-party runtime dependency, no network, no service, no `sudo`.
 - Process identity recorded for every process the tool creates (pid, `/proc` start time, boot id, run id), re-verified immediately before every signal, with pidfd signalling where the kernel supports it and a verified-pid fallback where it does not. A process the tool did not create and record is never signalled.
-- Heartbeat validation that rejects wrong types (a string `"false"` is not a boolean), a stale pid, a heartbeat from a different process, duplicate and stalled samples, and a sample whose origin cannot be proven.
+- Heartbeat validation that rejects wrong types (a string `"false"` is not a boolean), a stale pid, a heartbeat from a different process, decreasing sequence values, stalled samples, and a sample whose origin cannot be proven. Re-reading the same current heartbeat is not itself a sequence regression; forward progress is checked separately.
 - Restart accounting that counts an attempt as successful only after every post-restart health check passes, enforces the attempt ceiling, applies bounded backoff, and attributes attempts to their incident.
 - Containment policy `stop_and_restore` (default) or `report_only` (never signals the managed process), passed into the cycle and recorded in every report.
 - One JSON incident report per incident with a stage timeline, SHA-256 of evidence and important files, restart attempt list, every named check and the final process state.
@@ -507,3 +508,15 @@ Implemented and locally verified on 2026-12-17:
 - 58 new tests (39 CLI, 19 engineering fixes); the full suite is 353 passing locally, with no earlier test edited to make it pass.
 
 Not claimed: supervision of third-party or production services, resistance to an attacker holding the same Unix account, multi-process supervision, kernel-level integrity, remote evidence, ML detection, systemd integration, or any cross-platform support. `doctor` reports each of these as unsupported where the host cannot provide it.
+
+
+## Final consolidation and heartbeat correction — merged into main
+
+- Runtime immunity research and statistical reconciliation were consolidated through [PR #32](https://github.com/zopair/NEXVITA/pull/32), merge commit `4f12c9835f8c8ab9ec5a8112bf9071509da11cdb`.
+- The post-merge CI run exposed four failures caused by treating repeated reads of one heartbeat file as sequence regressions. The observer now treats only a decreasing sequence as a regression; freshness and minimum forward progress remain separate required checks.
+- The correction and deterministic regression coverage were merged through [PR #33](https://github.com/zopair/NEXVITA/pull/33), merge commit `2551d852d3f74c9b78d2c71ce88242f5b5fdf9a5`.
+- Hosted verification: [run #186](https://github.com/zopair/NEXVITA/actions/runs/50011489024) — **379 passed, 0 failed**.
+- Statistical baseline: 475 total trials, 395 fault trials, 475 fault incidents, 475/475 detected, 40 clean trials, zero false alarms. Trial-level mean 0.648 ms (n=395); incident-level mean 0.676 ms (n=475; cluster-bootstrap 95% interval 0.660–0.692 ms).
+- The earlier 0.813 ms / n=425 statement is withdrawn and replaced by the raw-evidence reconciliation.
+- The campaign ran in an unprivileged Linux container. Host-specific validation remains **NOT EXECUTED**.
+- Static project showcase: `docs/index.html`. GitHub Pages is not yet enabled; see [PAGES_DEPLOYMENT.md](../PAGES_DEPLOYMENT.md).

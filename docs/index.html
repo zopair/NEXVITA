@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#08111f">
 <meta name="description" content="NEXVITA — Living Intelligence Architecture. A research programme integrating digital intelligence, immunity, healthcare, and governed evolution.">
 <meta property="og:title" content="NEXVITA — Living Intelligence Architecture">
-<meta property="og:description" content="Evidence-bounded research and proof-of-concept components for an integrated digital architecture.">
+<meta property="og:description" content="Evidence-bounded research and proof-of-concept components for an integrated digital architecture.">\n<meta property="og:url" content="https://zopair.github.io/NEXVITA/">
 <title>NEXVITA — Living Intelligence Architecture</title>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#13243a;--line:#29415d;--text:#eef5ff;--muted:#9fb1c7;--cyan:#67e8f9;--blue:#93c5fd;--green:#86efac;--amber:#fcd34d;--max:1160px}
@@ -32,7 +32,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);f
 <header class="wrap nav">
   <a class="brand" href="#top" aria-label="NEXVITA home">NEX<span>VITA</span></a>
   <nav class="navlinks" aria-label="Primary navigation">
-    <a href="#architecture">Architecture</a><a href="#runtime">Runtime PoC</a><a href="#evidence">Evidence</a><a href="#boundaries">Boundaries</a><a href="#resources">Resources</a>
+    <a href="#architecture">Architecture</a><a href="#runtime">Runtime PoC</a><a href="#evidence">Evidence</a><a href="#boundaries">Boundaries</a><a href="#resources">Resources</a><a href="#media">Media</a>
   </nav>
 </header>
 <main id="top">
@@ -41,10 +41,10 @@ footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);f
       <div class="eyebrow">Living Intelligence Architecture · Research PoC</div>
       <h1>Digital systems,<br><em>designed to recover.</em></h1>
       <p class="lead">NEXVITA explores an integrated architecture for intelligence, digital immunity, healthcare, and governed evolution — inspired by living systems and evaluated through explicit engineering evidence.</p>
-      <div class="actions"><a class="button primary" href="../README.md">Explore the repository</a><a class="button" href="../POC_QUICKSTART.md">Run the PoC</a></div>
+      <div class="actions"><a class="button primary" href="https://github.com/zopair/NEXVITA/blob/main/README.md">Explore the repository</a><a class="button" href="https://github.com/zopair/NEXVITA/blob/main/POC_QUICKSTART.md">Run the PoC</a></div>
       <div class="meta"><span class="pill">Python 3.10+</span><span class="pill">Zero runtime dependencies</span><span class="pill">Offline PoC</span><span class="pill">Not production-ready</span></div>
     </div>
-    <div class="hero-art"><img src="../assets/diagrams/nexvita-architecture.svg" alt="Diagram of the four NEXVITA systems and their governance boundary"></div>
+    <div class="hero-art"><img src="assets/diagrams/nexvita-architecture.svg" alt="Diagram of the four NEXVITA systems and their governance boundary"></div>
   </div>
 
   <section id="architecture"><div class="wrap">
@@ -59,7 +59,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);f
 
   <section id="runtime"><div class="wrap">
     <div class="section-head"><h2>The executable slice:<br>runtime immunity.</h2><p>The CLI manages one process it starts itself inside a named workspace. It does not supervise arbitrary production services or claim host-wide protection.</p></div>
-    <div class="cycle"><img src="../assets/diagrams/runtime-recovery-cycle.svg" alt="Bounded recovery cycle from detection and evidence through containment, restoration, verification, restart, and health proof"></div>
+    <div class="cycle"><img src="assets/diagrams/runtime-recovery-cycle.svg" alt="Bounded recovery cycle from detection and evidence through containment, restoration, verification, restart, and health proof"></div>
     <p style="color:var(--muted);margin:16px 0 0">CLI: <code>doctor</code> · <code>init</code> · <code>inspect</code> · <code>run</code> · <code>status</code> · <code>test</code> · <code>report</code> · <code>stop</code></p>
   </div></section>
 
@@ -70,13 +70,13 @@ footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);f
       <div class="metric"><strong>395</strong><span>Fault trials</span></div>
       <div class="metric"><strong>475/475</strong><span>Fault incidents detected</span></div>
       <div class="metric"><strong>0/40</strong><span>False alarms on clean trials</span></div>
-      <div class="metric"><strong>378</strong><span>Tests passed in reported local run</span></div>
+      <div class="metric"><strong>379</strong><span>Tests passed in hosted run #186</span></div>
     </div>
     <div class="latency">
       <article><strong>0.648 ms</strong><p>Trial-level mean · n=395 · 95% CI 0.633–0.662 ms</p></article>
       <article><strong>0.676 ms</strong><p>Incident-level mean · n=475 · cluster-bootstrap 95% CI 0.660–0.692 ms</p></article>
     </div>
-    <p style="color:var(--muted);font-size:13px;margin-top:16px">The previous 0.813 ms / n=425 claim was not reproducible and is withdrawn. Host validation: <strong>NOT EXECUTED</strong>.</p>
+    <p style="color:var(--muted);font-size:13px;margin-top:16px">The previous 0.813 ms / n=425 claim was not reproducible and is withdrawn. Host validation: <strong>NOT EXECUTED</strong>. <a href="https://github.com/zopair/NEXVITA/actions/runs/50011489024">Hosted test run #186: 379 passed.</a></p>
   </div></section>
 
   <section id="boundaries"><div class="wrap">
@@ -90,18 +90,25 @@ footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);f
   <section id="resources"><div class="wrap">
     <div class="section-head"><h2>Research and engineering resources</h2><p>Canonical documents remain the source of truth. This page is a visual project introduction, not a live operations dashboard.</p></div>
     <div class="links">
-      <a class="linkcard" href="../docs/MASTER_BLUEPRINT.md"><strong>Master blueprint</strong><span>Vision and four-system model</span></a>
-      <a class="linkcard" href="../ARCHITECTURE.md"><strong>Runtime architecture</strong><span>Components and recovery sequence</span></a>
-      <a class="linkcard" href="../USER_GUIDE.md"><strong>CLI user guide</strong><span>Commands, reports, troubleshooting</span></a>
-      <a class="linkcard" href="../reports/STATISTICAL_RECONCILIATION.md"><strong>Statistical reconciliation</strong><span>Raw-evidence-derived counts and intervals</span></a>
-      <a class="linkcard" href="../docs/IMPLEMENTATION_STATUS.md"><strong>Implementation status</strong><span>Implemented, partial, and planned work</span></a>
-      <a class="linkcard" href="../docs/INTELLECTUAL_PROPERTY.md"><strong>Authorship &amp; IP</strong><span>Disclosure and licensing boundaries</span></a>
+      <a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/docs/MASTER_BLUEPRINT.md"><strong>Master blueprint</strong><span>Vision and four-system model</span></a>
+      <a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/ARCHITECTURE.md"><strong>Runtime architecture</strong><span>Components and recovery sequence</span></a>
+      <a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/USER_GUIDE.md"><strong>CLI user guide</strong><span>Commands, reports, troubleshooting</span></a>
+      <a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/reports/STATISTICAL_RECONCILIATION.md"><strong>Statistical reconciliation</strong><span>Raw-evidence-derived counts and intervals</span></a>
+      <a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/docs/IMPLEMENTATION_STATUS.md"><strong>Implementation status</strong><span>Implemented, partial, and planned work</span></a>
+      <a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/docs/INTELLECTUAL_PROPERTY.md"><strong>Authorship &amp; IP</strong><span>Disclosure and licensing boundaries</span></a>
     </div>
     <div style="margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:20px;background:#0e1b2c">
       <div class="eyebrow">Proof of Concept &amp; Enterprise Customization Readiness</div>
       <p style="margin:8px 0 0;color:#c2d0e0">Ready for technical review, reproducible PoC evaluation, and scoped customization planning. Not ready for production deployment. Real-host validation, independent security review, service integration, and production operational controls remain outside the delivered scope.</p>
     </div>
   </div></section>
+
+  <section id="media"><div class="wrap"><div class="section-head"><h2>Concept films</h2><p>Short visual introductions to the research direction. They illustrate the vision, not implemented capabilities.</p></div><div class="links">
+<a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/assets/promo/nexvita-intro-10s.mp4"><strong>NEXVITA introduction</strong><span>10-second concept film</span></a>
+<a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/assets/promo/nexvita-self-evolution-10s.mp4"><strong>Intelligence &amp; evolution</strong><span>10-second concept film</span></a>
+<a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/assets/promo/nexvita-digital-immunity-10s.mp4"><strong>Digital immunity</strong><span>10-second concept film</span></a>
+<a class="linkcard" href="https://github.com/zopair/NEXVITA/blob/main/assets/promo/nexvita-living-architecture-10s.mp4"><strong>Living architecture</strong><span>10-second concept film</span></a>
+</div></div></section>
 </main>
 <footer><div class="wrap footerline"><span><strong>NEXVITA — Living Intelligence Architecture</strong><br>Original Project Concept, Architecture &amp; Direction: ALY HUSSEIN ZOPAIR — علي حسين زبير</span><span>Research PoC · No project-wide open-source license is granted<br>Concept videos illustrate vision, not implementation status.</span></div></footer>
 </body>
