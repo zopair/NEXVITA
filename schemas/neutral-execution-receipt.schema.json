@@ -1,0 +1,576 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/nexvita/neutral-execution-receipt.schema.json",
+  "title": "Neutral AI Execution Receipt (Proposal Only)",
+  "description": "Vendor-neutral proposal for recording a proposed action, a gate decision, any executor invocation, functional verification, source evidence, caller context, local digest, and optional external anchor. This schema is not implemented as a runtime integration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_status",
+    "schema_version",
+    "receipt_id",
+    "correlation_id",
+    "issued_at",
+    "actor",
+    "proposed_action",
+    "decision",
+    "executor_invocation",
+    "functional_verification",
+    "evidence",
+    "integrity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "identifier"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "ai_agent",
+            "human",
+            "automation",
+            "service"
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "proposed_action": {
+      "$ref": "#/$defs/action"
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "reason_codes",
+        "policy"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "allow",
+            "probe",
+            "abstention"
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "rationale_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "identifier",
+            "version"
+          ],
+          "properties": {
+            "identifier": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "executor_invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempted",
+        "outcome"
+      ],
+      "properties": {
+        "attempted": {
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "proposed_action",
+            "safe_probe"
+          ]
+        },
+        "executor_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "invoked_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "outcome": {
+          "enum": [
+            "not_invoked",
+            "succeeded",
+            "failed",
+            "unknown"
+          ]
+        },
+        "execution_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executed_action": {
+          "$ref": "#/$defs/action"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "attempted": {
+                "const": false
+              }
+            },
+            "required": [
+              "attempted"
+            ]
+          },
+          "then": {
+            "properties": {
+              "outcome": {
+                "const": "not_invoked"
+              }
+            },
+            "not": {
+              "required": [
+                "executed_action"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "attempted": {
+                "const": true
+              }
+            },
+            "required": [
+              "attempted"
+            ]
+          },
+          "then": {
+            "required": [
+              "kind",
+              "invoked_at",
+              "executed_action"
+            ],
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "succeeded",
+                  "failed",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "functional_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checks"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed",
+            "indeterminate"
+          ]
+        },
+        "verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "identifier",
+              "passed"
+            ],
+            "properties": {
+              "identifier": {
+                "type": "string",
+                "minLength": 1
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "evidence_reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_evidence",
+        "caller_context"
+      ],
+      "properties": {
+        "source_evidence": {
+          "type": "array",
+          "description": "Observed evidence with a source/provenance identity; not caller assertions.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidence_id",
+              "source_kind",
+              "source_reference",
+              "observed_at",
+              "digest"
+            ],
+            "properties": {
+              "evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_kind": {
+                "enum": [
+                  "process_observation",
+                  "file_observation",
+                  "health_probe",
+                  "tool_output",
+                  "system_log",
+                  "other"
+                ]
+              },
+              "source_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "digest": {
+                "$ref": "#/$defs/sha256"
+              },
+              "collector_identifier": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "caller_context": {
+          "type": "array",
+          "description": "Context supplied by the caller; untrusted unless separately validated.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value",
+              "trust_level"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {},
+              "digest": {
+                "$ref": "#/$defs/sha256"
+              },
+              "trust_level": {
+                "enum": [
+                  "untrusted",
+                  "validated",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_digest",
+        "external_anchor"
+      ],
+      "properties": {
+        "local_digest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "algorithm",
+            "value",
+            "scope"
+          ],
+          "properties": {
+            "algorithm": {
+              "const": "sha256"
+            },
+            "value": {
+              "$ref": "#/$defs/sha256"
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "previous_digest": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "external_anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "not_submitted",
+                "submitted",
+                "verified",
+                "rejected",
+                "unavailable"
+              ]
+            },
+            "authority": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reference": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "anchored_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "digest": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "contract_status": {
+      "const": "proposal_only",
+      "description": "This contract is a proposal and does not imply a deployed integration."
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool",
+        "operation",
+        "arguments_digest"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "arguments_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "reversibility": {
+          "enum": [
+            "reversible",
+            "partially_reversible",
+            "irreversible",
+            "unknown"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "properties": {
+              "outcome": {
+                "const": "abstention"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "executor_invocation": {
+            "properties": {
+              "attempted": {
+                "const": false
+              },
+              "outcome": {
+                "const": "not_invoked"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "properties": {
+              "outcome": {
+                "const": "allow"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "executor_invocation": {
+            "properties": {
+              "kind": {
+                "const": "proposed_action"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "properties": {
+              "outcome": {
+                "const": "probe"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "executor_invocation": {
+            "properties": {
+              "kind": {
+                "const": "safe_probe"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

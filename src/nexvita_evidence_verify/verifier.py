@@ -296,10 +296,15 @@ class BundleVerifier:
         self._add("incident_ids_unique", not duplicates, f"{len(ids)} incidents, duplicates={duplicates}")
 
         events_by_incident: dict[str, list[dict[str, Any]]] = {}
+        trial_verdicts: dict[str, list[str | None]] = {}
         for event in self.events:
             incident_id = event.get("incident_id")
             if incident_id:
                 events_by_incident.setdefault(incident_id, []).append(event)
+            if event.get("event") == "trial_verdict":
+                trial_verdicts.setdefault(str(event.get("trial_id")), []).append(
+                    (event.get("data") or {}).get("trial_final_result")
+                )
 
         unknown = sorted(set(events_by_incident) - set(ids))
         self._add(
@@ -311,22 +316,67 @@ class BundleVerifier:
         missing = []
         out_of_order = []
         duplicated = []
+        attribution_problems = []
+        trial_results_by_trial: dict[str, set[str]] = {}
         for incident in incidents:
             incident_id = incident.get("incident_id")
-            stages = [event.get("event") for event in events_by_incident.get(incident_id, [])]
-            expected = CLEAN_STAGE_ORDER if incident.get("status") == "NO_ACTION" else REQUIRED_STAGE_ORDER
-            absent = [stage for stage in expected if stage not in stages]
+            incident_status = incident.get("incident_status", incident.get("status"))
+            trial_id = str(incident.get("trial_id"))
+            trial_final_result = incident.get("trial_final_result", incident.get("final_result"))
+            stages = events_by_incident.get(incident_id, [])
+            stage_names = [event.get("event") for event in stages]
+            expected = CLEAN_STAGE_ORDER if incident_status == "NO_ACTION" else REQUIRED_STAGE_ORDER
+            absent = [stage for stage in expected if stage not in stage_names]
             if absent:
                 missing.append({incident_id: absent})
-            indexes = [stages.index(stage) for stage in expected if stage in stages]
+            indexes = [stage_names.index(stage) for stage in expected if stage in stage_names]
             if indexes != sorted(indexes):
-                out_of_order.append({incident_id: stages})
+                out_of_order.append({incident_id: stage_names})
             for stage in expected:
-                if stages.count(stage) > 1:
-                    duplicated.append({incident_id: stage, "count": stages.count(stage)})
+                if stage_names.count(stage) > 1:
+                    duplicated.append({incident_id: stage, "count": stage_names.count(stage)})
+
+            verdict_events = [event for event in stages if event.get("event") == "verdict"]
+            if verdict_events:
+                event_status = (verdict_events[-1].get("data") or {}).get("status")
+                if incident_status != event_status:
+                    attribution_problems.append({
+                        "incident_id": incident_id,
+                        "issue": f"incident_status {incident_status!r} disagrees with verdict event {event_status!r}",
+                    })
+
+            if trial_final_result is not None:
+                trial_results_by_trial.setdefault(trial_id, set()).add(str(trial_final_result))
+                recorded_trial_verdicts = trial_verdicts.get(trial_id, [])
+                if recorded_trial_verdicts and (
+                    len(recorded_trial_verdicts) != 1
+                    or recorded_trial_verdicts[0] != trial_final_result
+                ):
+                    attribution_problems.append({
+                        "incident_id": incident_id,
+                        "issue": (
+                            f"trial_final_result {trial_final_result!r} disagrees with "
+                            f"trial_verdict events {recorded_trial_verdicts!r}"
+                        ),
+                    })
+
+        for trial_id, results in trial_results_by_trial.items():
+            if len(results) > 1:
+                attribution_problems.append({
+                    "trial_id": trial_id,
+                    "issue": f"incidents disagree on trial_final_result: {sorted(results)}",
+                })
+
         self._add("incident_stages_present", not missing, f"missing stage events: {missing[:5]}")
         self._add("incident_stage_order", not out_of_order, f"stages out of order: {out_of_order[:5]}")
         self._add("no_duplicate_stage_events", not duplicated, f"duplicated stages: {duplicated[:5]}")
+        self._add(
+            "incident_trial_attribution_consistent",
+            not attribution_problems,
+            "incident verdicts and parent trial verdicts are separately recorded and consistent"
+            if not attribution_problems
+            else f"semantic attribution mismatches: {attribution_problems[:5]}",
+        )
 
     def check_identities(self) -> None:
         identities_doc = self._load_json("process-identities.json") or {}
@@ -409,7 +459,7 @@ class BundleVerifier:
         recovery = {record.get("incident_id"): record for record in (self._load_json("recovery-records.json") or {}).get("records") or []}
         problems = []
         for incident in incidents:
-            status = incident.get("status")
+            status = incident.get("incident_status", incident.get("status"))
             checks = incident.get("checks") or {}
             failures = incident.get("failures") or []
             if status == "PASSED":

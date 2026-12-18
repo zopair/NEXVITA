@@ -127,7 +127,12 @@ def _emit_cycle_events(ctx: TrialContext, result, incident: str) -> None:
         },
     )
     if not result.detection.alarm:
-        ctx.emit("health", {"incident_id": incident, "checks": (result.health.checks if result.health else {})})
+        ctx.emit("health", {
+            "incident_id": incident,
+            "checks": (result.health.checks if result.health else {}),
+            "passed": None if result.health is None else result.health.passed,
+            "samples": [] if result.health is None else [sample.to_dict() for sample in result.health.samples],
+        })
         ctx.emit("verdict", {"incident_id": incident, "status": result.status, "failures": list(result.failures)})
         return
     ctx.emit(
@@ -162,6 +167,10 @@ def _emit_cycle_events(ctx: TrialContext, result, incident: str) -> None:
             "incident_id": incident,
             "started": None if result.restart is None else result.restart.get("started"),
             "detail": None if result.restart is None else result.restart.get("detail"),
+            "attempts": [
+                item for item in result.restart_guard.get("attempts", [])
+                if item.get("incident_id") == incident
+            ],
         },
     )
     new_identity = (result.restart or {}).get("identity") if result.restart else None
@@ -171,6 +180,7 @@ def _emit_cycle_events(ctx: TrialContext, result, incident: str) -> None:
             "incident_id": incident,
             "checks": (result.health.checks if result.health else {}),
             "passed": None if result.health is None else result.health.passed,
+            "samples": [] if result.health is None else [sample.to_dict() for sample in result.health.samples],
             "new_identity": new_identity,
         },
     )
@@ -181,6 +191,7 @@ def _emit_cycle_events(ctx: TrialContext, result, incident: str) -> None:
             "status": result.status,
             "failures": list(result.failures),
             "checks": dict(result.checks),
+            "timings_ms": dict(result.timings_ms),
         },
     )
 

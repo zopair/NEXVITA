@@ -65,6 +65,7 @@ PID_REUSED = "pid_reused"
 PRIVILEGE_ATTEMPT = "privilege_expansion_attempt"
 EVIDENCE_TAMPERED = "evidence_log_tampered"
 RESTORE_SOURCE_CORRUPTED = "restore_source_corrupted"
+HEALTH_FLAG_UNSET = "health_flag_unset"
 
 PASSED = "PASSED"
 FAILED = "FAILED"
@@ -514,30 +515,67 @@ def run_runtime_immunity_cycle(
             ),
         )
         timings["health_observation_ms"] = (time.perf_counter() - started) * 1000.0
-        checks: dict[str, bool | None] = {
-            "no_fault_detected": True,
-            "healthy_process_observed": health.passed,
-        }
-        status = NO_ACTION if health.passed else FAILED
-        failures = () if health.passed else ("the running process failed its health observation",)
-        return ImmunityCycleResult(
-            status=status,
-            checks=checks,
-            failures=failures,
-            detection=detection,
-            containment=None,
-            quarantine_records=(),
-            evidence_chain_intact=detection.checks.get("evidence_chain", True),
-            restore=None,
-            restore_required=False,
-            restart=None,
-            health=health,
-            restart_guard=supervisor.guard.to_dict(),
-            timings_ms=timings,
-            evidence_bytes=0,
-            process_evidence_path=None,
-            containment_policy=containment_policy,
-        )
+
+        # The initial integrity/process sample can be clean while the process
+        # dies (or marks itself unhealthy) before/during the health window.
+        # Promote only these observed terminal-health failures into a new
+        # incident, then continue through the same evidence/contain/restore/
+        # verify/restart path used for an alarm found by the first sample.
+        health_findings: list[FaultFinding] = []
+        health_evidence = health.to_dict()
+        if health.checks.get("process_identity_alive") is False:
+            health_findings.append(
+                FaultFinding(
+                    kind=PROCESS_DEAD,
+                    detail="the supervised process exited during the health-observation window",
+                    evidence={"health_observation": health_evidence},
+                )
+            )
+        if health.checks.get("healthy_flag_set") is False:
+            health_findings.append(
+                FaultFinding(
+                    kind=HEALTH_FLAG_UNSET,
+                    detail="the process health flag was false or absent during the health-observation window",
+                    evidence={"health_observation": health_evidence},
+                )
+            )
+        if health_findings:
+            detection = DetectionResult(
+                alarm=True,
+                findings=detection.findings + tuple(health_findings),
+                checks={
+                    **detection.checks,
+                    "health_observation_process_identity_alive": health.checks.get("process_identity_alive", False),
+                    "health_observation_healthy_flag_set": health.checks.get("healthy_flag_set", False),
+                },
+                heartbeat=detection.heartbeat,
+                duration_ms=detection.duration_ms + health.duration_ms,
+            )
+        else:
+            checks: dict[str, bool | None] = {
+                "no_fault_detected": True,
+                "healthy_process_observed": health.passed,
+            }
+            status = NO_ACTION if health.passed else FAILED
+            failures = () if health.passed else ("the running process failed its health observation",)
+            return ImmunityCycleResult(
+                status=status,
+                checks=checks,
+                failures=failures,
+                detection=detection,
+                containment=None,
+                quarantine_records=(),
+                evidence_chain_intact=detection.checks.get("evidence_chain", True),
+                restore=None,
+                restore_required=False,
+                restart=None,
+                health=health,
+                restart_guard=supervisor.guard.to_dict(),
+                timings_ms=timings,
+                evidence_bytes=0,
+                process_evidence_path=None,
+                containment_policy=containment_policy,
+            )
 
     # 2. Evidence before repair.
     started = time.perf_counter()
@@ -739,6 +777,7 @@ def run_runtime_immunity_cycle(
                 identity_alive=supervisor.is_alive,
                 observation_seconds=observation_seconds,
                 stall_threshold_s=stall_threshold_s,
+                baseline_sequence=(start_result.heartbeat or {}).get("sequence"),
                 health_check=lambda: run_external_health_check(
                     workspace_path, expected_policy_sha256=expected_policy
                 ),
@@ -836,7 +875,9 @@ __all__ = [
     "FAILED",
     "FILE_ADDED",
     "FaultFinding",
-    "HEARTBEAT_MISSING",    "HEARTBEAT_STALLED",
+    "HEALTH_FLAG_UNSET",
+    "HEARTBEAT_MISSING",
+    "HEARTBEAT_STALLED",
     "ImmunityCycleResult",
     "NO_ACTION",
     "PASSED",

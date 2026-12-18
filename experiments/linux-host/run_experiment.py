@@ -193,7 +193,7 @@ def _incidents_from_events(
                 "incident_id": incident_id,
                 "trial_id": events[0].get("trial_id"),
                 "scenario_id": events[0].get("scenario_id"),
-                "status": verdict_event.get("data", {}).get("status"),
+                "incident_status": verdict_event.get("data", {}).get("status"),
                 "checks": verdict_event.get("data", {}).get("checks", trial.get("checks", {})),
                 "failures": verdict_event.get("data", {}).get("failures", []),
                 "detection": {
@@ -203,9 +203,9 @@ def _incidents_from_events(
                 "containment": stages.get("contain", {}).get("data"),
                 "restore": stages.get("restore", {}).get("data"),
                 "restart": {"started": (restart_event.get("data") or {}).get("started")},
-                "health": {"checks": health_event.get("data", {}).get("checks", {}), "passed": trial.get("health_passed")},
-                "timings_ms": {"detection_ms": trial.get("detection_ms"), "recovery_ms": trial.get("recovery_ms")},
-                "final_result": trial.get("final_result"),
+                "health": {"checks": health_event.get("data", {}).get("checks", {}), "passed": health_event.get("data", {}).get("passed")},
+                "timings_ms": verdict_event.get("data", {}).get("timings_ms", {"detection_ms": detect_event.get("data", {}).get("duration_ms")}),
+                "trial_final_result": trial.get("final_result"),
                 "environment": environment,
             }
         )
@@ -227,7 +227,7 @@ def _heartbeats_from_events(
                 "trial_id": event.get("trial_id"),
                 "scenario_id": event.get("scenario_id"),
                 "incident_id": event.get("incident_id"),
-                "samples": trial.get("heartbeat_samples", []),
+                "samples": event.get("data", {}).get("samples", trial.get("heartbeat_samples", [])),
                 "checks": event.get("data", {}).get("checks", {}),
                 "heartbeat_identity": evidence.get("heartbeat_identity"),
                 "expected_identity": evidence.get("identity") or evidence.get("before"),
@@ -240,22 +240,37 @@ def _recoveries_from_events(
     event_log: list[dict[str, Any]], trial_records: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
     by_trial = {item["trial_id"]: item for item in trial_records}
+    verdict_by_incident = {
+        event.get("incident_id"): event.get("data", {})
+        for event in event_log
+        if event.get("event") == "verdict" and event.get("incident_id")
+    }
+    restart_by_incident = {
+        event.get("incident_id"): event.get("data", {})
+        for event in event_log
+        if event.get("event") == "restart" and event.get("incident_id")
+    }
     records: list[dict[str, Any]] = []
     for event in event_log:
         if event.get("event") != "health" or not event.get("incident_id"):
             continue
         trial = by_trial.get(event.get("trial_id"), {})
         data = event.get("data", {})
+        incident_verdict = verdict_by_incident.get(event.get("incident_id"), {})
+        incident_status = incident_verdict.get("status")
+        health_verified = data.get("passed")
         records.append(
             {
                 "trial_id": event.get("trial_id"),
                 "incident_id": event.get("incident_id"),
                 "scenario_id": event.get("scenario_id"),
-                "restart_attempts": trial.get("restart_attempt_list", []),
-                "health_verified": data.get("passed"),
+                "restart_attempts": restart_by_incident.get(event.get("incident_id"), {}).get("attempts", []),
+                "incident_status": incident_status,
+                "trial_final_result": trial.get("final_result"),
+                "health_verified": health_verified,
                 "new_identity": data.get("new_identity"),
-                "recovery_ms": trial.get("recovery_ms"),
-                "verified": trial.get("final_result") == scenarios.PASS,
+                "recovery_ms": incident_verdict.get("timings_ms", {}).get("restart_ms"),
+                "verified": incident_status == scenarios.PASS and health_verified is True,
             }
         )
     return records
@@ -410,6 +425,13 @@ def main(argv: list[str] | None = None) -> int:
             record["timestamp_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             scenario_records.append(record)
             trial_records.append(record)
+            events.append(
+                event="trial_verdict",
+                scenario_id=spec.scenario_id,
+                trial_id=trial_id,
+                incident_id=None,
+                data={"trial_final_result": record["final_result"]},
+            )
 
             status = record["final_result"]
             print(f"  {trial_id} {status:<12} {record.get('failure_cause') or ''}".rstrip())
